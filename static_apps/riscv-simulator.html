@@ -1866,8 +1866,44 @@ select { min-height:40px; }
 .help-table kbd { display:block; color:var(--muted); font-size:14px; margin-top:3px; }
 .help-code { padding:12px 14px; background:var(--surface-soft); border:1px solid var(--line); border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; }
 .help-reference { padding-top:18px; margin-top:20px; border-top:1px solid var(--line); font-size:16px; }
+
+/* Shared compact references retain 16px type while reducing row padding. */
+#help-dialog:is(.instruction-reference-open,.controls-reference-open) { width:1040px; height:min(85vh,840px); overflow:hidden; }
+#help-dialog:is(.instruction-reference-open,.controls-reference-open)[open] { display:flex; flex-direction:column; }
+#help-dialog:is(.instruction-reference-open,.controls-reference-open) .dialog-heading { flex:none; margin-bottom:8px; }
+#help-dialog:is(.instruction-reference-open,.controls-reference-open) [data-help-section]:not([hidden]) { display:flex; flex:1; flex-direction:column; min-height:0; gap:8px; }
+#help-dialog .instruction-intro,#help-dialog .controls-intro,#help-dialog .instruction-legend { font-size:16px; line-height:1.35; margin:0; }
+#help-dialog .instruction-legend { margin-bottom:8px; }
+.instruction-tabs { display:flex; flex:none; flex-wrap:wrap; gap:4px; border-bottom:1px solid var(--line); }
+.instruction-tabs .tab { font-size:16px; padding:8px 12px; }
+.help-reference-panel { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding-right:5px; }
+.help-reference-panel[hidden] { display:none; }
+.help-reference-panel .help-table-wrap { overflow:visible; }
+.compact-help-table { table-layout:fixed; }
+.compact-help-table th,.compact-help-table td { padding:4px 9px; font-size:16px; line-height:1.3; overflow-wrap:anywhere; }
+.compact-help-table thead { position:sticky; top:0; z-index:1; }
+.compact-help-table th[scope="col"]:first-child,.compact-help-table th[scope="row"] { width:34%; }
+.compact-help-table th[scope="row"] { font-weight:500; background:transparent; }
+.compact-help-table th[scope="rowgroup"] { color:var(--code-accent); padding:5px 9px; }
+.compact-help-table tbody tr:not(:first-child):nth-child(odd) { background:var(--surface-soft); }
+.compact-help-table kbd { display:inline; font-size:16px; margin:0 0 0 5px; }
+.instruction-details { margin-top:8px; }
+.instruction-details summary { font-size:16px; font-weight:600; padding:5px 0; cursor:pointer; }
+#help-dialog .instruction-details p { font-size:16px; line-height:1.35; margin:6px 0; }
 .io-card-actions { flex-wrap:wrap; align-items:center; }
 .io-card-actions select.io-example-select { min-width:0; max-width:100%; font-size:16px; min-height:40px; padding:7px 10px; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:var(--surface); }
+
+/* Soft action colors distinguish examples, guides, and peripheral configuration. */
+.io-card-actions .io-example-action { --io-action-bg:#e2edf9; --io-action-hover:#d3e3f5; --io-action-ink:#234f7d; --io-action-border:#a3bdd8; --io-action-focus:#527daa; }
+.io-card-actions .io-guide-action { --io-action-bg:#e3f0e5; --io-action-hover:#d3e6d7; --io-action-ink:#255d3c; --io-action-border:#a6c6ae; --io-action-focus:#548267; }
+.io-card-actions .io-configure-action { --io-action-bg:#edd8da; --io-action-hover:#e5c8cb; --io-action-ink:#681b26; --io-action-border:#c89b9f; --io-action-focus:#a85d69; }
+body[data-theme="dark"] .io-card-actions .io-example-action { --io-action-bg:#2c4056; --io-action-hover:#38516d; --io-action-ink:#c5ddf7; --io-action-border:#617f9e; --io-action-focus:#94bde8; }
+body[data-theme="dark"] .io-card-actions .io-guide-action { --io-action-bg:#2b4438; --io-action-hover:#365543; --io-action-ink:#c5e7cd; --io-action-border:#5e8870; --io-action-focus:#94c7a4; }
+body[data-theme="dark"] .io-card-actions .io-configure-action { --io-action-bg:#54383f; --io-action-hover:#65424b; --io-action-ink:#f6cbd0; --io-action-border:#87616b; --io-action-focus:#cb9da6; }
+.io-card-actions :is(button,select).io-action { color:var(--io-action-ink); background:var(--io-action-bg); border-color:var(--io-action-border); }
+.io-card-actions :is(button,select).io-action:hover:not(:disabled) { background:var(--io-action-hover); border-color:var(--io-action-focus); }
+.io-card-actions .io-action:focus-visible { outline:3px solid var(--io-action-focus); outline-offset:2px; }
+.io-card-actions .io-action:disabled { opacity:.5; cursor:not-allowed; }
 
 .editor-meta,.editor-footer { color:var(--editor-muted); background:var(--surface-soft); border-color:var(--editor-line); font-size:13px; }
 .code-editor,.gutter { background:var(--editor-bg); border-color:var(--editor-line); }
@@ -2346,10 +2382,11 @@ body[data-theme="dark"] .io-illustration-caption { color:var(--muted); }
 body[data-theme="dark"] .operation-message { background:#452832; color:#ffd2d9; border-color:#a36170; }
 .io-pushbutton .io-key-hint { display:inline-block; min-width:30px; padding:3px 6px; border:1px solid #a1acb7; border-bottom-width:3px; border-radius:5px; background:#f8fafc; color:#34404e; font:600 16px/1.25 var(--mono); }
 .io-card-actions .io-keyboard-toggle { min-height:40px; padding:8px 11px; font-size:16px; }
-.io-keyboard-toggle[aria-pressed="true"] { color:#681b26; background:#edd8da; border-color:#c89b9f; }
-.io-keyboard-toggle[aria-pressed="true"]:hover { background:#e5c8cb; border-color:#b27e86; }
+.io-card-actions .io-keyboard-toggle[aria-pressed="false"] { color:#17212b; background:#fff; border-color:#c8d0da; }
+.io-card-actions .io-keyboard-toggle[aria-pressed="true"] { color:#fff; background:#7b1113; border-color:#7b1113; }
+.io-card-actions .io-keyboard-toggle[aria-pressed="true"]:hover:not(:disabled) { background:#5e0d0f; border-color:#5e0d0f; }
+.io-card-actions .io-keyboard-toggle:focus-visible { outline:3px solid #c98a91; outline-offset:2px; }
 .io-keyboard-hint { flex-basis:100%; margin:0; color:var(--muted); font-size:16px; line-height:1.5; }
-body[data-theme="dark"] .io-keyboard-toggle[aria-pressed="true"] { color:#ffd5dc; background:#613544; border-color:#b77c8d; }
 body[data-theme="dark"] .io-pushbutton .io-key-hint { background:#253344; color:#e3e8ef; border-color:#64758a; }
 @media(max-width:800px) {
   .workspace>.editor-panel,.workspace>.machine-panel { height:var(--workbench-height,720px); }
@@ -2613,18 +2650,175 @@ body[data-theme="dark"] .button.soft-danger:hover:not(:disabled) { background:#6
       <div class="guide-note"><h3>Arrange your experiment</h3><p>Drag the divider between Assembly and Machine state to adjust their widths. Drag the divider below them to adjust their height together. Reorder a peripheral by its title bar and resize it from a corner.</p></div>
     </section>
     <section data-help-section="instructions" hidden>
-      <p>The processor supports RV32I integer instructions except memory fences, all eight RV32M multiply/divide instructions, and a machine-mode subset for CSRs and interrupts.</p>
-      <div class="help-table-wrap"><table class="help-table"><thead><tr><th scope="col">Group</th><th scope="col">Supported instructions</th></tr></thead><tbody>
-        <tr><th scope="row">Arithmetic and comparison</th><td><code>add sub addi slt sltu slti sltiu lui auipc</code></td></tr>
-        <tr><th scope="row">Logic and shifts</th><td><code>and or xor andi ori xori sll srl sra slli srli srai</code></td></tr>
-        <tr><th scope="row">Memory access</th><td><code>lb lbu lh lhu lw sb sh sw</code></td></tr>
-        <tr><th scope="row">Branches and jumps</th><td><code>beq bne blt bge bltu bgeu jal jalr</code></td></tr>
-        <tr><th scope="row">Multiply and divide</th><td><code>mul mulh mulhsu mulhu div divu rem remu</code></td></tr>
-        <tr><th scope="row">System</th><td><code>ecall ebreak</code></td></tr>
-        <tr><th scope="row">CSR access and interrupt control</th><td><code>csrrw csrrs csrrc csrrwi csrrsi csrrci mret wfi</code></td></tr>
-      </tbody></table></div>
-      <div class="guide-note"><h3>Assembly syntax</h3><p>Use <code>x0</code>–<code>x31</code> or ABI names such as <code>a0</code>, <code>sp</code>, and <code>t0</code>. Write labels with a trailing colon. Constants can be decimal, hexadecimal (<code>0x2a</code>), or binary (<code>0b101010</code>); start comments with <code>#</code>. Common pseudoinstructions include <code>li</code>, <code>la</code>, <code>mv</code>, <code>nop</code>, <code>j</code>, <code>ret</code>, <code>call</code>, <code>beqz</code>, and <code>bnez</code>. Machine code shows their expansion into real instructions.</p><p>Use <code>.text</code> for instructions and <code>.data</code> for data. Define data with <code>.byte</code>, <code>.half</code>, <code>.word</code>, <code>.space</code>, or <code>.asciz</code>. Use <code>.equ NAME, value</code> for a constant. Alignment directives include <code>.align</code> and <code>.balign</code>.</p></div>
-      <div class="guide-note"><h3>Execution model</h3><p>Registers are 32 bits, <code>x0</code> remains zero, and memory uses little-endian byte order. Halfword and word accesses require natural alignment. <code>ECALL</code> takes a machine trap. <code>EBREAK</code> stops the debugger by default. The simulator models one processor with deterministic instruction ticks; compressed, floating-point, atomic, and virtual-memory extensions are outside its current scope.</p></div>
+      <p class="instruction-intro">RV32I (except fences), RV32M, and machine-mode CSR/interrupt instructions. Select a reference below.</p>
+      <div class="instruction-tabs" role="tablist" aria-label="Instruction reference">
+        <button class="tab active" type="button" role="tab" id="machine-instructions-tab" aria-selected="true" aria-controls="machine-instructions-panel" data-instruction-tab="machine">Machine instructions (55)</button>
+        <button class="tab" type="button" role="tab" id="pseudoinstructions-tab" aria-selected="false" aria-controls="pseudoinstructions-panel" tabindex="-1" data-instruction-tab="pseudo">Pseudoinstructions (39)</button>
+      </div>
+      <div id="machine-instructions-panel" class="help-reference-panel" role="tabpanel" aria-labelledby="machine-instructions-tab" tabindex="0">
+        <p class="instruction-legend"><code>rd/rs1/rs2</code>: register values; <code>S/U</code>: signed/unsigned; comparisons yield 1 or 0. <code>imm</code>: sign-extended 12 bits; <code>shamt/uimm</code>: 0–31. <code>M8/M16/M32</code>: 8/16/32-bit memory values; <code>sext/zext</code>: sign/zero extension. <code>old</code>: previous CSR value. Results keep 32 bits; <code>PC</code> normally advances by 4.</p>
+        <div class="help-table-wrap"><table id="machine-instruction-table" class="help-table compact-help-table" aria-label="Machine instruction syntax and operation"><thead><tr><th scope="col">Syntax</th><th scope="col">Operation</th></tr></thead>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Arithmetic and comparison</th></tr>
+          <tr><th scope="row"><code>add rd, rs1, rs2</code></th><td><code>rd ← rs1 + rs2</code></td></tr>
+          <tr><th scope="row"><code>sub rd, rs1, rs2</code></th><td><code>rd ← rs1 − rs2</code></td></tr>
+          <tr><th scope="row"><code>addi rd, rs1, imm</code></th><td><code>rd ← rs1 + imm</code></td></tr>
+          <tr><th scope="row"><code>slt rd, rs1, rs2</code></th><td><code>rd ← (S(rs1) &lt; S(rs2))</code></td></tr>
+          <tr><th scope="row"><code>sltu rd, rs1, rs2</code></th><td><code>rd ← (U(rs1) &lt; U(rs2))</code></td></tr>
+          <tr><th scope="row"><code>slti rd, rs1, imm</code></th><td><code>rd ← (S(rs1) &lt; imm)</code></td></tr>
+          <tr><th scope="row"><code>sltiu rd, rs1, imm</code></th><td><code>rd ← (U(rs1) &lt; U(imm))</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Upper immediates</th></tr>
+          <tr><th scope="row"><code>lui rd, imm20</code></th><td><code>rd ← imm20 &lt;&lt; 12</code></td></tr>
+          <tr><th scope="row"><code>auipc rd, imm20</code></th><td><code>rd ← PC + (imm20 &lt;&lt; 12)</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Logic and shifts</th></tr>
+          <tr><th scope="row"><code>and rd, rs1, rs2</code></th><td><code>rd ← rs1 &amp; rs2</code></td></tr>
+          <tr><th scope="row"><code>or rd, rs1, rs2</code></th><td><code>rd ← rs1 | rs2</code></td></tr>
+          <tr><th scope="row"><code>xor rd, rs1, rs2</code></th><td><code>rd ← rs1 XOR rs2</code></td></tr>
+          <tr><th scope="row"><code>andi rd, rs1, imm</code></th><td><code>rd ← rs1 &amp; imm</code></td></tr>
+          <tr><th scope="row"><code>ori rd, rs1, imm</code></th><td><code>rd ← rs1 | imm</code></td></tr>
+          <tr><th scope="row"><code>xori rd, rs1, imm</code></th><td><code>rd ← rs1 XOR imm</code></td></tr>
+          <tr><th scope="row"><code>sll rd, rs1, rs2</code></th><td><code>rd ← rs1 &lt;&lt; (rs2 &amp; 31)</code></td></tr>
+          <tr><th scope="row"><code>srl rd, rs1, rs2</code></th><td><code>rd ← U(rs1) &gt;&gt; (rs2 &amp; 31)</code></td></tr>
+          <tr><th scope="row"><code>sra rd, rs1, rs2</code></th><td><code>rd ← S(rs1) &gt;&gt; (rs2 &amp; 31)</code></td></tr>
+          <tr><th scope="row"><code>slli rd, rs1, shamt</code></th><td><code>rd ← rs1 &lt;&lt; shamt</code></td></tr>
+          <tr><th scope="row"><code>srli rd, rs1, shamt</code></th><td><code>rd ← U(rs1) &gt;&gt; shamt</code></td></tr>
+          <tr><th scope="row"><code>srai rd, rs1, shamt</code></th><td><code>rd ← S(rs1) &gt;&gt; shamt</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Memory access</th></tr>
+          <tr><th scope="row"><code>lb rd, imm(rs1)</code></th><td><code>rd ← sext(M8[rs1 + imm])</code></td></tr>
+          <tr><th scope="row"><code>lbu rd, imm(rs1)</code></th><td><code>rd ← zext(M8[rs1 + imm])</code></td></tr>
+          <tr><th scope="row"><code>lh rd, imm(rs1)</code></th><td><code>rd ← sext(M16[rs1 + imm])</code></td></tr>
+          <tr><th scope="row"><code>lhu rd, imm(rs1)</code></th><td><code>rd ← zext(M16[rs1 + imm])</code></td></tr>
+          <tr><th scope="row"><code>lw rd, imm(rs1)</code></th><td><code>rd ← M32[rs1 + imm]</code></td></tr>
+          <tr><th scope="row"><code>sb rs2, imm(rs1)</code></th><td><code>M8[rs1 + imm] ← rs2[7:0]</code></td></tr>
+          <tr><th scope="row"><code>sh rs2, imm(rs1)</code></th><td><code>M16[rs1 + imm] ← rs2[15:0]</code></td></tr>
+          <tr><th scope="row"><code>sw rs2, imm(rs1)</code></th><td><code>M32[rs1 + imm] ← rs2</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Branches and jumps</th></tr>
+          <tr><th scope="row"><code>beq rs1, rs2, target</code></th><td><code>if rs1 = rs2: PC ← target</code></td></tr>
+          <tr><th scope="row"><code>bne rs1, rs2, target</code></th><td><code>if rs1 ≠ rs2: PC ← target</code></td></tr>
+          <tr><th scope="row"><code>blt rs1, rs2, target</code></th><td><code>if S(rs1) &lt; S(rs2): PC ← target</code></td></tr>
+          <tr><th scope="row"><code>bge rs1, rs2, target</code></th><td><code>if S(rs1) ≥ S(rs2): PC ← target</code></td></tr>
+          <tr><th scope="row"><code>bltu rs1, rs2, target</code></th><td><code>if U(rs1) &lt; U(rs2): PC ← target</code></td></tr>
+          <tr><th scope="row"><code>bgeu rs1, rs2, target</code></th><td><code>if U(rs1) ≥ U(rs2): PC ← target</code></td></tr>
+          <tr><th scope="row"><code>jal rd, target</code></th><td><code>rd ← PC + 4; PC ← target</code></td></tr>
+          <tr><th scope="row"><code>jalr rd, imm(rs1)</code></th><td><code>rd ← PC + 4; PC ← (rs1 + imm) &amp; ~1</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Multiply and divide (RV32M)</th></tr>
+          <tr><th scope="row"><code>mul rd, rs1, rs2</code></th><td><code>rd ← (rs1 × rs2)[31:0]</code></td></tr>
+          <tr><th scope="row"><code>mulh rd, rs1, rs2</code></th><td><code>rd ← (S(rs1) × S(rs2))[63:32]</code></td></tr>
+          <tr><th scope="row"><code>mulhsu rd, rs1, rs2</code></th><td><code>rd ← (S(rs1) × U(rs2))[63:32]</code></td></tr>
+          <tr><th scope="row"><code>mulhu rd, rs1, rs2</code></th><td><code>rd ← (U(rs1) × U(rs2))[63:32]</code></td></tr>
+          <tr><th scope="row"><code>div rd, rs1, rs2</code></th><td><code>rd ← S(rs1) / S(rs2)</code> (round toward zero)</td></tr>
+          <tr><th scope="row"><code>divu rd, rs1, rs2</code></th><td><code>rd ← U(rs1) / U(rs2)</code> (integer quotient)</td></tr>
+          <tr><th scope="row"><code>rem rd, rs1, rs2</code></th><td><code>rd ← S(rs1) % S(rs2)</code> (signed remainder)</td></tr>
+          <tr><th scope="row"><code>remu rd, rs1, rs2</code></th><td><code>rd ← U(rs1) % U(rs2)</code> (unsigned remainder)</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">CSR access</th></tr>
+          <tr><th scope="row"><code>csrrw rd, csr, rs1</code></th><td><code>rd ← old; C[csr] ← rs1</code></td></tr>
+          <tr><th scope="row"><code>csrrs rd, csr, rs1</code></th><td><code>rd ← old; C[csr] ← old | rs1</code></td></tr>
+          <tr><th scope="row"><code>csrrc rd, csr, rs1</code></th><td><code>rd ← old; C[csr] ← old &amp; ~rs1</code></td></tr>
+          <tr><th scope="row"><code>csrrwi rd, csr, uimm</code></th><td><code>rd ← old; C[csr] ← uimm</code></td></tr>
+          <tr><th scope="row"><code>csrrsi rd, csr, uimm</code></th><td><code>rd ← old; C[csr] ← old | uimm</code></td></tr>
+          <tr><th scope="row"><code>csrrci rd, csr, uimm</code></th><td><code>rd ← old; C[csr] ← old &amp; ~uimm</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">System and interrupt control</th></tr>
+          <tr><th scope="row"><code>ecall</code></th><td><code>Synchronous machine trap, cause 11.</code></td></tr>
+          <tr><th scope="row"><code>ebreak</code></th><td><code>Debugger stop; optional breakpoint trap, cause 3.</code></td></tr>
+          <tr><th scope="row"><code>mret</code></th><td><code>PC ← mepc; MIE ← MPIE; MPIE ← 1</code></td></tr>
+          <tr><th scope="row"><code>wfi</code></th><td><code>Wait for a locally enabled pending interrupt.</code></td></tr>
+        </tbody>
+        </table></div>
+        <details class="instruction-details"><summary>Notation and execution details</summary>
+          <p>Operations use the original operand values. A label gives <code>target</code>'s address; a numeric branch/jump target gives a displacement added to the current <code>PC</code>. Destinations require 4-byte alignment. Memory is little endian; halfwords and words require natural alignment. <code>x0</code> stays zero.</p>
+          <p><code>C[csr]</code> is the selected CSR and <code>old</code> is its previous value. CSR set/clear forms skip the write for source register <code>x0</code> or immediate zero; write/swap forms always write. <code>rd = x0</code> discards the old value. Writable CSR bits follow the simulator's machine-mode subset.</p>
+          <p>Division uses <code>rs1 / rs2</code>; remainder uses <code>rs1 % rs2</code>. Division by zero returns <code>0xffffffff</code>; remainder by zero returns <code>rs1</code>. Signed <code>−2147483648 / −1</code> returns <code>−2147483648</code>, with remainder zero.</p>
+          <p><code>wfi</code> advances the PC before waiting. Global <code>mstatus.MIE</code> controls interrupt delivery. External interrupts have <code>mcause = 0x8000000b</code>; <code>ecall</code> is synchronous. Compressed, floating-point, atomic, and virtual-memory extensions are outside this simulator's scope.</p>
+        </details>
+      </div>
+      <div id="pseudoinstructions-panel" class="help-reference-panel" role="tabpanel" aria-labelledby="pseudoinstructions-tab" tabindex="0" hidden>
+        <p class="instruction-legend">Assembler aliases and their expanded syntax. <code>rd/rs/rs1/rs2</code>: integer registers; <code>csr</code>: CSR name/address; <code>uimm</code>: 0–31. A semicolon separates emitted instructions.</p>
+        <div class="help-table-wrap"><table id="pseudoinstruction-table" class="help-table compact-help-table" aria-label="Pseudoinstruction expansions"><thead><tr><th scope="col">Pseudoinstruction</th><th scope="col">Expanded syntax</th></tr></thead>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Constants, addresses, and register values</th></tr>
+          <tr><th scope="row"><code>li rd, value</code></th><td><code>lui rd, %hi(value); addi rd, rd, %lo(value)</code></td></tr>
+          <tr><th scope="row"><code>la rd, address</code></th><td><code>lui rd, %hi(address); addi rd, rd, %lo(address)</code></td></tr>
+          <tr><th scope="row"><code>mv rd, rs</code></th><td><code>addi rd, rs, 0</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Integer operations</th></tr>
+          <tr><th scope="row"><code>nop</code></th><td><code>addi zero, zero, 0</code></td></tr>
+          <tr><th scope="row"><code>not rd, rs</code></th><td><code>xori rd, rs, -1</code></td></tr>
+          <tr><th scope="row"><code>neg rd, rs</code></th><td><code>sub rd, zero, rs</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Set from comparisons</th></tr>
+          <tr><th scope="row"><code>seqz rd, rs</code></th><td><code>sltiu rd, rs, 1</code></td></tr>
+          <tr><th scope="row"><code>snez rd, rs</code></th><td><code>sltu rd, zero, rs</code></td></tr>
+          <tr><th scope="row"><code>sltz rd, rs</code></th><td><code>slt rd, rs, zero</code></td></tr>
+          <tr><th scope="row"><code>sgtz rd, rs</code></th><td><code>slt rd, zero, rs</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Jumps and calls</th></tr>
+          <tr><th scope="row"><code>j target</code></th><td><code>jal zero, target</code></td></tr>
+          <tr><th scope="row"><code>b target</code></th><td><code>jal zero, target</code></td></tr>
+          <tr><th scope="row"><code>jr rs</code></th><td><code>jalr zero, 0(rs)</code></td></tr>
+          <tr><th scope="row"><code>ret</code></th><td><code>jalr zero, 0(ra)</code></td></tr>
+          <tr><th scope="row"><code>call target</code></th><td><code>auipc ra, %hi(offset); jalr ra, %lo(offset)(ra)</code></td></tr>
+          <tr><th scope="row"><code>tail target</code></th><td><code>auipc t1, %hi(offset); jalr zero, %lo(offset)(t1)</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Branches against zero</th></tr>
+          <tr><th scope="row"><code>beqz rs, target</code></th><td><code>beq rs, zero, target</code></td></tr>
+          <tr><th scope="row"><code>bnez rs, target</code></th><td><code>bne rs, zero, target</code></td></tr>
+          <tr><th scope="row"><code>blez rs, target</code></th><td><code>bge zero, rs, target</code></td></tr>
+          <tr><th scope="row"><code>bgez rs, target</code></th><td><code>bge rs, zero, target</code></td></tr>
+          <tr><th scope="row"><code>bltz rs, target</code></th><td><code>blt rs, zero, target</code></td></tr>
+          <tr><th scope="row"><code>bgtz rs, target</code></th><td><code>blt zero, rs, target</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Comparison branches</th></tr>
+          <tr><th scope="row"><code>bgt rs1, rs2, target</code></th><td><code>blt rs2, rs1, target</code></td></tr>
+          <tr><th scope="row"><code>ble rs1, rs2, target</code></th><td><code>bge rs2, rs1, target</code></td></tr>
+          <tr><th scope="row"><code>bgtu rs1, rs2, target</code></th><td><code>bltu rs2, rs1, target</code></td></tr>
+          <tr><th scope="row"><code>bleu rs1, rs2, target</code></th><td><code>bgeu rs2, rs1, target</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">CSR access</th></tr>
+          <tr><th scope="row"><code>csrr rd, csr</code></th><td><code>csrrs rd, csr, zero</code></td></tr>
+          <tr><th scope="row"><code>csrw csr, rs</code></th><td><code>csrrw zero, csr, rs</code></td></tr>
+          <tr><th scope="row"><code>csrs csr, rs</code></th><td><code>csrrs zero, csr, rs</code></td></tr>
+          <tr><th scope="row"><code>csrc csr, rs</code></th><td><code>csrrc zero, csr, rs</code></td></tr>
+          <tr><th scope="row"><code>csrwi csr, uimm</code></th><td><code>csrrwi zero, csr, uimm</code></td></tr>
+          <tr><th scope="row"><code>csrsi csr, uimm</code></th><td><code>csrrsi zero, csr, uimm</code></td></tr>
+          <tr><th scope="row"><code>csrci csr, uimm</code></th><td><code>csrrci zero, csr, uimm</code></td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Counter reads</th></tr>
+          <tr><th scope="row"><code>rdcycle rd</code></th><td><code>csrrs rd, cycle, zero</code></td></tr>
+          <tr><th scope="row"><code>rdcycleh rd</code></th><td><code>csrrs rd, cycleh, zero</code></td></tr>
+          <tr><th scope="row"><code>rdtime rd</code></th><td><code>csrrs rd, time, zero</code></td></tr>
+          <tr><th scope="row"><code>rdtimeh rd</code></th><td><code>csrrs rd, timeh, zero</code></td></tr>
+          <tr><th scope="row"><code>rdinstret rd</code></th><td><code>csrrs rd, instret, zero</code></td></tr>
+          <tr><th scope="row"><code>rdinstreth rd</code></th><td><code>csrrs rd, instreth, zero</code></td></tr>
+        </tbody>
+      </table></div>
+        <details class="instruction-details"><summary>Expansion notation and assembly syntax</summary>
+          <p><code>%lo(v)</code> is the signed low 12 bits; <code>%hi(v)</code> is the adjusted upper 20 bits. <code>li</code> and <code>la</code> always emit two instructions; <code>la</code> loads an absolute address.</p>
+          <p>For <code>call/tail</code>, <code>offset</code> is the label's address minus the address of the first (<code>auipc</code>) instruction. Numeric targets are already relative offsets. Both emitted instructions use the same offset. <code>tail</code> uses <code>t1</code> as a temporary. Counter-read aliases ending in <code>h</code> read the upper 32 bits.</p>
+          <p>Use <code>x0</code>–<code>x31</code> or ABI names such as <code>a0</code>, <code>sp</code>, and <code>t0</code>. End labels with a colon; begin comments with <code>#</code>. Constants accept decimal, hexadecimal (<code>0x2a</code>), and binary (<code>0b101010</code>).</p>
+          <p>Sections: <code>.text .data</code>. Data: <code>.byte .half .word .space .asciz</code>. Constants: <code>.equ NAME, value</code>. Alignment: <code>.align .balign</code>. Machine code shows the emitted words.</p>
+        </details>
+      </div>
     </section>
     <section data-help-section="io" hidden>
       <p>A peripheral exposes memory-mapped registers. Your program uses ordinary loads and stores to read inputs, set outputs, and configure the device.</p>
@@ -2639,23 +2833,74 @@ body[data-theme="dark"] .button.soft-danger:hover:not(:disabled) { background:#6
       <div class="guide-note"><h3>Timers, protocols, and instruments</h3><p>Devices can also raise completion, timer, or edge interrupts. Their control registers specify how to enable and acknowledge each event; all use external interrupt cause 11. Peripheral time advances with simulation ticks.</p><p>Use a device's <strong>Quick guide</strong> for register meanings, command sequences, and examples. The LCD guide includes its character and custom-glyph interface. Logic analyzers can probe digital pins and buses and decode SPI, I²C, and UART. Oscilloscopes plot analog sources such as DAC outputs.</p></div>
     </section>
     <section data-help-section="controls" hidden>
-      <div class="help-table-wrap"><table class="help-table"><thead><tr><th scope="col">Control</th><th scope="col">Action</th></tr></thead><tbody>
-        <tr><th scope="row">Run / Pause</th><td>Execute at the selected simulation speed, or pause to inspect the machine.</td></tr>
-        <tr><th scope="row">Step</th><td>Advance one machine tick. This executes an instruction, enters a trap, or advances a waiting processor and its peripherals.</td></tr>
-        <tr><th scope="row">Undo</th><td>Pause and restore the previous tick or input action, including registers, memory, interrupts, and device state.</td></tr>
-        <tr><th scope="row">Reset</th><td>Reload the assembled program at its entry point and reset the machine and peripherals.</td></tr>
-        <tr><th scope="row">Breakpoints</th><td>Click a source line number to stop execution before its instruction. Click again to remove the breakpoint.</td></tr>
-        <tr><th scope="row">Settings → Memory</th><td>RAM starts at 0x0 and supports up to 4G. Sizes accept bytes, hex, or k/M/G suffixes using powers of 1024. RAM allocates 4 KiB pages as needed. The word-aligned data start defaults to 0x2000. Press Enter or leave a field to apply. Increasing RAM into I/O addresses opens a mapping dialog; its reserved range is excluded from RAM. Default MMIO starts at 0x10000000 with 64 KiB reserved. Corresponding .equ declarations update with the mapping. RAM_TOP is the initial stack boundary and stays below a reservation at the top of memory.</td></tr>
-        <tr><th scope="row">Settings → Simulation speed</th><td>Choose scheduler ticks per second, or Turbo to run as fast as the browser allows. Turbo yields regularly for controls and I/O. Simulated peripheral timing uses the same tick sequence.</td></tr>
-        <tr><th scope="row">Panel size</th><td>Drag the divider between Assembly and Machine state to adjust their widths. Drag the divider below them to resize both heights together. On a narrow screen the panels stack vertically.</td></tr>
-        <tr><th scope="row">Remove all I/O</th><td>Disconnect every peripheral and clear its layout and simulation state while keeping your assembly source.</td></tr>
-        <tr><th scope="row">Peripheral windows</th><td>Drag an I/O title bar to reorder its window, or drag a corner to resize it. The top-right × disconnects that device. Pushbuttons can use configured keys when their Keyboard toggle is enabled.</td></tr>
-        <tr><th scope="row">Settings → Appearance</th><td>Choose light or dark mode for the workbench, peripherals, and dialogs.</td></tr>
-        <tr><th scope="row">Settings → Enable Undo</th><td>Enabled by default. Turn off to release saved history and skip recording CPU, memory, and I/O checkpoints. Turn on to record subsequent actions.</td></tr>
-        <tr><th scope="row">Save Project <kbd>Ctrl+S</kbd></th><td>Choose a project name and save the source, I/O configuration, breakpoints, and view settings together.</td></tr>
-      </tbody></table></div>
-      <div class="guide-note"><h3>Machine inspectors</h3><p><strong>Registers</strong> switches between hexadecimal, binary, signed decimal, and unsigned decimal. <strong>Memory</strong> shows bytes in ascending addresses and lets you interpret words in little- or big-endian order. <strong>CSRs</strong> shows interrupt and trap state. Changed values flash briefly and remain highlighted.</p><p><strong>Machine code</strong> lists the assembled hexadecimal words. Select a row to explore its colored instruction fields; select the immediate field to show its reconstruction. The source follows the current instruction during execution, and the menu stays visible while you scroll to your connected devices.</p></div>
-      <p class="dialog-note">Undo retains up to 128 recent actions within its memory budget. Editing source, loading a program or project, resetting, or changing a mapping starts a new execution history.</p>
+      <p class="controls-intro">Menu options, execution controls, and workbench tools.</p>
+      <div id="controls-reference-panel" class="help-reference-panel" tabindex="0" role="region" aria-label="Simulator controls reference">
+        <div class="help-table-wrap"><table id="simulator-controls-table" class="help-table compact-help-table" aria-label="Simulator controls and menu options"><thead><tr><th scope="col">Control / option</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Execution controls</th></tr>
+          <tr><th scope="row">Reset</th><td>Restart the loaded program at its entry point; restore initial RAM and peripheral state.</td></tr>
+          <tr><th scope="row">Undo</th><td>Pause and reverse the latest tick or input action, including registers, memory, interrupts, and I/O.</td></tr>
+          <tr><th scope="row">Step</th><td>Advance one simulation tick: execute an instruction, enter a trap, or advance a waiting processor and its I/O.</td></tr>
+          <tr><th scope="row">Run / Pause</th><td>Run at the selected speed; pause to inspect state. Breakpoints and debugger stops also pause execution.</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">File menu</th></tr>
+          <tr><th scope="row">New Project</th><td>Start a fresh assembly program with no connected I/O.</td></tr>
+          <tr><th scope="row">Load Project</th><td>Restore saved source or executable, I/O mappings, breakpoints, and view settings. Execution starts at the entry point.</td></tr>
+          <tr><th scope="row">Load Assembly</th><td>Replace the source with an assembly file while keeping the current I/O and memory configuration.</td></tr>
+          <tr><th scope="row">Load example → Base RISC-V</th><td>Try arithmetic, loops, functions, or memory examples. These programs use no I/O.</td></tr>
+          <tr><th scope="row">Load example → Example projects</th><td>Try projects that combine several peripherals. Unrelated I/O is removed; guided setup connects missing devices.</td></tr>
+          <tr><th scope="row">Save Project <kbd>Ctrl+S</kbd></th><td>Choose a name and download the program, I/O configuration, breakpoints, and view settings together.</td></tr>
+          <tr><th scope="row">Save Assembly</th><td>Download the current source as a <code>.s</code> file.</td></tr>
+          <tr><th scope="row">Restore saved draft</th><td>Restore the assembly source saved in this browser while keeping the current I/O and memory configuration.</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">File → Advanced</th></tr>
+          <tr><th scope="row">Load RV32IM ELF</th><td>Load a compiled executable and keep the current I/O. RAM expands to at least 64M; Turbo is selected and Undo is disabled.</td></tr>
+          <tr><th scope="row">Load Binary</th><td>Choose a RAM address and add a binary data file to the current program. Execution restarts; Reset reloads the data.</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Settings menu</th></tr>
+          <tr><th scope="row">Data section start</th><td>Set the word-aligned start of assembly data (default <code>0x2000</code>). Press Enter or leave the field to apply.</td></tr>
+          <tr><th scope="row">RAM size</th><td>Set up to <code>4G</code>, starting at <code>0x0</code>. Accepts bytes, hex, or <code>k/M/G</code> suffixes. Press Enter or leave the field to apply.</td></tr>
+          <tr><th scope="row">Appearance</th><td>Choose light or dark mode for the workbench, peripherals, and dialogs.</td></tr>
+          <tr><th scope="row">Simulation speed</th><td>Choose 2, 20, 500, or 50k ticks/s, or Turbo for the fastest browser execution. Peripheral time follows simulation ticks.</td></tr>
+          <tr><th scope="row">Enable Undo</th><td>Enable or disable recording of reversible actions. Disabling clears saved history; enabling records subsequent actions.</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Help menu and About</th></tr>
+          <tr><th scope="row">Getting started</th><td>Follow the steps for writing a program, connecting I/O, and saving an experiment.</td></tr>
+          <tr><th scope="row">Supported instruction set</th><td>Browse grouped machine instructions with syntax and operations, plus pseudoinstructions with their expansions.</td></tr>
+          <tr><th scope="row">Interfacing I/O</th><td>Review address mappings, register access, polling, and external interrupts.</td></tr>
+          <tr><th scope="row">Simulator controls</th><td>Open this reference for menus, execution controls, and workbench tools.</td></tr>
+          <tr><th scope="row">About</th><td>Read the simulator’s background, author credit, and course context.</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Assembly and Machine state</th></tr>
+          <tr><th scope="row">Source code</th><td>Assembly updates as you type. Click a line number to toggle a breakpoint; execution follows the current source line.</td></tr>
+          <tr><th scope="row">Machine code</th><td>View assembled words. Click a row to explore instruction fields; select the immediate field to show its reconstruction.</td></tr>
+          <tr><th scope="row">Registers</th><td>View all 32 registers in hex, binary, signed decimal, or unsigned decimal. Modified values flash and remain highlighted.</td></tr>
+          <tr><th scope="row">Memory</th><td>Inspect bytes at an address and interpret words in little- or big-endian order. Modified values flash and remain highlighted.</td></tr>
+          <tr><th scope="row">CSRs</th><td>Inspect machine control, interrupt, trap, and counter registers. Modified values flash and remain highlighted.</td></tr>
+          <tr><th scope="row">Panel layout</th><td>Drag the middle divider to change panel widths, or the divider below both panels to change their height together.</td></tr>
+        </tbody>
+        <tbody>
+          <tr><th colspan="2" scope="rowgroup">Connected I/O</th></tr>
+          <tr><th scope="row">Add I/O peripheral</th><td>Choose a device, assign its address, and set its options. Input devices can use polling or interrupts.</td></tr>
+          <tr><th scope="row">Remove all I/O</th><td>Disconnect every device while keeping the assembly source.</td></tr>
+          <tr><th scope="row">Configure</th><td>Change a device’s address and options. Matching <code>.equ</code> declarations update while preserving the rest of the source.</td></tr>
+          <tr><th scope="row">Load example</th><td>Load a demonstration using that device’s mapping. Interrupt-capable devices also offer an interrupt example.</td></tr>
+          <tr><th scope="row">Quick guide</th><td>View the device’s registers, protocol steps, and interface examples.</td></tr>
+          <tr><th scope="row">Keyboard</th><td>Enable configured keyboard bindings for pushbuttons or keypads. Disable the toggle to release keyboard control.</td></tr>
+          <tr><th scope="row">Peripheral windows</th><td>Drag a title bar to reorder devices, drag a corner to resize, or click × to disconnect one device.</td></tr>
+        </tbody>
+        </table></div>
+        <details class="instruction-details"><summary>Memory and execution notes</summary>
+          <p>Memory sizes use powers of 1024; RAM allocates 4 KiB pages as needed. Increasing RAM into I/O addresses opens a mapping dialog. The reserved MMIO range defaults to <code>0x10000000</code> with 64 KiB reserved. <code>RAM_TOP</code> is the initial stack boundary below a reservation at the top of memory.</p>
+          <p>Undo is enabled by default and retains up to 128 recent actions within its memory budget. Editing source, loading a program or project, resetting, or changing a mapping starts a new execution history. Program counter and Instructions Ran update without flashing.</p>
+          <p>Project files store the program and configuration; loading starts a fresh execution. Replacing an unsaved project offers Save, Continue without saving, or Cancel. ELF programs display a read-only source summary.</p>
+        </details>
+      </div>
     </section>
   </dialog>
   <dialog id="about-dialog" aria-labelledby="about-title">
@@ -6182,7 +6427,7 @@ function createPeripheralView({ container, selector, catalog, getMachine, isRunn
         const actions = document.createElement('div'); actions.className = 'io-card-actions';
         if (onLoadExample) {
           if (spec.hasInterrupt) {
-            const examples = document.createElement('select'); examples.className = 'io-example-select';
+            const examples = document.createElement('select'); examples.className = 'io-example-select io-action io-example-action';
             examples.setAttribute('aria-label', `Load example for ${device.id}`);
             for (const [value, label] of [['', 'Load example'], spec.hasInput ? ['poll', 'Polling example'] : ['demo', 'Device example'], ['interrupt', 'Interrupt example']]) {
               const option = document.createElement('option'); option.value = value; option.textContent = label; examples.append(option);
@@ -6193,14 +6438,14 @@ function createPeripheralView({ container, selector, catalog, getMachine, isRunn
             });
             actions.append(examples);
           } else {
-            const example = document.createElement('button'); example.type = 'button'; example.className = 'button button-small';
+            const example = document.createElement('button'); example.type = 'button'; example.className = 'button button-small io-action io-example-action';
             example.textContent = 'Load example'; example.setAttribute('aria-label', `Load example for ${device.id}`);
             example.addEventListener('click', () => onLoadExample(device.id, 'demo')); actions.append(example);
           }
         }
-        for (const [label, callback] of [['Quick guide', onGuide], ['Configure', onConfigure]]) {
+        for (const [label, callback, actionClass] of [['Quick guide', onGuide, 'io-guide-action'], ['Configure', onConfigure, 'io-configure-action']]) {
           if (!callback) continue;
-          const button = document.createElement('button'); button.type = 'button'; button.className = 'button button-small';
+          const button = document.createElement('button'); button.type = 'button'; button.className = `button button-small io-action ${actionClass}`;
           button.textContent = label; button.setAttribute('aria-label', `${label} ${device.id}`);
           button.addEventListener('click', () => callback(device.id)); actions.append(button);
         }
@@ -7680,9 +7925,13 @@ const DOOM_CONFIG = Object.freeze({
   ],
 });
 
-function parseElf(input, {ramSize = DOOM_RAM_SIZE} = {}) {
+function parseElf(input, {ramBase = 0, ramSize = DOOM_RAM_SIZE, mmioBase = 0x10000000, mmioSize = 0x10000} = {}) {
   // Headers establish the container/ABI contract. Unsupported instructions trap
   // when executed; executable segments may also contain inline constant data.
+  const validRange = (base,size) => Number.isSafeInteger(base) && Number.isSafeInteger(size)
+    && base >= 0 && base < 0x100000000 && size > 0 && base % 4 === 0 && size % 4 === 0 && base+size <= 0x100000000;
+  if (!validRange(ramBase,ramSize) || ramSize < 16) throw new RangeError('ELF RAM range must be word-aligned and fit within 32 bits.');
+  if (!validRange(mmioBase,mmioSize)) throw new RangeError('ELF reserved I/O range must be word-aligned and fit within 32 bits.');
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.length < 52) throw new Error('ELF header is truncated.');
   const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -7700,8 +7949,8 @@ function parseElf(input, {ramSize = DOOM_RAM_SIZE} = {}) {
     const offset = u32(p+4), address = u32(p+8), physical = u32(p+12), fileSize = u32(p+16), memorySize = u32(p+20), flags = u32(p+24), alignment = u32(p+28);
     if (physical && physical !== address) throw new Error('ELF physical and virtual segment addresses must match.');
     if (fileSize > memorySize || offset + fileSize > bytes.length) throw new Error('ELF segment is truncated or has an invalid size.');
-    if (address + memorySize > ramSize) throw new Error('ELF segment exceeds the configured RAM.');
-    if (address < 0x10010000 && address + memorySize > 0x10000000) throw new Error('ELF segment overlaps reserved I/O.');
+    if (address < ramBase || address + memorySize > ramBase + ramSize) throw new Error('ELF segment exceeds the configured RAM.');
+    if (memorySize && address < mmioBase+mmioSize && address + memorySize > mmioBase) throw new Error('ELF segment overlaps reserved I/O.');
     if (alignment > 1 && ((alignment & (alignment-1)) !== 0 || address % alignment !== offset % alignment)) throw new Error('Invalid ELF segment alignment.');
     if (memorySize && ranges.some(r => address < r.end && r.start < address + memorySize)) throw new Error('ELF memory segments overlap.');
     if (memorySize) ranges.push({start:address,end:address+memorySize});
@@ -7858,7 +8107,7 @@ function createConfiguredMachine(image, config = {}) {
 
 function executableImage(program, config) {
   if (config.ramBase !== 0) throw new RangeError('Executable projects require RAM to start at address zero.');
-  const image = parseElf(decodeProjectBytes(program.elfBase64, 'Project ELF'), {ramSize:config.ramSize});
+  const image = parseElf(decodeProjectBytes(program.elfBase64, 'Project ELF'), config);
   const reserved = {start:config.mmioBase,end:config.mmioBase + config.mmioSize};
   // Full ELF memory ranges include BSS, so assets cannot overwrite zero-filled globals.
   for (const range of image.memoryRanges) if (overlaps(range,reserved)) throw new RangeError('Project executable overlaps configured I/O.');
@@ -8386,7 +8635,7 @@ $('elf-file').addEventListener('change', async event => {
   try {
     const ramSize = Math.max(config.ramSize,64 * 1048576);
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const nextImage = parseElf(bytes,{ramSize});
+    const nextImage = parseElf(bytes,{...config,ramSize});
     const program = bytes.length <= MAX_PROJECT_BYTES * 3 / 4
       ? {format:'elf32-riscv',elfBase64:encodeProjectBytes(bytes),assets:[]} : null;
     if (sequence !== loadSequence) return;
@@ -9038,11 +9287,37 @@ $('mapping-form').addEventListener('submit', event => {
   } catch(error) { $('mapping-error').textContent = error.message; }
 });
 const helpTitles = {overview:'Getting started', instructions:'Supported instruction set', io:'Interfacing I/O peripherals', controls:'Simulator controls'};
+function selectInstructionReference(name) {
+  document.querySelectorAll('[data-instruction-tab]').forEach(tab => {
+    const active = tab.dataset.instructionTab === name;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active)); tab.tabIndex = active ? 0 : -1;
+  });
+  $('machine-instructions-panel').hidden = name !== 'machine';
+  $('pseudoinstructions-panel').hidden = name !== 'pseudo';
+}
+document.querySelectorAll('[data-instruction-tab]').forEach(tab => {
+  tab.addEventListener('click', () => selectInstructionReference(tab.dataset.instructionTab));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const tabs = [...document.querySelectorAll('[data-instruction-tab]')];
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    selectInstructionReference(tabs[index].dataset.instructionTab); tabs[index].focus();
+  });
+});
 document.querySelectorAll('[data-help-topic]').forEach(button => button.addEventListener('click', () => {
   const topic = button.dataset.helpTopic;
   closeMenus(); $('help-title').textContent = helpTitles[topic];
   document.querySelectorAll('[data-help-section]').forEach(section => { section.hidden = section.dataset.helpSection !== topic; });
+  $('help-dialog').classList.toggle('instruction-reference-open', topic === 'instructions');
+  $('help-dialog').classList.toggle('controls-reference-open', topic === 'controls');
+  if (topic === 'instructions') selectInstructionReference('machine');
   $('help-dialog').showModal(); $('help-dialog').scrollTop = 0;
+  if (topic === 'instructions') {
+    $('machine-instructions-panel').scrollTop = 0; $('pseudoinstructions-panel').scrollTop = 0;
+  }
+  if (topic === 'controls') $('controls-reference-panel').scrollTop = 0;
 }));
 $('about-button').addEventListener('click', () => {
   closeMenus(); $('about-dialog').showModal(); $('about-dialog').scrollTop = 0;
