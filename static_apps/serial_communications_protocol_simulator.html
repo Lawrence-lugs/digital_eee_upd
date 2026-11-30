@@ -285,6 +285,9 @@ h1 { margin:0 0 5px; font-size:clamp(1.6rem,2.8vw,2.3rem); line-height:1.06; let
 .clock-readout { font-size:.84rem; }
 .settings-panel .mode-pills { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .settings-panel .mode-pills .btn { padding:8px; }
+.settings-panel .mode-pills .btn[aria-pressed=true] { background:var(--surface); color:var(--ink); border-color:var(--border); }
+.settings-panel .mode-pills .btn[aria-pressed=false] { background:var(--accent); color:white; border-color:var(--accent); }
+.settings-panel .mode-pills .btn[aria-pressed=false]:hover { background:var(--up-maroon-dark); }
 .wave-note { font-size:.8rem; }
 .wave-note .clock-readout { margin-left:auto; }
 .waveform-svg { touch-action:pan-y; user-select:none; cursor:crosshair; }
