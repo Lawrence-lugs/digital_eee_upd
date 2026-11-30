@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "modelSource": {
+    "name": "SkyWater SKY130 standard 1.8 V MOSFETs",
+    "repository": "https://github.com/google/skywater-pdk-libs-sky130_fd_pr",
+    "revision": "f62031a1be9aefe902d6d54cddd6f59b57627436",
+    "simulator": "ngspice-47, official Windows x64 console build",
+    "simulatorSha256": "22d5cae2bd32b2e39157a8d27bf457122f68285b72a9ebefdf41551b628233ab",
+    "license": "Apache-2.0 (PDK); ngspice license in tools/Spice64/docs/COPYING",
+    "temperatureC": 27,
+    "corner": "tt",
+    "capacitanceDefinition": "cgg = intrinsic BSIM4 cgg + gate-source, gate-drain, and gate-body overlap/fringing capacitances (cgso+cgdo+cgbo).",
+    "derivativeDefinition": "gm and gds are terminal-current finite differences from independent ngspice sweeps with 1e-05 V perturbations; centered inside the domain and one-sided at its boundary. Raw BSIM4 gm/gds are also retained.",
+    "biasConvention": "vgs and vds are nonnegative drive magnitudes. NMOS VG=+vgs, VD=+vds; PMOS VG=-vgs, VD=-vds; source and body are 0 V. id is the magnitude of measured terminal drain current; id_signed is positive into the drain.",
+    "geometryDefinition": "W and L in micrometres; nf=1, multiplier=1; ad/as/pd/ps/nrd/nrs/sa/sb/sd=0. Intrinsic schematic device with model-default geometry behavior.",
+    "numericalOptions": "gmin=1e-15 S, reltol=1e-7, abstol=1e-18 A, vntol=1e-9 V; HSPICE compatibility hsa.",
+    "zeroDrainCleanup": "At zero drain bias, id and gm are set to zero only when intrinsic channel ID is exactly zero and measured residual ID and gm magnitudes are each below 1e-30 in SI units. id_signed, id_terminal_raw, and gm_terminal_raw retain the original results.",
+    "frequencyDefinition": "fT is the first-order estimate gm/(2*pi*cgg).",
+    "generatedDate": "2026-11-30"
+  },
+  "columns": {
+    "vgs": "V",
+    "vds": "V",
+    "id": "A",
+    "gm": "S",
+    "gds": "S",
+    "cgg": "F",
+    "vth": "V",
+    "vdsat": "V",
+    "id_signed": "A",
+    "id_terminal_raw": "A",
+    "gm_terminal_raw": "S",
+    "id_intrinsic": "A",
+    "gm_intrinsic": "S",
+    "gds_intrinsic": "S",
+    "cgg_intrinsic": "F",
+    "qg": "C",
+    "qb": "C",
+    "qd": "C",
+    "qs": "C",
+    "qinv": "C",
+    "cgs": "F",
+    "cgd": "F",
+    "cgb": "F",
+    "cgso": "F",
+    "cgdo": "F",
+    "cgbo": "F",
+    "isub": "A",
+    "ibd": "A",
+    "ibs": "A",
+    "igs": "A",
+    "igd": "A",
+    "igb": "A"
+  },
+  "datasets": [
+    {
+      "id": "n_w1_l0p15",
+      "polarity": "n",
+      "W": 1.0,
+      "L": 0.15,
+      "tempC": 27,
+      "corner": "tt",
+      "model": "sky130_fd_pr__nfet_01v8",
+      "file": "n_w1_l0p15.csv",
+      "gate": [
+        0,
+        1.8
+      ],
+      "drain": [
+        0,
+        1.8
+      ],
+      "gateCount": 181,
+      "drainCount": 241,
+      "rows": 43621,
+      "nf": 1,
+      "vbs": 0,
+      "sha256": "a78a86a2824c13903a7b25391a2a1476cf7ed3f36e08885063288ab9b2b1b9b9",
+      "seconds": 4.97
+    },
+    {
+      "id": "n_w1_l1",
+      "polarity": "n",
+      "W": 1.0,
+      "L": 1.0,
+      "tempC": 27,
+      "corner": "tt",
+      "model": "sky130_fd_pr__nfet_01v8",
+      "file": "n_w1_l1.csv",
+      "gate": [
+        0,
+        1.8
+      ],
+      "drain": [
+        0,
+        1.8
+      ],
+      "gateCount": 181,
+      "drainCount": 241,
+      "rows": 43621,
+      "nf": 1,
+      "vbs": 0,
+      "sha256": "a33e2b560ded12a6d7c375e5a3611ff1a6a4d511974289b4a5b7104a1e08b3f9",
+      "seconds": 5.22
+    },
+    {
+      "id": "p_w1_l0p15",
+      "polarity": "p",
+      "W": 1.0,
+      "L": 0.15,
+      "tempC": 27,
+      "corner": "tt",
+      "model": "sky130_fd_pr__pfet_01v8",
+      "file": "p_w1_l0p15.csv",
+      "gate": [
+        0,
+        1.8
+      ],
+      "drain": [
+        0,
+        1.8
+      ],
+      "gateCount": 181,
+      "drainCount": 241,
+      "rows": 43621,
+      "nf": 1,
+      "vbs": 0,
+      "sha256": "bb253a685e82cf026443826d310ea8a9ae803ae5f22781e683dce97fccc8cecf",
+      "seconds": 5.15
+    },
+    {
+      "id": "p_w1_l1",
+      "polarity": "p",
+      "W": 1.0,
+      "L": 1.0,
+      "tempC": 27,
+      "corner": "tt",
+      "model": "sky130_fd_pr__pfet_01v8",
+      "file": "p_w1_l1.csv",
+      "gate": [
+        0,
+        1.8
+      ],
+      "drain": [
+        0,
+        1.8
+      ],
+      "gateCount": 181,
+      "drainCount": 241,
+      "rows": 43621,
+      "nf": 1,
+      "vbs": 0,
+      "sha256": "2ce51ee6209057d2bad8c228fe031910a2e82d96adbda4b2e5c1ab0d0a8cb017",
+      "seconds": 5.03
+    }
+  ]
+}

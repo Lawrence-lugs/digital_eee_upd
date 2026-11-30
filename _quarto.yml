@@ -9,6 +9,7 @@ project:
     - cp static_apps/bjt_characterization.html _site/
     - cp static_apps/diode_characterization.html _site/
     - cp static_apps/transistor_characterization.html _site/
+    - cp -r static_apps/sky130_data _site/
     - cp static_apps/bode_simulator.html _site/
     - cp static_apps/root_locus_simulator.html _site/
     - cp static_apps/signal_visualizations.html _site/

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="description" content="An interactive NMOS and PMOS transistor observatory. Explore terminal voltages, characteristic curves, channel formation, and short-channel effects.">
-  <title>MOS Transistor Characteristics Visualization</title>
+  <title>MOS Transistor Characterization</title>
   <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}button,input,select{font:inherit}button,a,input,summary{-webkit-tap-highlight-color:transparent}button,summary{cursor:pointer}button{color:var(--text);background:var(--panel-alt);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12px;transition:background .15s,border-color .15s,transform .15s}button:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}button.active,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent2);outline-offset:4px}input{accent-color:var(--accent)}[data-mount]{min-width:0}a{color:var(--accent)}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:700}.mode-switch{display:flex;gap:5px;flex-wrap:wrap}.mode-switch button{padding:10px 16px;font-weight:600}.model-note,.property-note{font-size:11px;color:var(--muted);line-height:1.7;margin:10px 0 0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.metric{min-width:0}.metric label{font-size:11px;color:var(--muted);display:block;margin-bottom:8px}.metric strong{font-size:25px;line-height:1.2;font-weight:550;letter-spacing:-.04em;font-variant-numeric:tabular-nums;display:block}.metric small{display:block;margin-top:5px;font-size:10px;color:var(--muted)}.metric:last-child strong{font-size:19px;color:var(--accent)}.voltage-controls{display:grid;gap:24px}.control-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px}.control-top label{font-weight:600}.control-top output{font-family:Consolas,monospace;font-size:14px;color:var(--accent);font-weight:600}.voltage-control input[type=range]{display:block;width:100%;height:24px;margin:12px 0 0;cursor:ew-resize}.range-ends{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px}.preset-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:24px}.preset-row button{font-size:10px;padding:7px 10px}.transport-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}.transport-row button{font-size:11px}.transport-row label,.plot-toolbar label{font-size:11px;display:flex;gap:5px;align-items:center;color:var(--muted)}.plot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.plot-card{min-width:0}.plot-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px}.plot-heading h3{font-size:13px;margin:0;font-weight:600}.plot-heading span{color:var(--muted);font-size:10px}.plot-svg{display:block;width:100%;height:auto;overflow:visible;background:var(--plot-bg,var(--panel))}.plot-svg text{font-family:Segoe UI,Arial,sans-serif;fill:var(--muted);font-size:10px}.plot-svg .grid{stroke:var(--line);stroke-width:.8}.plot-svg .axis{stroke:var(--muted);stroke-width:.8}.plot-svg .family{stroke:var(--accent);stroke-width:1.3;opacity:.23;fill:none}.plot-svg .curve{stroke:var(--accent);stroke-width:2.6;fill:none}.plot-svg .reference{stroke:var(--accent2);stroke-width:1.6;stroke-dasharray:5 4;fill:none;opacity:.8}.plot-svg .cursor-line{stroke:var(--accent);stroke-dasharray:3 5;stroke-width:1;opacity:.5}.plot-svg .op-dot{fill:var(--accent);stroke:var(--panel);stroke-width:2}.plot-foot{font-size:10px;color:var(--muted);min-height:30px;line-height:1.5;margin:6px 0 0}.plot-toolbar{display:flex;gap:18px;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap}.plot-legend{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted)}.legend-item{display:inline-flex;align-items:center;gap:6px}.legend-line{width:18px;border-top:2px solid var(--accent)}.legend-line.ref{border-color:var(--accent2);border-top-style:dashed}.legend-dot{width:6px;height:6px;background:var(--accent);border-radius:50%}.cross-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:11px;color:var(--muted)}.region-pill{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}.region-pill::before{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}.device-svg{display:block;width:100%;height:auto}.device-svg text{font-family:Segoe UI,Arial,sans-serif;fill:var(--muted);font-size:12px}.device-svg .device-name{font-size:13px;font-weight:600;fill:var(--text)}.device-svg .terminal-value{font-family:Consolas,monospace;font-size:14px;fill:var(--accent)}.device-svg .device-wire{stroke:var(--muted);stroke-width:1.4;fill:none}.device-svg .electron{fill:var(--accent);stroke:var(--panel);stroke-width:.8}.device-svg .carrier-trail{stroke:var(--accent);opacity:.2;stroke-width:1.5}.cross-legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:10px;color:var(--muted)}.cross-note{font-size:11px;line-height:1.7;color:var(--muted);margin:12px 0 0}.cross-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.insight-card{height:100%;position:relative}.insight-card h3{font-size:22px;letter-spacing:-.03em;line-height:1.2;margin:10px 0 12px}.insight-card p{font-size:12px;line-height:1.8;color:var(--muted);margin:10px 0}.equation{font-size:19px;overflow-x:auto;max-width:100%;padding:16px 4px;color:var(--text);line-height:1.7}.equation math{font-family:Cambria Math,STIX Two Math,serif}.insight-numbers{border-top:1px solid var(--line);padding-top:14px;font-size:11px;color:var(--muted);line-height:1.9}.insight-numbers b{color:var(--text);font-weight:600}.properties-details,.guide-details{font-size:13px}.properties-details>summary,.guide-details>summary{font-size:14px;font-weight:600;padding:4px 0;list-style-position:inside}.property-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}.property-grid label{font-size:11px;color:var(--muted);min-width:0}.property-grid small{display:block;font-size:10px;margin:4px 0 8px;opacity:.85}.property-grid input{width:100%;border:1px solid var(--line);border-radius:6px;background:var(--panel-alt);color:var(--text);padding:10px;min-width:0}.property-grid input:disabled{opacity:.4;cursor:not-allowed}.property-note{margin-bottom:16px}.guide-content{font-size:12px;line-height:1.8;color:var(--muted);padding-top:18px}.guide-content h3{font-size:16px;color:var(--text);margin:18px 0 8px}.guide-content p{margin:8px 0 14px}.guide-columns{display:grid;grid-template-columns:1fr 1fr;gap:30px}.guide-content .equation{font-size:18px;color:var(--text);padding:10px 0}.source-links{display:flex;gap:16px;flex-wrap:wrap;font-size:11px}.teaching-toast{position:fixed;z-index:30;right:24px;bottom:24px;width:min(420px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--accent);box-shadow:0 14px 70px #0003;border-radius:var(--radius,12px);padding:20px 42px 20px 20px;color:var(--text);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}.teaching-toast.show{opacity:1;transform:translateY(0);pointer-events:auto}.teaching-toast h4{font-size:16px;margin:8px 0}.teaching-toast p{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0}.teaching-toast .equation{font-size:18px;padding:8px 0}.toast-close{position:absolute;top:8px;right:8px;border:0;background:transparent;font-size:20px;padding:2px 8px}.bias-note{font-size:11px;line-height:1.6;color:var(--muted);margin-top:16px}.section-count{font-family:Consolas,monospace;color:var(--accent)}[hidden]{display:none!important}@media(max-width:1050px){.plot-grid{gap:10px}.metric strong{font-size:22px}.property-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.plot-grid{grid-template-columns:1fr;gap:26px}.metrics{grid-template-columns:1fr 1fr;gap:20px}.property-grid{grid-template-columns:1fr 1fr}.guide-columns{grid-template-columns:1fr;gap:4px}.cross-toolbar{align-items:flex-start;font-size:10px}.cross-legend{gap:8px 15px}.teaching-toast{right:16px;bottom:16px}.equation{font-size:17px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 .device-viewport{overflow-x:auto;max-width:100%;scrollbar-color:var(--accent) var(--panel-alt);scrollbar-width:thin}.diagram-hint{display:none}@media(max-width:700px){.device-svg{min-width:620px}.diagram-hint{display:block;color:var(--muted);font-size:10px;margin:0 0 8px}}
@@ -386,6 +386,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .property-grid label { color: var(--muted); font-size: 11px; }
     .property-grid input { background: var(--panel); color: var(--text); border: 1px solid #bfc7d1; border-radius: 7px; font-size: 12px; padding: 8px; }
     .property-grid input:disabled { opacity: .6; background: var(--bg); }
+    .sky130-properties { padding: 0 17px 8px; font-size: 12px; }
+    .sky130-properties label { display: block; margin-bottom: 7px; font-weight: 650; }
+    .sky130-properties select { width: 100%; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); padding: 9px 7px; font: inherit; }
+    .sky130-properties p { font-size: 11px; color: var(--muted); line-height: 1.6; }
+    .sky130-status { padding: 16px; margin: 8px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--muted); font-size: 13px; }
+    .sky130-status p { margin: 0; line-height: 1.6; }
+    .sky130-status button { margin-top: 10px; }
+    .sky130-status.load-error { border-color: var(--accent); color: var(--text); }
+    .sky130-readout-status { margin: 0; padding: 15px 22px; color: var(--muted); font-size: 13px; }
+    .sky130-pending .plot-grid, .sky130-pending #cross-section-panel { display: none !important; }
+    .mode-switch button:disabled { opacity: .45; cursor: default; }
     .property-note { font-size: 11px; padding: 0 17px; line-height: 1.6; }
     .properties-details > button { margin: 0 17px 17px; font-size: 11px; }
     .rail-footnote { color: var(--muted); font-size: 11px; line-height: 1.7; margin: 10px 9px 0; }
@@ -528,8 +539,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <header class="page-banner">
     <div class="banner-wrap">
       <div class="banner-copy">
-        <h1 id="page-title">MOS Transistor Characteristics Visualization</h1>
-        <p class="banner-subtitle">Explore how terminal voltages shape current, characteristic curves, and the conducting channel in NMOS and PMOS transistors.
+        <h1 id="page-title">MOS Transistor Characterization</h1>
+        <p class="banner-subtitle">Explore how terminal voltages shape current and characteristic curves in NMOS and PMOS transistors.
           <span class="banner-credit">Conceptualized by Adelson Chua</span>
         </p>
       </div>
@@ -577,7 +588,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </main>
 
     <footer class="footer">
-      <span><span class="footer-mark"></span>MOS Transistor Characteristics Visualization · A visual study of field-effect behavior.</span>
+      <span><span class="footer-mark"></span>MOS Transistor Characterization · A visual study of field-effect behavior.</span>
     </footer>
   </div>
   <script>/* Selectable, SI-unit teaching current engine. Geometry: µm; oxide: nm.
@@ -585,9 +596,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  * not a calibrated EKV/BSIM process model. Only channel conduction is modeled.
  */
 const MOS = (() => {
-  const defaults = { W:10, L:1, tox:5, mu:350, vt:0.55, vsat:10, eta:0.08, lambda:0.10, theta:0.18, n:1.45, temp:300 };
+  const defaults = { W:1, L:1, tox:5, mu:350, vt:0.55, vsat:10, eta:0.08, lambda:0.10, theta:0.18, n:1.45, temp:300 };
   function defaultsFor(polarity='n',mode='long') {
-    return {...defaults, ...(polarity==='p'?{mu:150,vsat:8}:{}), L:mode==='short'?0.12:1};
+    return {...defaults, ...(polarity==='p'?{mu:150,vsat:8}:{})};
   }
   const fields = [
     ['W','Channel width W','µm',0.1,100,0.1], ['L','Channel length L','µm',0.05,10,0.01],
@@ -734,18 +745,169 @@ const MOS = (() => {
 })();
 if(typeof module!=='undefined') module.exports=MOS;
 
+/* SKY130 text-table reader. Bias drives are positive magnitudes for both polarities.
+ * Current/conductance/capacitance values come from the selected SPICE dataset.
+ * Charge shape and inversion labels are qualitative display proxies.
+ */
+const SKY130 = (() => {
+  'use strict';
+  const required=['vgs','vds','id','gm','gds','cgg','vth','vdsat'];
+  const safeFile=/^[A-Za-z0-9][A-Za-z0-9_.-]*\.(csv|txt)$/;
+  const voltageTolerance=1e-10;
+  const finite=x=>typeof x==='number'&&Number.isFinite(x);
+  function validateManifest(input) {
+    if(!input||input.schemaVersion!==1||!Array.isArray(input.datasets)||!input.datasets.length)throw new Error('SKY130 manifest needs schemaVersion 1 and at least one dataset.');
+    const ids=new Set();
+    for(const entry of input.datasets) {
+      if(!entry||typeof entry.id!=='string'||!entry.id||ids.has(entry.id))throw new Error('SKY130 dataset identifiers must be unique.');
+      ids.add(entry.id);
+      if(!['n','p'].includes(entry.polarity)||!finite(entry.W)||entry.W<=0||!finite(entry.L)||entry.L<=0||!finite(entry.tempC)||entry.tempC<=-273.15||typeof entry.corner!=='string')throw new Error('SKY130 dataset metadata needs polarity, positive W/L, temperature, and corner.');
+      if(typeof entry.file!=='string'||!safeFile.test(entry.file)||entry.file.includes('..'))throw new Error('SKY130 data files must be CSV or TXT filenames in sky130_data.');
+      for(const axis of ['gate','drain'])if(!Array.isArray(entry[axis])||entry[axis].length!==2||!entry[axis].every(finite)||entry[axis][0]!==0||entry[axis][1]<=0)throw new Error('SKY130 gate/drain ranges must start at zero and have a positive upper bound.');
+    }
+    return input;
+  }
+  function parseDataset(text,metadata) {
+    if(typeof text!=='string'||text.length>128*1024*1024)throw new Error('SKY130 data file exceeds the supported text size.');
+    const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(line=>line.trim()&&!line.trimStart().startsWith('#'));
+    if(lines.length<5)throw new Error('SKY130 data file needs a header and a complete voltage grid.');
+    const columns=lines[0].split(',').map(x=>x.trim());
+    if(new Set(columns).size!==columns.length||required.some(key=>!columns.includes(key)))throw new Error('SKY130 CSV requires vgs,vds,id,gm,gds,cgg,vth,vdsat columns.');
+    if(columns.some(key=>!/^[_a-zA-Z][_a-zA-Z0-9]*$/.test(key)))throw new Error('SKY130 CSV column names must be simple identifiers.');
+    const rows=[],gates=new Set(),drains=new Set(),gi=columns.indexOf('vgs'),di=columns.indexOf('vds'),ii=columns.indexOf('id'),ci=columns.indexOf('cgg');
+    for(let line=1;line<lines.length;line++) {
+      const cells=lines[line].split(',').map(x=>x.trim());
+      if(cells.length!==columns.length||cells.some(x=>!x||!Number.isFinite(Number(x))))throw new Error('SKY130 CSV has an invalid numeric row at line '+(line+1)+'.');
+      const row=cells.map(Number);
+      if(row[gi]<0||row[di]<0||row[ii]<0||row[ci]<=0)throw new Error('SKY130 CSV requires nonnegative bias/current magnitudes and positive gate capacitance.');
+      rows.push(row);gates.add(row[gi]);drains.add(row[di]);
+    }
+    const gate=[...gates].sort((a,b)=>a-b),drain=[...drains].sort((a,b)=>a-b);
+    if(gate.length<2||drain.length<2||gate.length*drain.length!==rows.length)throw new Error('SKY130 CSV must contain every point of a rectangular voltage grid.');
+    for(const [axis,range] of [[gate,metadata.gate],[drain,metadata.drain]])if(Math.abs(axis[0]-range[0])>voltageTolerance||Math.abs(axis.at(-1)-range[1])>voltageTolerance)throw new Error('SKY130 CSV voltage limits differ from its manifest.');
+    const gIndex=new Map(gate.map((x,i)=>[x,i])),dIndex=new Map(drain.map((x,i)=>[x,i]));
+    const fields=Object.fromEntries(columns.filter(key=>!['vgs','vds'].includes(key)).map(key=>[key,new Float64Array(rows.length)]));
+    const seen=new Uint8Array(rows.length);
+    for(const row of rows) {
+      const index=gIndex.get(row[gi])*drain.length+dIndex.get(row[di]);
+      if(seen[index])throw new Error('SKY130 CSV contains duplicate voltage points.');
+      seen[index]=1;
+      columns.forEach((key,i)=>{if(key!=='vgs'&&key!=='vds')fields[key][index]=row[i];});
+    }
+    if(seen.some(x=>!x))throw new Error('SKY130 CSV is missing voltage points.');
+    return {metadata,gate,drain,fields,pointCount:rows.length};
+  }
+  function bracket(axis,x) {
+    if(!finite(x)||x<axis[0]-voltageTolerance||x>axis.at(-1)+voltageTolerance)throw new RangeError('Bias is outside the characterized SKY130 voltage range.');
+    x=Math.max(axis[0],Math.min(axis.at(-1),x));
+    let lo=0,hi=axis.length-1;
+    while(hi-lo>1){const mid=(lo+hi)>>1;if(axis[mid]<=x)lo=mid;else hi=mid;}
+    return [lo,hi,(x-axis[lo])/(axis[hi]-axis[lo])];
+  }
+  function mix(a,b,t,log=false) {
+    if(t===0||a===b)return a;if(t===1)return b;
+    return log&&a>0&&b>0?Math.exp(Math.log(a)*(1-t)+Math.log(b)*t):a*(1-t)+b*t;
+  }
+  function sample(table,g,d) {
+    const [g0,g1,gt]=bracket(table.gate,g),[d0,d1,dt]=bracket(table.drain,d),stride=table.drain.length,result={};
+    for(const [key,values] of Object.entries(table.fields)) {
+      const log=['id','gm','gds'].includes(key);
+      const a=mix(values[g0*stride+d0],values[g1*stride+d0],gt,log);
+      const b=mix(values[g0*stride+d1],values[g1*stride+d1],gt,log);
+      result[key]=mix(a,b,dt);
+    }
+    return result;
+  }
+  function describe(table,g,d) {
+    const values=sample(table,g,d),metadata=table.metadata;
+    g=Math.max(table.gate[0],Math.min(table.gate.at(-1),g));
+    d=Math.max(table.drain[0],Math.min(table.drain.at(-1),d));
+    const id=values.id,gm=values.gm,gds=values.gds,cgg=values.cgg,vt=Math.abs(values.vth),sat=Math.abs(values.vdsat);
+    const ut=8.617333262e-5*(metadata.tempC+273.15),ov=g-vt,short=metadata.L<.5;
+    // Smooth positive proxies keep the conceptual particle display continuous.
+    // Their scale/shape is illustrative; actual aggregate charges stay in values.
+    const nut=1.5*ut,x=ov/(2*nut),f=Math.max(x,0)+Math.log1p(Math.exp(-Math.abs(x)));
+    const inversionCoefficient=f*f,sourceCharge=2*nut*f;
+    const drainCharge=sourceCharge*Math.max(short?.06:0,1-d/Math.max(sat,ut));
+    const inversion=ov< -2*ut?'weak':ov<=2*ut?'moderate':'strong';
+    const region=d===0?'equilibrium':inversion==='strong'?(d<sat?'linear':'saturation'):inversion;
+    return {...values,id,gm,gds,cgg,ft:gm>=0?gm/(2*Math.PI*cgg):null,
+      rds:d===0?null:id===0?Infinity:d/id,ro:gds===0?Infinity:1/gds,gmId:id===0?null:gm/id,
+      g,d,vt,sat,ov,u:sourceCharge,v:Math.min(d,sat),ut,short,region,inversion,
+      sourceCharge,drainCharge,inversionCoefficient,conduction:'sky130',derivativeStatus:'tabulated',
+      mu:null,cox:null,beta:null,metadata};
+  }
+  function createClient(options={}) {
+    let manifest=null,manifestRequest=null;
+    const tables=new Map(),pending=new Map();
+    const base=()=>options.baseUrl||new URL('sky130_data/',typeof document!=='undefined'?document.baseURI:'http://localhost/').href;
+    async function request(file,kind) {
+      if(typeof location!=='undefined'&&location.protocol==='file:')throw new Error('Open the simulator through a local HTTP server so it can read sky130_data.');
+      const fetcher=options.fetcher||fetch;
+      let response;
+      try{response=await fetcher(new URL(file,base()).href,{cache:'no-cache',credentials:'same-origin',redirect:'error'});}
+      catch(error){throw new Error('Could not load sky130_data/'+file+'. Serve the simulator and sky130_data from the same folder.');}
+      if(!response.ok)throw new Error('Could not load sky130_data/'+file+' (HTTP '+response.status+').');
+      try{return kind==='json'?await response.json():await response.text();}
+      catch(error){throw new Error('Could not read sky130_data/'+file+' as '+kind+'.');}
+    }
+    function loadManifest() {
+      if(manifest)return Promise.resolve(manifest);
+      if(!manifestRequest)manifestRequest=request('manifest.json','json').then(validateManifest).then(value=>(manifest=value)).finally(()=>{manifestRequest=null;});
+      return manifestRequest;
+    }
+    async function loadDataset(id) {
+      const info=await loadManifest(),metadata=info.datasets.find(entry=>entry.id===id);
+      if(!metadata)throw new Error('Choose a characterized SKY130 device from the available datasets.');
+      if(tables.has(id))return tables.get(id).metadata;
+      if(!pending.has(id))pending.set(id,request(metadata.file,'text').then(text=>{const table=parseDataset(text,metadata);tables.set(id,table);return metadata;}).finally(()=>pending.delete(id)));
+      return pending.get(id);
+    }
+    function characteristics(g,d,id) {
+      const table=tables.get(id);if(!table)throw new Error('The selected SKY130 dataset is still loading.');
+      return describe(table,g,d);
+    }
+    function terminal(vg,vd,vs,id,polarity) {
+      const table=tables.get(id);if(!table)throw new Error('The selected SKY130 dataset is still loading.');
+      if(polarity!==table.metadata.polarity)throw new Error('The SKY130 dataset must match the selected device type.');
+      const sign=polarity==='p'?-1:1,d=sign*(vd-vs),g=sign*(vg-vs);
+      if(d< -1e-10)throw new RangeError('Choose forward drain bias for this source-tied SKY130 dataset.');
+      const q=describe(table,g,Math.max(0,d));
+      return {...q,vg,vd,vs,se:vs,reverse:false,polarity,vgs:vg-vs,vds:vd-vs,signedId:q.id===0?0:sign*q.id};
+    }
+    return {loadManifest,loadDataset,characteristics,terminal};
+  }
+  return {...createClient(),createClient,validateManifest,parseDataset,sample,describe};
+})();
+if(typeof module!=='undefined')module.exports=SKY130;
+
 (() => {
   'use strict';
   const $=s=>document.querySelector(s);
   const mount=(key,html)=>$(`[data-mount="${key}"]`).innerHTML=html;
   const params=Object.fromEntries(['n','p'].map(type=>[type,Object.fromEntries(['long','short'].map(mode=>[mode,MOS.defaultsFor(type,mode)]))]));
   const state={polarity:'n',mode:'long',conduction:'square',view:'characteristics',vg:1.2,vd:1.2,vs:0,family:true,plots:['output','transfer']};
-  const plotViews={square:'characteristics',subthreshold:'subthreshold'};
+  const plotViews={square:'characteristics',subthreshold:'subthreshold',sky130:'subthreshold'};
+  let skyManifest=null,skyRequest=0;
+  const sharedGeometry={W:1,L:1};
+  function setGeometry(W,L){
+    Object.assign(sharedGeometry,{W,L});
+    for(const device of Object.values(params))for(const properties of Object.values(device))Object.assign(properties,sharedGeometry);
+  }
+  setGeometry(sharedGeometry.W,sharedGeometry.L);
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const names={cutoff:'Cutoff',weak:'Subthreshold',moderate:'Moderate inversion',equilibrium:'No net flow',linear:'Linear / triode',saturation:'Saturation'};
-  const p=()=>params[state.polarity][state.mode];
+  const regionName=point=>isSky()&&point.region==='equilibrium'?'Zero drain bias':names[point.region];
+  const isSky=()=>state.conduction==='sky130';
+  const p=()=>isSky()&&state.skyMeta?{...params[state.polarity][state.mode],W:state.skyMeta.W,L:state.skyMeta.L,temp:state.skyMeta.tempC+273.15}:params[state.polarity][state.mode];
   const isP=()=>state.polarity==='p';
-  const isAdvanced=()=>state.conduction==='subthreshold';
+  const isAdvanced=()=>state.conduction!=='square';
+  const voltageMax=()=>1.8;
+  const intrinsicAt=(g,d)=>isSky()?SKY130.characteristics(g,d,state.skyDataset):MOS.intrinsic(g,d,p(),state.mode,state.conduction);
+  const characteristicsAt=(g,d)=>isSky()?SKY130.characteristics(g,d,state.skyDataset):MOS.characteristics(g,d,p(),state.mode,state.conduction);
+  const familyGates=()=>[0.3,0.6,0.9,1.2,1.5,1.8];
+  const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const skyConditions=meta=>String(meta?.corner||'tt').toUpperCase()+' · '+(meta?.tempC??27)+' °C · '+(meta?.nf??1)+' finger'+((meta?.nf??1)===1?'':'s');
   const deviceName=()=>isP()?'PMOS':'NMOS';
   const carrier=()=>isP()?'holes':'electrons';
   const gateBias=()=>isP()?'VSG*':'VGS*';
@@ -785,8 +947,8 @@ if(typeof module!=='undefined') module.exports=MOS;
     };
   }
   let eq=makeEquations();
-  mount('mode',`<div class="model-selectors"><div class="selector-group"><span class="selector-label">Device type</span><div class="mode-switch" role="group" aria-label="Device type"><button data-polarity="n" class="active" aria-pressed="true">NMOS</button><button data-polarity="p" aria-pressed="false">PMOS</button></div></div><div class="selector-group"><span class="selector-label">Channel model</span><div class="mode-switch" role="group" aria-label="Channel model"><button data-mode="long" class="active" aria-pressed="true">Long</button><button data-mode="short" aria-pressed="false">Short</button></div></div><div class="selector-group"><span class="selector-label">Current model</span><div class="mode-switch" role="group" aria-label="Current model"><button data-conduction="square" class="active" aria-pressed="true">Square law</button><button data-conduction="subthreshold" aria-pressed="false">Subthreshold</button></div></div></div><p class="model-note" id="model-note"></p>`);
-  mount('controls',`<div class="voltage-controls">${[['vg','Gate','G'],['vd','Drain','D'],['vs','Source','S']].map(([id,label,sym])=>`<div class="voltage-control"><div class="control-top"><label for="${id}">${label} <span>V<sub>${sym}</sub></span></label><output for="${id}" id="${id}-out"></output></div><input id="${id}" type="range" min="0" max="2.5" step="0.01" value="${state[id]}" aria-label="${label} voltage"><div class="range-ends"><span>0 V</span><span>2.5 V</span></div></div>`).join('')}</div><div class="preset-row" aria-label="Bias presets"><button data-preset="off">Cutoff</button><button data-preset="linear">Linear</button><button data-preset="sat">Saturation</button></div><p class="bias-note" id="bias-note"></p>`);
+  mount('mode',`<div class="model-selectors"><div class="selector-group"><span class="selector-label">Device type</span><div class="mode-switch" role="group" aria-label="Device type"><button data-polarity="n" class="active" aria-pressed="true">NMOS</button><button data-polarity="p" aria-pressed="false">PMOS</button></div></div><div class="selector-group"><span class="selector-label">Channel model</span><div class="mode-switch" role="group" aria-label="Channel model"><button data-mode="long" class="active" aria-pressed="true">Long</button><button data-mode="short" aria-pressed="false">Short</button></div></div><div class="selector-group"><span class="selector-label">Current model</span><div class="mode-switch" role="group" aria-label="Current model"><button data-conduction="square" class="active" aria-pressed="true">Square law</button><button data-conduction="subthreshold" aria-pressed="false">Subthreshold</button><button data-conduction="sky130" aria-pressed="false">Skywater 130nm</button></div></div></div><p class="model-note" id="model-note"></p>`);
+  mount('controls',`<div class="voltage-controls">${[['vg','Gate','G'],['vd','Drain','D'],['vs','Source','S']].map(([id,label,sym])=>`<div class="voltage-control"><div class="control-top"><label for="${id}">${label} <span>V<sub>${sym}</sub></span></label><output for="${id}" id="${id}-out"></output></div><input id="${id}" type="range" min="0" max="1.8" step="0.01" value="${state[id]}" aria-label="${label} voltage"><div class="range-ends"><span>0 V</span><span>1.8 V</span></div></div>`).join('')}</div><div class="preset-row" aria-label="Bias presets"><button data-preset="off">Cutoff</button><button data-preset="linear">Linear</button><button data-preset="sat">Saturation</button></div><p class="bias-note" id="bias-note"></p>`);
   const derivedPlots={
     rds:{title:'Drain–source resistance',symbol:'R<sub>DS</sub>',axis:'RDS',unit:'Ω',key:'rds',sweep:'gate'},
     gm:{title:'Transconductance',symbol:'g<sub>m</sub>',axis:'gm',unit:'S',key:'gm',sweep:'gate'},
@@ -903,6 +1065,13 @@ if(typeof module!=='undefined') module.exports=MOS;
       current:{title:'Conventional current',text:(pmos?'Conventional current points in the same direction as net hole transport.':'Conventional current points opposite to net electron transport.')+(flow?(weak?' Even a tiny subthreshold current is nonzero.':''):cutoff?' Square law sets current to exactly zero in cutoff.':' Equal source and drain voltages give exactly zero net current.')},
       geometry:{title:'Channel length and width',text:'L is the channel length between source and drain. W is the channel width extending into the page. The drawing is not to scale.'}
     };
+    if(isSky()){
+      deviceDescriptions.oxide.text='This thin insulating layer separates the gate from silicon. The electric field controls surface charge. The SKY130 table retains the leakage behavior enabled in its model revision.';
+      deviceDescriptions.wire.text='Connects the body tap to the source. This characterized dataset uses VBS = 0 and forward terminal biases.';
+      deviceDescriptions.carriers.text='The dots illustrate '+charge+' transport. The PDK terminal current sets the operating point; particle count, channel shape, and speed are qualitative.';
+      deviceDescriptions.drift.text=flow?'Shows the direction of net '+transport+' along the channel.':'Illustrates thermal carrier motion at equal drain and source voltages.';
+      deviceDescriptions.current.text=(pmos?'Conventional current follows net hole transport.':'Conventional current opposes net electron transport.')+' The readout retains the PDK terminal current, '+current(q.signedId)+'.';
+    }
     // These labels remain useful hover/focus targets even when their corresponding arrow is absent.
     for(const key of ['drift','current']){
       const [arrow,label]=deviceTargets[key],primary=flow?arrow:label;
@@ -920,7 +1089,11 @@ if(typeof module!=='undefined') module.exports=MOS;
       else showDeviceTooltip(activeDevicePart,deviceTooltipAnchor,tooltipOwner);
     }
   }
-  mount('properties',`<details class="properties-details"><summary>Device properties <span style="font-weight:400;opacity:.6">· editable, with defaults</span></summary><div class="property-grid">${MOS.fields.map(([key,label,unit,min,max,step])=>`<label for="prop-${key}">${key==='vt'?'Threshold magnitude |Vₜ₀|':label}<small>${unit}</small><input id="prop-${key}" data-property="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${p()[key]}"></label>`).join('')}</div><p class="property-note" id="property-note"></p><button id="reset-properties">Restore this model’s defaults</button></details>`);
+  mount('properties',`<details class="properties-details"><summary>Device properties <span id="property-summary-note" style="font-weight:400;opacity:.6">· editable, with defaults</span></summary><div id="sky130-properties" class="sky130-properties" hidden><label for="sky130-geometry">Characterized geometry</label><select id="sky130-geometry" aria-label="SKY130 characterized geometry"></select><p id="sky130-conditions"></p></div><div class="property-grid">${MOS.fields.map(([key,label,unit,min,max,step])=>`<label for="prop-${key}">${key==='vt'?'Threshold magnitude |Vₜ₀|':label}<small>${unit}</small><input id="prop-${key}" data-property="${key}" type="number" min="${min}" max="${max}" step="${step}" value="${p()[key]}"></label>`).join('')}</div><p class="property-note" id="property-note"></p><button id="reset-properties">Restore this model’s defaults</button></details>`);
+  const skyStatus=document.createElement('div');
+  skyStatus.className='sky130-status';skyStatus.hidden=true;
+  skyStatus.innerHTML='<p id="sky130-status-copy" role="status" aria-live="polite"></p><button id="sky130-retry" type="button" hidden>Retry data loading</button>';
+  $('.plot-view-toolbar').after(skyStatus);
   const modelReferences=`<div class="source-links" aria-label="Model references">
     <a href="https://pages.hmc.edu/harris/cmosvlsi/4e/cmosvlsidesign_4e_ch1.pdf" target="_blank" rel="noopener">Weste &amp; Harris · CMOS well structure ↗</a>
     <a href="https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/118cfea55bd035e209c3bbc649698326_MIT6_012S09_lec12.pdf" target="_blank" rel="noopener">MIT · NMOS and PMOS characteristics ↗</a>
@@ -938,6 +1111,29 @@ if(typeof module!=='undefined') module.exports=MOS;
     <p>R<sub>DS</sub> is undefined at zero drain bias, and g<sub>m</sub>/|I<sub>D</sub>| is undefined at zero current. A zero output conductance gives r<sub>o</sub> = ∞, as in ideal square-law saturation. The Square law Short model with channel-length modulation has an abrupt slope change at its saturation knee; quantities that depend on that derivative are undefined exactly there. Curve gaps mark infinite or undefined values. Log axes show positive finite values; the current plots mark values below their 1 fA display floor while readouts retain the calculated current.</p>`;
   function renderGuide(){
     const expanded=$('.guide-details')?.open;
+    if(isSky()){
+      const meta=state.skyMeta;
+      mount('guide',`<details class="guide-details" ${expanded?'open':''}><summary>Inside the model · equations & assumptions</summary><div class="guide-content">
+        <p>Explore transistor characteristics simulated with the open SkyWater SKY130 device models. The selected table supplies the current, small-signal conductances, capacitance, and operating-point estimates.</p>
+        <div class="guide-columns"><div><h3>01 / SKY130 model and geometry</h3>
+        <p>The standard 1.8 V ${deviceName()} uses a characterized width and length${meta?`: W = ${meta.W} µm and L = ${meta.L} µm`:''}. Geometry and the PDK model determine short-channel and subthreshold behavior. Each geometry has its own simulation table.</p>
+        <p>Characterization conditions: ${escapeHtml(skyConditions(meta))}, with a source-tied body. The geometry selector lists the available tables.</p>
+        <h3>02 / Bias and terminal conventions</h3>
+        <p>${isP()?'PMOS uses source–gate drive VSG* and source–drain bias VSD*. Gate and drain are at or below the source for the characterized forward-bias range.':'NMOS uses gate–source drive VGS* and drain–source bias VDS*. Gate and drain are at or above the source for the characterized forward-bias range.'} All terminal controls span 0–1.8 V and retain their settings across current models. The body follows the source, giving VBS = 0.</p>
+        <p>The plots use current magnitude and positive bias magnitudes. The readout retains signed VGS, VDS, and current into the labeled drain. ${isP()?'Forward PMOS values are negative. The n⁺ well tap connects the n-well body to the source.':'Forward NMOS values are positive. The p⁺ substrate contact connects the body to the source.'}</p>
+        <h3>03 / Reading the sampled characteristics</h3>
+        <p>The voltage controls select points within the characterized 0–1.8 V range. Interpolation connects neighboring simulation samples. The amber markers use the PDK threshold and saturation-voltage estimates; the operating-region labels provide a qualitative guide.</p>
+        <p>The cross-section illustrates device structure and carrier transport. Its channel shape and particle motion use qualitative display rules informed by the operating point.</p>
+        </div><div><h3>04 / Plotted quantities and assumptions</h3>
+        <p>ID is the simulated terminal drain current. The current surface includes the conduction and leakage terms enabled in the selected PDK revision. RDS = VD*/|ID| gives the DC resistance at a nonzero drain bias.</p>
+        <p>The tables supply gm and gds from small terminal-voltage perturbations in ngspice. Positive current and conductance samples use logarithmic interpolation along gate drive and linear interpolation along drain drive. Capacitance and other model quantities use bilinear interpolation. The browser calculates ro = 1/gds and gm/|ID| from these values; each plot identifies its held bias.</p>
+        <p>The transition-frequency estimate uses fT ≈ gm/(2πCgg). Cgg combines the intrinsic BSIM4 gate capacitance with gate-source, gate-drain, and gate-body overlap/fringing capacitances. This bias-dependent value gives a first-order gate-charging estimate. Positive gm supports this frequency interpretation; negative gm appears in its conductance readout.</p>
+        <p>Gate-sweep plots hold the current drain bias fixed. The ro plot holds the current gate bias fixed. Log axes show positive finite values. Undefined ratios and infinite resistance values appear in the readout, with gaps in the plotted curve.</p>
+        <p>The data folder records the model revision, simulation settings, units, and extraction procedure so additional tables can be generated consistently.</p>
+        <div class="source-links" aria-label="Model references"><a href="https://skywater-pdk.readthedocs.io/en/main/rules/device-details.html" target="_blank" rel="noopener">SkyWater · device models ↗</a><a href="https://ngspice.sourceforge.io/docs/ngspice-manual.pdf" target="_blank" rel="noopener">Ngspice · model quantities ↗</a><a href="https://web.mit.edu/6.012/SPR01/lecture23.pdf" target="_blank" rel="noopener">MIT · transition frequency ↗</a><a href="sky130_data/manifest.json" target="_blank" rel="noopener">Characterization data manifest ↗</a></div></div></div>
+      </div></details>`);
+      return;
+    }
     if(!isAdvanced()){
       mount('guide',`<details class="guide-details" ${expanded?'open':''}><summary>Inside the model · equations & assumptions</summary><div class="guide-content">
         <p>Explore DC channel current and intrinsic small-signal trends with illustrative <b>NMOS and PMOS parameters</b>. Square law gives exact cutoff and piecewise linear-region and saturation expressions. Long uses the ideal square law; Short adds mobility, velocity, and drain-bias corrections. Subthreshold enables a smooth transition through weak, moderate, and strong inversion.</p>
@@ -953,7 +1149,7 @@ if(typeof module!=='undefined') module.exports=MOS;
         <p>DIBL lowers the effective threshold. Mobility is μ = μ₀ / (1 + θu), and V<sub>c</sub> = v<sub>sat</sub>L/μ. The velocity-limited saturation bias is:</p><div class="equation">${eq.velocity}</div>
         <p>With v = min(${drainBias()}, V<sub>sat</sub>) and M = (1 + λ${drainBias()}) / (1 + λv), the complete basic Short current above threshold is:</p><div class="equation">${eq.short}</div>
         <p>Mobility reduction and the velocity limiter reduce strong-inversion current. DIBL and channel-length modulation give the saturated curve a drain-dependent slope. The Short model retains exact cutoff at and below its effective threshold. Long uses constant mobility and threshold, with a flat saturated output curve.</p>
-        </div><div><h3>04 / Interpreting the model</h3><p>The calculations describe channel conduction with a source-tied body. Device properties are illustrative teaching values, editable for each NMOS/PMOS and Long/Short combination. Geometry sets C<sub>ox</sub>, β, and V<sub>c</sub>; η, λ, and θ remain independent inputs. The cross-section and animated charges illustrate structure and transport qualitatively.</p>
+        </div><div><h3>04 / Interpreting the model</h3><p>The calculations describe channel conduction with a source-tied body. Width and length are shared across all current and channel models. Other device properties are illustrative teaching values, editable for each NMOS/PMOS and Long/Short combination. Geometry sets C<sub>ox</sub>, β, and V<sub>c</sub>; η, λ, and θ remain independent inputs. The cross-section and animated charges illustrate structure and transport qualitatively.</p>
         <p>Choose Subthreshold to include channel diffusion below threshold. That option uses n and temperature to set the smooth current transition in both channel models.</p>${plotGuide}${modelReferences}</div></div>
       </div></details>`);
       return;
@@ -980,7 +1176,7 @@ if(typeof module!=='undefined') module.exports=MOS;
       </div><div><h3>04 / Subthreshold operation</h3><div class="equation">${eq.weak}</div>
       <p>This weak-inversion approximation explains the full core: minority carriers diffuse along the surface even below threshold. S = ln(10)nU<sub>T</sub> is the gate-bias change for a decade of current in the weak-inversion limit. Short-channel corrections still apply. At zero drain bias, forward and reverse transport balance and net current is exactly zero.</p>
       <p>Log axes make the weak-inversion range visible: equal decade intervals represent factors of ten. The cross-section enlarges sparse carrier populations to illustrate channel diffusion. Geometry and particle motion are qualitative.</p>
-      <p>The calculations describe channel conduction with a source-tied body. Device properties are illustrative teaching values, editable for each NMOS/PMOS and Long/Short combination. Temperature enters through U<sub>T</sub>; the chosen zero-drain threshold and low-field mobility stay fixed. Geometry sets C<sub>ox</sub>, β, and V<sub>c</sub>; η, λ, and θ remain independent inputs.</p>${plotGuide}${modelReferences}</div></div>
+      <p>The calculations describe channel conduction with a source-tied body. Width and length are shared across all current and channel models. Other device properties are illustrative teaching values, editable for each NMOS/PMOS and Long/Short combination. Temperature enters through U<sub>T</sub>; the chosen zero-drain threshold and low-field mobility stay fixed. Geometry sets C<sub>ox</sub>, β, and V<sub>c</sub>; η, λ, and θ remain independent inputs.</p>${plotGuide}${modelReferences}</div></div>
     </div></details>`);
   }
   renderGuide();
@@ -1049,21 +1245,95 @@ if(typeof module!=='undefined') module.exports=MOS;
   toastLayoutObserver.observe(toast);toastLayoutObserver.observe(biasRail);toastLayoutObserver.observe($('.readout-frame'));
   let q,phase=0,lastTime=0;
   function updateTeachingPopup(reveal){
+    if(isSky()){toast.hidden=true;toast.classList.remove('show');releaseToastDock();return;}
     const [title,copy,equation]=insight(q);
-    $('#toast-context').textContent=deviceName()+' · '+(q.short?'Short':'Long')+' · '+(isAdvanced()?'Subthreshold':'Square law')+' · '+(q.region==='weak'?'Weak inversion':names[q.region]);
+    $('#toast-context').textContent=deviceName()+' · '+(isSky()?'Skywater 130nm · L = '+p().L+' µm':(q.short?'Short':'Long')+' · '+(isAdvanced()?'Subthreshold':'Square law'))+' · '+(q.region==='weak'?'Weak inversion':regionName(q));
     $('#toast-title').textContent=title;$('#toast-copy').textContent=copy;$('#toast-equation').innerHTML=equation;
     $('#toast-role-note').hidden=!q.reverse;
     $('#toast-role-note').textContent=q.reverse?'The labeled drain is now the electrical source. The body wire follows this '+(isP()?'higher':'lower')+'-potential terminal. Signed drain current is '+current(q.signedId)+'.':'';
     $('#equation-convention').textContent='Equations use '+gateBias()+', '+drainBias()+', effective threshold VT*, and current magnitude |ID|. '+(isAdvanced()?'≈ marks a limiting approximation; the model guide gives the complete smooth equations. ':'Square law has exact cutoff; the model guide defines the piecewise law and Short corrections. ')+'Readouts retain signed voltages and current.';
     $('#insight-numbers').innerHTML=`Effective V<sub>T</sub>* <b>${fixed(q.vt,3)} V</b> &nbsp;·&nbsp; ${isAdvanced()?'Near-saturation':'Saturation'} bias <b>${fixed(q.sat,3)} V</b><br>μ<sub>eff</sub> <b>${fixed(q.mu,0)} cm²/(V·s)</b>${isAdvanced()?` &nbsp;·&nbsp; S <b>${fixed(Math.LN10*p().n*q.ut*1000,1)} mV/dec</b><br>Inversion coefficient F² <b>${q.inversionCoefficient<.01?q.inversionCoefficient.toExponential(2):fixed(q.inversionCoefficient,2)}</b>`:''}${q.short?` &nbsp;·&nbsp; DIBL shift <b>${fixed(p().eta*q.d*1000,0)} mV</b>`:''}`;
+    if(isSky()){
+      $('#equation-convention').textContent='SKY130 tables use '+gateBias()+' and '+drainBias()+' with the body tied to the source. Readouts retain signed terminal voltages and drain current. Region labels use the PDK operating-point estimates.';
+      $('#insight-numbers').innerHTML=`PDK V<sub>TH</sub> <b>${fixed(q.vt,3)} V</b> &nbsp;·&nbsp; V<sub>DSAT</sub> <b>${fixed(q.sat,3)} V</b><br>C<sub>gg</sub> <b>${quantity(q.cgg,'F')}</b><br>${escapeHtml(skyConditions(state.skyMeta))}<br>W = ${p().W} µm · L = ${p().L} µm · body tied to source`;
+    }
     if(reveal){toast.hidden=false;toast.classList.add('show');}
     clampToastPosition();
   }
+  function syncVoltageControls(){
+    ['vg','vd','vs'].forEach(key=>{
+      const input=$('#'+key);input.max=voltageMax();input.disabled=isSky()&&!!state.skyPending;
+      input.value=state[key];input.setAttribute('aria-valuetext',fixed(state[key])+' volts');$('#'+key+'-out').textContent=fixed(state[key])+' V';
+      input.closest('.voltage-control').querySelector('.range-ends span:last-child').textContent=voltageMax()+' V';
+    });
+    document.querySelectorAll('[data-preset]').forEach(button=>button.disabled=isSky()&&!state.skyDataset);
+    document.querySelectorAll('[data-mode]').forEach(button=>{
+      button.disabled=isSky();button.title=isSky()?'SKY130 channel behavior follows the selected geometry.':'';
+      const active=!isSky()&&button.dataset.mode===state.mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
+    });
+  }
+  function showSkyStatus(message,error=false){
+    skyStatus.hidden=!message;$('#sky130-status-copy').textContent=message;$('#sky130-retry').hidden=!error;
+    skyStatus.classList.toggle('load-error',error);
+  }
+  function setSkyBias(g,d){
+    const max=voltageMax(),gate=Math.min(max,Math.max(0,g)),drain=Math.min(max,Math.max(0,d));
+    state.vs=isP()?max:0;state.vg=isP()?max-gate:gate;state.vd=isP()?max-drain:drain;
+  }
+  async function selectSkyDataset(preferred){
+    const request=++skyRequest,polarity=state.polarity;
+    state.skyPending=true;state.skyDataset=null;state.skyMeta=null;q=null;
+    hideDeviceTooltip();$('#model-note').textContent='Skywater 130nm · loading characterization data';
+    $('.science-column').classList.add('sky130-pending');toast.hidden=true;releaseToastDock();
+    mount('metrics','<p class="sky130-readout-status">Loading SKY130 operating-point data…</p>');
+    showSkyStatus('Loading SKY130 characterization data…');syncProperties();syncVoltageControls();renderGuide();
+    try{
+      const manifest=skyManifest||await SKY130.loadManifest();
+      if(request!==skyRequest||!isSky()||state.polarity!==polarity)return;
+      skyManifest=manifest;
+      const choices=manifest.datasets.filter(item=>item.polarity===polarity);
+      if(!choices.length)throw new Error('The data manifest needs a '+deviceName()+' table.');
+      const meta=choices.find(item=>item.id===preferred)||choices.find(item=>item.W===sharedGeometry.W&&item.L===sharedGeometry.L);
+      if(!meta){
+        state.skyPending=false;syncSkyChoices(choices,null);
+        showSkyStatus('Choose a characterized W/L in Device properties. The current W = '+sharedGeometry.W+' µm, L = '+sharedGeometry.L+' µm stays available in the teaching models.');
+        mount('metrics','<p class="sky130-readout-status">Select an available SKY130 geometry to compare all models at the same width and length.</p>');
+        $('#model-note').textContent='Skywater 130nm · choose a characterized geometry';syncProperties();syncVoltageControls();return;
+      }
+      syncSkyChoices(choices,meta.id);
+      await SKY130.loadDataset(meta.id);
+      if(request!==skyRequest||!isSky()||state.polarity!==polarity)return;
+      state.skyMeta=meta;state.skyDataset=meta.id;state.skyPending=false;setGeometry(meta.W,meta.L);
+      $('.science-column').classList.remove('sky130-pending');showSkyStatus('');syncProperties();syncVoltageControls();renderGuide();update();
+    }catch(error){
+      if(request!==skyRequest||!isSky())return;
+      state.skyPending=false;
+      const instruction=location.protocol==='file:'?'Open the simulator through a local HTTP server so it can load the neighboring sky130_data folder.':'Keep sky130_data beside this HTML file, then retry the download.';
+      showSkyStatus('SKY130 data could not be loaded. '+instruction+' '+error.message,true);
+      mount('metrics','<p class="sky130-readout-status">SKY130 data loading needs attention. Use Retry data loading, or select a teaching model.</p>');
+      $('#model-note').textContent='Skywater 130nm · data loading needs attention';syncProperties();syncVoltageControls();
+    }
+  }
+  function syncSkyChoices(choices,selected){
+    $('#sky130-geometry').innerHTML=(selected?'':'<option value="" selected disabled>Choose a characterized W/L</option>')+choices.map(meta=>`<option value="${escapeHtml(meta.id)}" ${meta.id===selected?'selected':''}>W = ${meta.W} µm · L = ${meta.L} µm</option>`).join('');
+  }
   function syncProperties(){
+    $('#sky130-properties').hidden=!isSky();$('.property-grid').hidden=isSky();$('#reset-properties').hidden=isSky();
+    $('#property-summary-note').textContent=isSky()?'· characterized geometries':'· editable, with defaults';
+    if(isSky()){
+      $('#sky130-geometry').disabled=!!state.skyPending;
+      $('#sky130-conditions').textContent=skyConditions(state.skyMeta)+' · source-tied body';
+      $('#property-note').textContent='Select a simulated width and length. All current and channel models share this geometry and the terminal voltages. The body follows the source; SKY130 covers forward gate and drain drive from 0 to 1.8 V.';
+      return;
+    }
     MOS.fields.forEach(([key])=>{const el=$('#prop-'+key);el.value=p()[key];el.disabled=(state.mode==='long'&&['vsat','eta','lambda','theta'].includes(key))||(!isAdvanced()&&['n','temp'].includes(key));});
-    $('#property-note').textContent=(state.mode==='long'?'Geometry, mobility, and threshold are active. ':'Short-channel corrections apply to this device; η, λ and θ do not automatically scale with L. ')+(isAdvanced()?'Subthreshold factor n and temperature are active. Temperature changes thermal voltage; threshold and low-field mobility stay fixed. ':'Square law does not use subthreshold factor n or temperature. ')+deviceName()+' threshold is a positive magnitude. Each device/channel combination retains its own settings. Out-of-range values are clamped when committed.';
+    $('#property-note').textContent=(state.mode==='long'?'Geometry, mobility, and threshold are active. ':'Short-channel corrections apply to this device; η, λ and θ do not automatically scale with L. ')+(isAdvanced()?'Subthreshold factor n and temperature are active. Temperature changes thermal voltage; threshold and low-field mobility stay fixed. ':'Square law does not use subthreshold factor n or temperature. ')+deviceName()+' threshold is a positive magnitude. Width and length are shared across all models. Other parameters retain their device/channel settings. Out-of-range values are clamped when committed.';
   }
   function insight(a){
+    if(isSky()){
+      const descriptions={weak:'The sampled PDK current includes weak-inversion conduction and the leakage terms enabled in the device model. Log plot makes the low-current range easier to compare.',moderate:'The PDK model describes a continuous transition in gate control. The diagram enlarges the surface charge to illustrate this transition.',linear:'At this bias, increasing drain voltage changes the current strongly. RDS describes the DC ratio, while ro uses the local small-signal output conductance.',saturation:'The drain bias exceeds the PDK saturation-voltage estimate. The output conductance describes the remaining drain-current slope.',equilibrium:'The source and drain have equal voltage. These characterized models give zero net drain current at this bias. Carrier motion remains a qualitative illustration.'};
+      return [regionName(a)+' · SKY130 operating point',descriptions[a.region]||'The displayed values come from the selected SKY130 characterization table.',math(`${sub('I','D')}<mo>=</mo><mi>lookup</mi><mo>(</mo>${sub('V','G')}<mo>*</mo><mo>,</mo>${sub('V','D')}<mo>*</mo><mo>;</mo><mi>W</mi><mo>,</mo><mi>L</mi><mo>)</mo>`)];
+    }
     if(!isAdvanced()){
       if(a.region==='cutoff')return ['The channel has not formed','The effective '+(isP()?'source–gate':'gate–source')+' drive is at or below threshold. '+(isP()?'Lower':'Raise')+' the gate relative to the electrical source to form '+(isP()?'a hole':'an electron')+' channel. Square law sets drain current to exactly zero here; choose Subthreshold to explore weak inversion.',eq.cutoff];
       if(a.region==='equilibrium')return ['A channel without net current','The gate forms an inversion layer, but equal source and drain voltages produce no lateral bias. The basic model therefore has no net carrier drift or drain current.',eq.equilibrium];
@@ -1077,20 +1347,38 @@ if(typeof module!=='undefined') module.exports=MOS;
     return a.short?['Speed limits strong-inversion transport','High lateral fields limit '+(isP()?'hole':'electron')+' speed. DIBL and the output-slope correction can still raise current beyond the near-saturation estimate. The full smooth current uses the core Ibase and velocity scale Iv defined in the model guide.',eq.short]:['Near pinch-off, current continues','Inversion charge becomes very small at the electrical drain. '+(isP()?'Holes':'Electrons')+' still cross this region. The current approaches the displayed strong-inversion saturation limit smoothly; no branch switches at pinch-off.',eq.saturation];
   }
   function update(notify=true){
-    q=MOS.terminal(state.vg,state.vd,state.vs,p(),state.mode,state.polarity,state.conduction);
+    if(isSky()&&!state.skyDataset)return;
+    if(isSky()){
+      const sign=isP()?-1:1,g=sign*(state.vg-state.vs),d=sign*(state.vd-state.vs);
+      if(g< -1e-10||d< -1e-10||g>voltageMax()+1e-10||d>voltageMax()+1e-10){
+        q=null;hideDeviceTooltip();updateTeachingPopup(false);syncVoltageControls();
+        $('.science-column').classList.add('sky130-pending');
+        showSkyStatus('SKY130 covers forward gate and drain drive from 0 to 1.8 V relative to the source. Adjust the terminal voltages or choose a bias preset. Your voltage settings are shared across models.');
+        mount('metrics','<p class="sky130-readout-status">Choose a bias within the characterized SKY130 range to show its curves.</p>');
+        $('#model-note').textContent=deviceName()+' · Skywater 130nm · adjust bias to the characterized range';
+        $('#bias-note').textContent='Body is tied to the source at '+fixed(state.vs)+' V. '+(isP()?'Keep gate and drain at or below the source.':'Keep gate and drain at or above the source.');return;
+      }
+      $('.science-column').classList.remove('sky130-pending');showSkyStatus('');
+    }
+    q=isSky()?SKY130.terminal(state.vg,state.vd,state.vs,state.skyDataset,state.polarity):MOS.terminal(state.vg,state.vd,state.vs,p(),state.mode,state.polarity,state.conduction);
     ['vg','vd','vs'].forEach(key=>{$('#'+key).value=state[key];$('#'+key+'-out').textContent=fixed(state[key])+' V';$('#'+key).setAttribute('aria-valuetext',fixed(state[key])+' volts');});
     $('#model-note').textContent=deviceName()+' · '+(isAdvanced()?'Smooth subthreshold':q.short?'Square law + short-channel effects':'Ideal square law')+' · L = '+p().L+' µm · W = '+p().W+' µm';
     $('[data-preset="off"]').textContent=isAdvanced()?'Subthreshold':'Cutoff';
     $('#bias-note').textContent=(q.reverse?'Roles reversed: the labeled drain is the electrical source. ':'')+'Body follows the '+(isP()?'higher':'lower')+'-potential terminal. '+(isP()?'Lower the gate to strengthen conduction. Forward PMOS drain current is negative.':'Raise the gate to strengthen conduction. Forward NMOS drain current is positive.');
+    if(isSky()){
+      $('#model-note').textContent=deviceName()+' · Skywater 130nm · '+skyConditions(state.skyMeta)+' · L = '+p().L+' µm · W = '+p().W+' µm';
+      $('#bias-note').textContent='Body is tied to the source at '+fixed(state.vs)+' V. '+(isP()?'Lower':'Raise')+' the gate to strengthen conduction. The plotted bias magnitudes span 0–1.8 V. Terminal voltages stay shared across current models.';
+    }
+    syncVoltageControls();
     updateTeachingPopup(notify);drawPlots();drawDevice();
   }
   const LOG_FLOOR=1e-15;
   function chart(svg,kind){
     const transfer=kind==='transfer',log=state.view==='subthreshold';
-    const x0=transfer?Math.min(-0.5,Math.floor(q.g*2)/2):0,x1=2.5,left=62,right=425,top=27,bottom=230;
-    const evalAt=x=>MOS.intrinsic(transfer?x:q.g,transfer?q.d:x,p(),state.mode,state.conduction).id;
+    const x0=0,x1=voltageMax(),left=62,right=425,top=27,bottom=230;
+    const evalAt=x=>intrinsicAt(transfer?x:q.g,transfer?q.d:x).id;
     let max=0;for(let i=0;i<=220;i++){const x=x0+(x1-x0)*i/220;max=Math.max(max,evalAt(x));}
-    if(!transfer&&state.family)for(const gate of [0.4,0.7,1,1.3,1.6,1.9,2.2])max=Math.max(max,MOS.intrinsic(gate,x1,p(),state.mode,state.conduction).id);
+    if(!transfer&&state.family)for(const gate of familyGates())max=Math.max(max,intrinsicAt(gate,x1).id);
     const ymax=Math.max(1e-18,max*1.12),logMin=Math.log10(LOG_FLOOR),logMax=Math.max(-12,Math.ceil(Math.log10(ymax)));
     const [unit,unitName]=ymax>=1e-3?[1e-3,'mA']:ymax>=1e-6?[1e-6,'µA']:ymax>=1e-9?[1e-9,'nA']:ymax>=1e-12?[1e-12,'pA']:ymax>=1e-15?[1e-15,'fA']:[1e-18,'aA'];
     const X=x=>left+(x-x0)/(x1-x0)*(right-left),Y=y=>log?bottom-(Math.log10(y)-logMin)/(logMax-logMin)*(bottom-top):bottom-y/ymax*(bottom-top);
@@ -1106,12 +1394,12 @@ if(typeof module!=='undefined') module.exports=MOS;
     out+=`<text x="${left}" y="14">|I<tspan baseline-shift="sub" font-size="8">DS</tspan>| (${log?'A · log scale':unitName})</text><text x="${(left+right)/2}" y="270" text-anchor="middle">${transfer?gateBias():drainBias()} (V)</text><g clip-path="url(#clip-${kind})">`;
     if(log&&transfer)out+=`<rect class="subthreshold-band" x="${left}" y="${top}" width="${Math.max(0,X(Math.min(x1,q.vt))-left)}" height="${bottom-top}"/>`;
     function path(fn,cls){let d='',pen=false;for(let i=0;i<=320;i++){const x=x0+(x1-x0)*i/320,y=fn(x);if(!Number.isFinite(y)||(log&&y<LOG_FLOOR)){pen=false;continue;}d+=(pen?'L':'M')+fixed(X(x),2)+','+fixed(Y(y),2);pen=true;}return `<path class="${cls}" d="${d}"/>`;}
-    if(!transfer&&state.family)[0.4,0.7,1,1.3,1.6,1.9,2.2].forEach(g=>{out+=path(x=>MOS.intrinsic(g,x,p(),state.mode,state.conduction).id,'family');});
+    if(!transfer&&state.family)familyGates().forEach(g=>{out+=path(x=>intrinsicAt(g,x).id,'family');});
     out+=path(evalAt,'curve');
     const dotX=X(transfer?q.g:q.d);
     out+=`<line class="cursor-line" x1="${dotX}" x2="${dotX}" y1="${top}" y2="${bottom}"/>`;
     if(!log||q.id>=LOG_FLOOR){const dotY=Y(q.id);out+=`<line class="cursor-line" x1="${left}" x2="${right}" y1="${dotY}" y2="${dotY}"/><circle class="op-dot" cx="${dotX}" cy="${dotY}" r="5"/>`;}
-    if(!transfer&&q.sat>0&&q.sat<2.5)out+=`<line x1="${X(q.sat)}" x2="${X(q.sat)}" y1="${top}" y2="${bottom}" stroke="var(--warm)" stroke-dasharray="3 4" opacity=".5"/>`;
+    if(!transfer&&q.sat>0&&q.sat<x1)out+=`<line x1="${X(q.sat)}" x2="${X(q.sat)}" y1="${top}" y2="${bottom}" stroke="var(--warm)" stroke-dasharray="3 4" opacity=".5"/>`;
     if(transfer)out+=`<line x1="${X(q.vt)}" x2="${X(q.vt)}" y1="${top}" y2="${bottom}" stroke="var(--warm)" stroke-dasharray="3 4" opacity=".5"/>`;
     out+='</g>';svg.innerHTML=out;svg.dataset.currentScale=log?'log':'linear';
     svg.setAttribute('aria-label',`Drain current magnitude versus effective ${transfer?'gate':'drain'} bias, ${log?'logarithmic':'linear'} current axis`);
@@ -1134,13 +1422,13 @@ if(typeof module!=='undefined') module.exports=MOS;
       const def=derivedPlots[key];
       return `<div class="metric metric-derived" data-metric="${key}"><label>${def.symbol}</label><strong id="metric-${key}">${quantity(point[def.key],def.unit)}</strong><small>${def.title}</small></div>`;
     }).join('');
-    mount('metrics',`<div class="metrics" data-metric-count="${count}" data-expanded="${extra.length>0}" data-compact-columns="${compactColumns}" style="--metric-count:${count};--metric-compact-count:${compactColumns}"><div class="metric" data-metric="vgs"><label>Gate–source · V<sub>GS</sub></label><strong id="metric-vgs">${fixed(q.vgs)} V</strong><small>V<sub>G</sub> − V<sub>S</sub></small></div><div class="metric" data-metric="vds"><label>Drain–source · V<sub>DS</sub></label><strong id="metric-vds">${fixed(q.vds)} V</strong><small>V<sub>D</sub> − V<sub>S</sub></small></div><div class="metric metric-current" data-metric="id"><label>Drain current · I<sub>DS</sub></label><strong id="metric-id">${current(q.signedId)}</strong><small>Positive into labeled drain</small></div>${derived}<div class="metric metric-region" data-metric="region"><label>Operating region</label><strong id="metric-region">${names[q.region]}</strong><small id="metric-overdrive">Effective overdrive ${fixed(q.ov)} V</small></div></div>`);
+    mount('metrics',`<div class="metrics" data-metric-count="${count}" data-expanded="${extra.length>0}" data-compact-columns="${compactColumns}" style="--metric-count:${count};--metric-compact-count:${compactColumns}"><div class="metric" data-metric="vgs"><label>Gate–source · V<sub>GS</sub></label><strong id="metric-vgs">${fixed(q.vgs)} V</strong><small>V<sub>G</sub> − V<sub>S</sub></small></div><div class="metric" data-metric="vds"><label>Drain–source · V<sub>DS</sub></label><strong id="metric-vds">${fixed(q.vds)} V</strong><small>V<sub>D</sub> − V<sub>S</sub></small></div><div class="metric metric-current" data-metric="id"><label>Drain current · I<sub>DS</sub></label><strong id="metric-id">${current(q.signedId)}</strong><small>Positive into labeled drain</small></div>${derived}<div class="metric metric-region" data-metric="region"><label>Operating region</label><strong id="metric-region">${regionName(q)}</strong><small id="metric-overdrive">Effective overdrive ${fixed(q.ov)} V</small></div></div>`);
   }
   function derivedChart(kind,point){
     const def=derivedPlots[kind],svg=$('#'+kind+'-plot'),gate=def.sweep==='gate',log=state.view==='subthreshold';
-    const x0=gate?Math.min(-.5,Math.floor(q.g*2)/2):0,x1=2.5,left=74,right=425,top=27,bottom=230;
+    const x0=0,x1=voltageMax(),left=74,right=425,top=27,bottom=230;
     const samples=Array.from({length:321},(_,i)=>{
-      const x=x0+(x1-x0)*i/320,data=MOS.characteristics(gate?x:q.g,gate?q.d:x,p(),state.mode,state.conduction);
+      const x=x0+(x1-x0)*i/320,data=characteristicsAt(gate?x:q.g,gate?q.d:x);
       return {x,y:data[def.key],region:data.region};
     });
     const actual=point[def.key],usable=value=>value!==null&&Number.isFinite(value)&&(!log||value>0);
@@ -1190,9 +1478,10 @@ if(typeof module!=='undefined') module.exports=MOS;
       rds:'RDS = '+drainBias()+' / |IDS|. DC resistance; on-resistance applies near the ohmic limit.',
       gm:'gm = ∂|IDS| / ∂'+gateBias()+', holding '+drainBias()+' fixed.',
       ro:'ro = 1/gds, where gds = ∂|IDS| / ∂'+drainBias()+'. '+(!isAdvanced()&&!q.short?'Ideal saturation has gds = 0 and ro = ∞.':''),
-      gmId:'gm / |IDS|: gate control per unit current.'+(isAdvanced()?' Weak-inversion long-channel limit ≈ '+fixed(1/(p().n*q.ut),1)+' 1/V.':''),
+      gmId:'gm / |IDS|: gate control per unit current.'+(state.conduction==='subthreshold'?' Weak-inversion long-channel limit ≈ '+fixed(1/(p().n*q.ut),1)+' 1/V.':''),
       ft:'fT ≈ gm / (2πCgg). Fixed geometric gate capacitance Cgg = CoxWL = '+quantity(point.cgg,'F')+'. This estimate tracks intrinsic gate-charging speed.'
     };
+    if(isSky()){explanations.gm='Interpolated PDK small-signal transconductance, holding '+drainBias()+' fixed.';explanations.ro='ro = 1/gds using the characterized output conductance.';explanations.ft='fT ≈ gm / (2πCgg). Bias-dependent PDK gate capacitance Cgg = '+quantity(point.cgg,'F')+'. First-order gate-charging estimate.';}
     let note=held+explanations[kind];
     if(actual===null)note+=point.derivativeStatus==='knee'&&kind!=='rds'?' The derivative is undefined at this model knee.':' Operating value is undefined (0/0).';
     else if(actual===Infinity)note+=' Operating value is infinite; no finite point is drawn.';
@@ -1207,7 +1496,8 @@ if(typeof module!=='undefined') module.exports=MOS;
     document.querySelectorAll('[data-plot]').forEach(button=>{const active=selected.has(button.dataset.plot);button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
     document.querySelectorAll('[data-plot-card]').forEach(card=>{card.hidden=!selected.has(card.dataset.plotCard);});
     $('#plot-empty').hidden=selected.size>0;$('.plot-grid').hidden=selected.size===0;
-    const point=[...selected].some(key=>derivedPlots[key])?MOS.characteristics(q.g,q.d,p(),state.mode,state.conduction):null;
+    if(!q)return;
+    const point=[...selected].some(key=>derivedPlots[key])?characteristicsAt(q.g,q.d):null;
     drawMetrics(selected,point);
     if(selected.has('output'))chart($('#output-plot'),'output');
     if(selected.has('transfer'))chart($('#transfer-plot'),'transfer');
@@ -1215,8 +1505,8 @@ if(typeof module!=='undefined') module.exports=MOS;
       for(const key of plotOrder)if(selected.has(key)&&derivedPlots[key])derivedChart(key,point);
     }
     const omitted=log&&q.id<LOG_FLOOR?(q.id===0?' Operating current is 0 A; zero has no logarithm.':' Operating current '+current(q.id)+' is below the 1 fA plot floor.'):'';
-    $('#output-foot').textContent=gateBias()+' = '+fixed(q.g)+' V. '+(state.family?'Family: 0.4–2.2 V. ':'Current gate curve. ')+(isAdvanced()||q.short?'Amber: saturation estimate.':'Amber: saturation knee.')+omitted;
-    $('#transfer-foot').textContent=drainBias()+' = '+fixed(q.d)+' V. Amber: threshold reference.'+(log&&isAdvanced()?' Weak-inversion swing S ≈ '+fixed(Math.LN10*p().n*q.ut*1000,1)+' mV/dec.':'')+omitted;
+    $('#output-foot').textContent=gateBias()+' = '+fixed(q.g)+' V. '+(state.family?'Family: '+'0.3–1.8'+' V. ':'Current gate curve. ')+(isAdvanced()||q.short?'Amber: saturation estimate.':'Amber: saturation knee.')+omitted;
+    $('#transfer-foot').textContent=drainBias()+' = '+fixed(q.d)+' V. Amber: threshold reference.'+(log&&state.conduction==='subthreshold'?' Weak-inversion swing S ≈ '+fixed(Math.LN10*p().n*q.ut*1000,1)+' mV/dec.':'')+omitted;
   }
   function drawDevice(){
     const advanced=isAdvanced(),on=advanced||q.ov>0;
@@ -1240,7 +1530,7 @@ if(typeof module!=='undefined') module.exports=MOS;
     $('#body-wire').setAttribute('d',q.reverse?'M109 139 V85 H40 V-15 H850 V85 H728':'M109 139 V85 H170');
     $('#body-junction').setAttribute('cx',q.reverse?'728':'170');
     $('#length-label').textContent='L = '+p().L+' µm · W = '+p().W+' µm (into page)';
-    $('#cross-region').textContent=names[q.region];$('#cross-scale').textContent='Not to scale';
+    $('#cross-region').textContent=regionName(q);$('#cross-scale').textContent='Not to scale';
     $('#channel-label').textContent=!on?'depletion · no inversion channel':q.d===0?(weak?'sparse surface carriers · zero net current':'inversion layer · zero net current'):weak?'weak inversion · sparse diffusion carriers':moderate?'moderate inversion · smooth turn-on':sat?(q.short?'velocity-limited transport · residual inversion':advanced?'near pinch-off at the electrical drain':'pinch-off at the electrical drain'):'strong inversion · channel tapers toward drain';
     $('#source-doping').textContent=(isP()?'p⁺':'n⁺')+' source';$('#drain-doping').textContent=(isP()?'p⁺':'n⁺')+' drain';
     const well=isP();
@@ -1259,9 +1549,10 @@ if(typeof module!=='undefined') module.exports=MOS;
     $('#flow-label').textContent=flow?(reverse?'← '+motion:motion+' →'):advanced?'thermal motion · no net flow':'no net '+motion;
     $('#current-label').textContent=flow?(currentRight?'conventional current →':'← conventional current'):'zero net current';
     $('#cross-note').textContent=(q.reverse?'Electrical roles are reversed. ':'')+(!on?'Square law shows depletion without an inversion channel and sets current to exactly zero below threshold. ':weak?'Sparse minority carriers remain below threshold; nonzero drain bias drives diffusion current. ':moderate?'Inversion charge grows smoothly; diffusion and drift both contribute. ':'Channel thickness illustrates inversion charge, not physical depth. ')+(q.d===0?'Equal terminal voltages give exactly zero net current. ':'')+(isP()?'The n⁺ well tap ties the PMOS n-well body to the electrical source; its surrounding substrate junction is structural only. ':'The p⁺ substrate contact ties the body to the electrical source. ')+(isP()?'Holes':'Electrons')+' move '+(isP()?'with':'opposite to')+' conventional current. '+(advanced?'Charge thickness, sparse particle counts, and motion are enlarged for visibility.':'Particle count, spacing, and speed are illustrative.');
+    if(isSky()){$('#cross-note').textContent='SKY130 terminal data sets the operating point. Channel shape, particle count, and motion illustrate charge and transport qualitatively. '+(isP()?'The n⁺ well tap connects the n-well body to the source.':'The p⁺ substrate contact connects the body to the source.')+' The region label uses the PDK threshold and saturation-voltage estimates.';$('#cross-scale').textContent='Conceptual structure';if(q.d===0){$('#channel-label').textContent='equal drain and source voltages';$('#current-label').textContent='terminal current '+current(q.signedId);}}
     const count=advanced?4+Math.round(inversion*24):on?Math.round(9+inversion*19):0;
     $('#carriers').innerHTML=Array.from({length:count},()=>`<circle class="carrier ${isP()?'hole':'electron'}" r="${advanced?fixed(1.5+1.1*visibleCharge,2):'2.6'}" opacity="${advanced?fixed(.4+.5*visibleCharge,2):'.9'}"/>`).join('');positionCarriers();
-    $('#device').setAttribute('aria-label',`${deviceName()} ${isP()?'in an n-well within a p-type substrate':'in a p-type body'}, ${advanced?'Subthreshold':'Square law'} cross-section in ${names[q.region]}, ${q.reverse?'reversed':'forward'} electrical roles, ${current(q.id)} current magnitude. ${isP()?'An n+ well tap':'A p+ substrate contact'} is wired to the electrical source at the labeled ${q.reverse?'drain':'source'}, ${fixed(q.se)} volts. ${flow?(weak?'Sparse carriers have diffusion-dominated net transport.':moderate?'Diffusion and drift both contribute.':isP()?'Holes drift toward the lower-potential terminal.':'Electrons drift toward the higher-potential terminal.'):advanced?'Thermal motion continues with exactly zero net current.':on?'The channel is present with no net carrier drift.':'There is no inversion channel or carrier flow in basic cutoff.'}`);
+    $('#device').setAttribute('aria-label',`${deviceName()} ${isP()?'in an n-well within a p-type substrate':'in a p-type body'}, ${isSky()?'SKY130':advanced?'Subthreshold':'Square law'} cross-section in ${regionName(q)}, ${q.reverse?'reversed':'forward'} electrical roles, ${current(q.id)} current magnitude. ${isP()?'An n+ well tap':'A p+ substrate contact'} is wired to the electrical source at the labeled ${q.reverse?'drain':'source'}, ${fixed(q.se)} volts. ${flow?(weak?'Sparse carriers have diffusion-dominated net transport.':moderate?'Diffusion and drift both contribute.':isP()?'Holes drift toward the lower-potential terminal.':'Electrons drift toward the higher-potential terminal.'):advanced?'Thermal motion continues with exactly zero net current.':on?'The channel is present with no net carrier drift.':'There is no inversion channel or carrier flow in basic cutoff.'}`);
     refreshDeviceDescriptions();
   }
   let thermalPhase=0;
@@ -1279,27 +1570,39 @@ if(typeof module!=='undefined') module.exports=MOS;
   document.querySelectorAll('[data-polarity]').forEach(b=>b.onclick=()=>{
     if(state.polarity===b.dataset.polarity)return;
     state.polarity=b.dataset.polarity;
-    ['vg','vd','vs'].forEach(key=>{state[key]=Number((2.5-state[key]).toFixed(2));});
+    ['vg','vd','vs'].forEach(key=>{state[key]=Number((voltageMax()-state[key]).toFixed(2));});
     document.querySelectorAll('[data-polarity]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b));});
+    if(isSky()){selectSkyDataset();return;}
     eq=makeEquations();renderGuide();syncProperties();update();
   });
-  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});syncProperties();update();});
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{if(isSky())return;state.mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});syncProperties();update();});
   document.querySelectorAll('[data-conduction]').forEach(button=>button.onclick=()=>{
     if(state.conduction===button.dataset.conduction)return;
     plotViews[state.conduction]=state.view;state.conduction=button.dataset.conduction;state.view=plotViews[state.conduction];
     document.querySelectorAll('[data-conduction]').forEach(other=>{const active=other===button;other.classList.toggle('active',active);other.setAttribute('aria-pressed',String(active));});
+    if(isSky()){selectSkyDataset();return;}
+    ++skyRequest;state.skyPending=false;$('.science-column').classList.remove('sky130-pending');showSkyStatus('');
     eq=makeEquations();renderGuide();syncProperties();update();
   });
-  ['vg','vd','vs'].forEach(key=>$('#'+key).oninput=e=>{state[key]=+e.target.value;update();});
+  $('#sky130-geometry').onchange=event=>selectSkyDataset(event.target.value);
+  $('#sky130-retry').onclick=()=>selectSkyDataset($('#sky130-geometry').value||undefined);
+  ['vg','vd','vs'].forEach(key=>$('#'+key).oninput=e=>{state[key]=+e.target.value;syncVoltageControls();update();});
   const presets={linear:[1.2,.1,0],sat:[1.2,1.6,0]};
   document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
+    if(isSky()){
+      if(!state.skyDataset)return;
+      const off=b.dataset.preset==='off';
+      const threshold=q?.vt??SKY130.characteristics(0,.3,state.skyDataset).vt;
+      setSkyBias(off?Math.max(0,threshold-.25):1.2,b.dataset.preset==='linear'?.1:off?.3:1.6);
+      if(off){state.view='subthreshold';plotViews.sky130='subthreshold';}update();return;
+    }
     let bias=presets[b.dataset.preset];
     if(b.dataset.preset==='off'){
       const d=isAdvanced()?.3:1.2,vt=p().vt-(state.mode==='short'?p().eta*d:0);
       const g=isAdvanced()?vt-5*p().n*8.617333262e-5*p().temp:Math.min(.2,vt-.1),se=Math.max(0,-g);
       bias=[se+g,se+d,se];if(isAdvanced()){state.view='subthreshold';plotViews.subthreshold='subthreshold';}
     }
-    [state.vg,state.vd,state.vs]=bias.map(v=>Number((isP()?2.5-v:v).toFixed(2)));update();
+    [state.vg,state.vd,state.vs]=bias.map(v=>{const clamped=Math.max(0,Math.min(voltageMax(),v));return Number((isP()?voltageMax()-clamped:clamped).toFixed(2));});update();
   });
   document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>{state.view=button.dataset.view;plotViews[state.conduction]=state.view;drawPlots();});
   document.querySelectorAll('[data-plot]').forEach(button=>button.onclick=()=>{
@@ -1308,8 +1611,12 @@ if(typeof module!=='undefined') module.exports=MOS;
     state.plots=plotOrder.filter(name=>selected.has(name));drawPlots();
   });
   $('#family').onchange=e=>{state.family=e.target.checked;drawPlots();};
-  document.querySelectorAll('[data-property]').forEach(el=>{el.oninput=()=>{const v=+el.value;if(el.value!==''&&Number.isFinite(v)&&v>=+el.min&&v<=+el.max){p()[el.dataset.property]=v;update();}};el.onchange=()=>{const v=+el.value;if(el.value===''||!Number.isFinite(v)){el.value=p()[el.dataset.property];return;}const clamped=Math.min(+el.max,Math.max(+el.min,v));p()[el.dataset.property]=clamped;el.value=clamped;update();};});
-  $('#reset-properties').onclick=()=>{params[state.polarity][state.mode]=MOS.defaultsFor(state.polarity,state.mode);syncProperties();update();};
+  function setProperty(key,value){
+    if(key==='W'||key==='L')setGeometry(key==='W'?value:sharedGeometry.W,key==='L'?value:sharedGeometry.L);
+    else p()[key]=value;
+  }
+  document.querySelectorAll('[data-property]').forEach(el=>{el.oninput=()=>{const v=+el.value;if(el.value!==''&&Number.isFinite(v)&&v>=+el.min&&v<=+el.max){setProperty(el.dataset.property,v);update();}};el.onchange=()=>{const v=+el.value;if(el.value===''||!Number.isFinite(v)){el.value=p()[el.dataset.property];return;}const clamped=Math.min(+el.max,Math.max(+el.min,v));setProperty(el.dataset.property,clamped);el.value=clamped;update();};});
+  $('#reset-properties').onclick=()=>{params[state.polarity][state.mode]=MOS.defaultsFor(state.polarity,state.mode);setGeometry(p().W,p().L);syncProperties();update();};
   function frame(t){const dt=Math.min(.05,(t-lastTime)/1000||0);lastTime=t;if(!document.hidden&&!reducedMotion.matches&&q){if(isAdvanced())thermalPhase+=dt*1.8;if(q.id>0&&q.d>0){const strength=Math.min(1,Math.max(0,(Math.log10(q.id)+15)/12));phase=(phase+dt*(.01+.24*strength))%1;}positionCarriers();}requestAnimationFrame(frame);}
   syncProperties();update();requestAnimationFrame(frame);
   window.transistorSimulator={state,params,model:MOS,getOperatingPoint:()=>({...q}),refresh:()=>{syncProperties();update(false);}};
