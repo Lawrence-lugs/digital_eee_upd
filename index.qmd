@@ -103,6 +103,10 @@ include-in-header:
           <span>Digital Design</span>
         </label>
         <label>
+          <input type="radio" name="tool-topic" id="tools-advanced" value="advanced">
+          <span>Advanced Digital</span>
+        </label>
+        <label>
           <input type="radio" name="tool-topic" id="tools-other" value="other">
           <span>Other EEE Topics</span>
         </label>
@@ -630,7 +634,7 @@ include-in-header:
       </div>
     </section>
 
-    <section class="tool-group" data-topic="digital" aria-labelledby="hardware-for-machine-learning">
+    <section class="tool-group" data-topic="advanced" aria-labelledby="hardware-for-machine-learning">
       <h3 id="hardware-for-machine-learning" class="text-xl font-bold text-gray-800 mb-5">Hardware for Machine Learning</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 

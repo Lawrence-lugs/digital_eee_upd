@@ -67,8 +67,9 @@
   outline-offset: 3px;
 }
 
-#interactive-tools:has(#tools-digital:checked) .tool-group[data-topic="other"],
-#interactive-tools:has(#tools-other:checked) .tool-group[data-topic="digital"] {
+#interactive-tools:has(#tools-digital:checked) .tool-group:not([data-topic="digital"]),
+#interactive-tools:has(#tools-advanced:checked) .tool-group:not([data-topic="advanced"]),
+#interactive-tools:has(#tools-other:checked) .tool-group:not([data-topic="other"]) {
   display: none;
 }
 
