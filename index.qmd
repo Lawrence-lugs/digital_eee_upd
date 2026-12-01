@@ -636,6 +636,7 @@ include-in-header:
 
     <section class="tool-group" data-topic="advanced" aria-labelledby="advanced-computer-architecture">
       <h3 id="advanced-computer-architecture" class="text-xl font-bold text-gray-800 mb-5">Advanced Computer Architecture</h3>
+      <img class="tool-category-banner" src="static_apps/snapshots/197va.gif" alt="Advanced Computer Architecture" width="1582" height="822" loading="lazy" decoding="async">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -708,6 +709,7 @@ include-in-header:
 
     <section class="tool-group" data-topic="advanced" aria-labelledby="digital-ic-design">
       <h3 id="digital-ic-design" class="text-xl font-bold text-gray-800 mb-5">Digital IC Design</h3>
+      <img class="tool-category-banner" src="static_apps/snapshots/197ud.gif" alt="Digital IC Design" width="1582" height="822" loading="lazy" decoding="async">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -758,6 +760,7 @@ include-in-header:
 
     <section class="tool-group" data-topic="advanced" aria-labelledby="hardware-for-machine-learning">
       <h3 id="hardware-for-machine-learning" class="text-xl font-bold text-gray-800 mb-5">Hardware for Machine Learning</h3>
+      <img class="tool-category-banner" src="static_apps/snapshots/362.gif" alt="Hardware for Machine Learning" width="2363" height="1203" loading="lazy" decoding="async">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         <a href="systolic_array_simulator.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
