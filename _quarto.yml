@@ -48,6 +48,7 @@ project:
     - "googleba81d2991a90411e.html"
     - "static_apps/snapshots/*.jpg"
     - "static_apps/snapshots/*.png"
+    - "static_apps/snapshots/under-construction.svg"
 
 website:
   title: "EEE Digital"

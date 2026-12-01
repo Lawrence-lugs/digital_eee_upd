@@ -634,6 +634,128 @@ include-in-header:
       </div>
     </section>
 
+    <section class="tool-group" data-topic="advanced" aria-labelledby="advanced-computer-architecture">
+      <h3 id="advanced-computer-architecture" class="text-xl font-bold text-gray-800 mb-5">Advanced Computer Architecture</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">Microcoded Processor Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Step through microinstructions and see how a control store coordinates datapath operations to execute processor instructions.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">Out-of-order Execution Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Explore instruction scheduling, register renaming, and in-order retirement as independent instructions execute out of order.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">VLIW Processor Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Pack independent operations into wide instructions and explore how compiler scheduling uses parallel functional units.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">SIMD/Vector Processor Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Apply one instruction to multiple data elements and explore vector registers, masks, and parallel execution.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">Simple GPU Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Follow groups of threads through a simple GPU and explore parallel execution, memory access, and branch divergence.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">Cache Coherence Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Trace reads and writes across processor caches and explore how coherence protocols keep shared data consistent.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="tool-group" data-topic="advanced" aria-labelledby="digital-ic-design">
+      <h3 id="digital-ic-design" class="text-xl font-bold text-gray-800 mb-5">Digital IC Design</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">What is an FPGA?</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Explore lookup tables, flip-flops, programmable routing, and how a digital circuit maps onto an FPGA.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">What is an ASIC?</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Follow a digital design from RTL to a custom chip and explore synthesis, placement, routing, and design tradeoffs.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">CMOS Inverter Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Explore how complementary MOS transistors form an inverter and how load and transistor sizing affect its response.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">Logical Effort Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Estimate logic-path delay and explore gate sizing and buffer stages to improve circuit speed.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="tool-group" data-topic="advanced" aria-labelledby="hardware-for-machine-learning">
       <h3 id="hardware-for-machine-learning" class="text-xl font-bold text-gray-800 mb-5">Hardware for Machine Learning</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -663,6 +785,28 @@ include-in-header:
           compute each tile, and build a complete convolution layer.</p>
           </div>
         </a>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">End-to-end CNN Inference Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Follow an image through convolution, activation, pooling, and classification to see how a CNN produces a prediction.</p>
+          </div>
+        </article>
+
+        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2">Browser-based CNN Training</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Train a small CNN in the browser and explore how learning rate, batch size, and training epochs affect loss and accuracy.</p>
+          </div>
+        </article>
       </div>
     </section>
     </div>

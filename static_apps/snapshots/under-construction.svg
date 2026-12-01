@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <title>Under Construction</title>
+  <defs>
+    <pattern id="stripes" width="100" height="100" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="100" height="100" fill="#facc15"/>
+      <rect width="50" height="100" fill="#1f2937"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="#fef9c3"/>
+  <rect y="0" width="1280" height="44" fill="url(#stripes)"/>
+  <rect y="676" width="1280" height="44" fill="url(#stripes)"/>
+  <path d="M640 112 L790 370 H490 Z" fill="#facc15" stroke="#1f2937" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M640 203 V278" stroke="#1f2937" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="640" cy="321" r="13" fill="#1f2937"/>
+  <text x="640" y="482" text-anchor="middle" font-family="Arial, sans-serif" font-size="66" font-weight="700" fill="#1f2937">UNDER CONSTRUCTION</text>
+  <text x="640" y="552" text-anchor="middle" font-family="Arial, sans-serif" font-size="32" fill="#4b5563">Future simulator</text>
+</svg>
