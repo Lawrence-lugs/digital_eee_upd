@@ -109,10 +109,10 @@ website:
             text: RIPES
           - href: RV32I_encoding_simulator.html
             text: RV32I Encoding Simulator
-          - href: riscv-pipeline.html
-            text: RISC-V Pipeline Simulator
           - href: riscv-single-cycle.html
             text: RISC-V Single-Cycle Simulator
+          - href: riscv-pipeline.html
+            text: RISC-V Pipeline Simulator
           - href: cache_simulator.html
             text: Cache Memory Simulator
           - href: virtual_memory_simulator.html
