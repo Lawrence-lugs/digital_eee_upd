@@ -550,6 +550,30 @@ include-in-header:
           </div>
         </a>
 
+        <a href="riscv-pipeline.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
+                  hover:shadow-md hover:border-red-300 transition-all group">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/riscv-pipeline.png" alt="" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">RISC-V Pipeline Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Step through a RISC-V pipeline and explore instruction overlap, data forwarding, stalls, and branch hazards.</p>
+          </div>
+        </a>
+
+        <a href="riscv-single-cycle.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
+                  hover:shadow-md hover:border-red-300 transition-all group">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/riscv-single-cycle.png" alt="" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">RISC-V Single-Cycle Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Trace RISC-V instructions through a single-cycle datapath and explore how control signals coordinate registers, the ALU, and memory.</p>
+          </div>
+        </a>
+
         <a href="cache_simulator.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
                   hover:shadow-md hover:border-red-300 transition-all group">
           <div class="simulator-preview">

@@ -24,6 +24,8 @@ project:
     - cp static_apps/timing_simulatEEE.html _site/
     - cp static_apps/ASM_simulatEEE.html _site/
     - cp static_apps/RV32I_encoding_simulator.html _site/
+    - cp static_apps/riscv-pipeline.html _site/
+    - cp static_apps/riscv-single-cycle.html _site/
     - cp static_apps/systolic_array_simulator.html _site/
     - cp static_apps/convolution_simulator.html _site/
     - cp static_apps/cache_simulator.html _site/
@@ -107,6 +109,10 @@ website:
             text: RIPES
           - href: RV32I_encoding_simulator.html
             text: RV32I Encoding Simulator
+          - href: riscv-pipeline.html
+            text: RISC-V Pipeline Simulator
+          - href: riscv-single-cycle.html
+            text: RISC-V Single-Cycle Simulator
           - href: cache_simulator.html
             text: Cache Memory Simulator
           - href: virtual_memory_simulator.html
