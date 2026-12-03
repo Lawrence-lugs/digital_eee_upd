@@ -315,18 +315,80 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 /* Compact hardware and selectable secondary responses. */
 input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--panel-alt);color:var(--text);font:13px "MOS Mono",monospace;width:88px;max-width:100%}.control-top input.frequency-input{width:82px;padding:5px 6px}.frequency-error{color:#a6461b;font-size:12px;line-height:1.45;margin:7px 0 0}.frequency-input[aria-invalid=true]{border-color:#a6461b}.design-result{height:76px;overflow:auto;scrollbar-width:thin}.design-result.is-success{background:#eaf5ed;border-color:#a7cdb2;color:#24693e}.comparison-phase-controls{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}.comparison-secondary-heading{margin-bottom:12px}#comparison-pz-panels{border-top:0;margin-top:0;padding-top:0}#comparison-impulse-view .comparison-detail-plot{height:240px}@media(max-width:600px){.design-result{height:132px}.comparison-phase-controls{grid-template-columns:1fr}}
+
+/* Reorderable workspace panels retain their contents and calculation state. */
+.science-column{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.science-column>[data-panel]{grid-column:1/-1;align-self:start}
+.science-column>.response-detail-panel{grid-column:auto}
+.science-column>.response-detail-panel:not(.panel-collapsed){align-self:stretch}
+[data-panel]>.domain-cap,.rail-panel>.domain-cap{position:relative;flex-wrap:wrap;gap:8px 12px;min-height:46px}
+[data-panel]>.domain-cap h2,.rail-panel>.domain-cap h2{flex:1;min-width:100px}
+.panel-actions{position:relative;display:flex;align-items:center;gap:3px;margin-left:auto;flex:0 0 auto}
+.panel-actions>button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;background:transparent;border-color:transparent;color:var(--muted);line-height:1}
+.panel-actions>button:hover{background:#e9edf1;border-color:var(--line);color:var(--accent)}
+.panel-actions>.panel-toggle{width:auto;padding:0 6px;gap:5px;font-size:12px;white-space:nowrap}.panel-toggle-icon{font-size:18px}
+.panel-movable-header{cursor:grab;touch-action:none;user-select:none}.panel-movable-header :is(button,label,a,summary){cursor:pointer}
+.panel-movable-header:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel-collapsed>.domain-cap{border-bottom:0;border-radius:14px}
+.panel-dragging{outline:2px solid var(--teal);outline-offset:2px;opacity:.65}
+body.panel-drag-active,body.panel-drag-active *{cursor:grabbing!important;user-select:none!important}
+.panel-drop-indicator{position:fixed;height:4px;background:var(--teal);border-radius:3px;z-index:200;pointer-events:none;box-shadow:0 0 0 2px white;transform:translateY(-2px)}
+.panel-drop-indicator::before,.panel-drop-indicator::after{content:'';position:absolute;top:-3px;width:10px;height:10px;background:var(--teal);border-radius:50%}.panel-drop-indicator::before{left:-3px}.panel-drop-indicator::after{right:-3px}
+.response-detail-panel .domain-content{padding:15px 16px 18px}
+.response-detail-panel .comparison-pz-panels{border-top:0;padding-top:0;margin-top:0}
+.response-detail-panel .comparison-pz-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.response-detail-panel canvas.secondary-plot,.response-detail-panel canvas.detail-plot,.response-detail-panel #comparison-impulse-view canvas.comparison-detail-plot{height:280px}
+.response-detail-panel canvas.comparison-pz-plot{height:280px}
+.response-detail-panel .comparison-pz-inspection{grid-template-columns:minmax(0,1fr);gap:7px}
+.response-detail-panel .comparison-pz-inspection>output{grid-column:auto}
+.response-detail-panel #comparison-impulse-view{margin-top:0}
+.transient-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:8px}.transient-toolbar>.legend{flex:1 1 180px;margin:0}.transient-toolbar>select{flex:0 0 auto;max-width:100%;margin-left:auto}
+.rail-panel{display:block;padding:0;overflow:visible}
+.rail-panel>.domain-cap{padding:8px 15px}
+.rail-panel>.domain-cap h2{font-size:16px;letter-spacing:0;margin:0}
+.rail-panel>.domain-content{display:block;padding:0 19px 5px}
+.rail-section{min-width:0}.rail-section+.rail-section{border-top:1px solid var(--line)}
+.rail-section>summary{display:flex;align-items:center;gap:8px;list-style:none;min-height:45px;padding:11px 0;color:var(--text);font-size:14px;font-weight:650;cursor:pointer}
+.rail-section>summary::-webkit-details-marker{display:none}.rail-section>summary::marker{content:''}
+.rail-section>summary::before{content:'▸';width:12px;flex:none;color:var(--accent)}.rail-section[open]>summary::before{content:'▾'}
+.rail-section-content{min-width:0;padding-bottom:16px}.rail-section-content>.field-label{margin-top:14px}.rail-section-content>.field-label:first-child{margin-top:3px}.rail-section-content>.control-block:first-child{margin-top:2px}.rail-section-content>.control-block:last-child{margin-bottom:0}
+.rail-section-content>.structure-control{margin-top:16px}.rail-section-content .control-top{min-width:0}.rail-section-content .value-entry{flex-shrink:0}.rail-section-content>.note:last-child{margin-bottom:0}
+.guide[data-panel] .guide-content{padding:0;column-count:2}
+.guide[data-panel] .source-links{padding:0;margin-top:16px}
+@media(max-width:940px) and (min-width:901px){.science-column>.response-detail-panel{grid-column:1/-1}}
+@media(max-width:700px){.science-column{grid-template-columns:minmax(0,1fr)}.science-column>.response-detail-panel{grid-column:1/-1}.guide[data-panel] .guide-content{column-count:1}}
+@media(max-width:600px){[data-panel]>.domain-cap{padding:8px 12px}.frequency-panel>.domain-cap h2{flex-basis:calc(100% - 105px)}.frequency-panel>.domain-cap .comparison-toggle{order:2;flex-basis:100%}.rail-panel>.domain-content{padding:0 18px 5px}.response-detail-panel .domain-content{padding:15px 12px}.panel-actions>button{width:32px;height:32px}.panel-actions>.panel-toggle{width:auto}}
+.response-detail-panel .comparison-pz-table th:last-child,.response-detail-panel .comparison-pz-table td:last-child{min-width:220px}
+@media(max-width:600px){.response-detail-panel .comparison-pz-controls{grid-template-columns:minmax(0,1fr)}}
+
+/* Step-response measurements remain readable beside the pole-zero panel. */
+.step-metrics{margin-top:14px;min-width:0}.step-metrics-scroll{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:7px}
+.step-metrics-table{min-width:420px;font-size:12px;line-height:1.45;font-variant-numeric:tabular-nums;white-space:normal}
+.step-metrics-table th,.step-metrics-table td{padding:8px 9px;vertical-align:top}.step-metrics-table th:first-child,.step-metrics-table td:first-child{min-width:110px;text-align:left}.step-metrics-table td:first-child{font-family:"MOS Inter",Segoe UI,sans-serif;font-weight:600}.step-metrics-table tbody tr{cursor:default}
+.step-metrics-table th:not(:first-child){min-width:94px}.step-metrics-table td:not(:first-child){font-size:12px;overflow-wrap:anywhere}.step-metrics-note{font-size:12px;line-height:1.6;color:var(--muted);margin:9px 0 0}
+.step-metrics h3{font-size:14px;margin:0 0 8px}.step-metrics-table small{display:block;font-family:"MOS Inter",Segoe UI,sans-serif;font-size:11px;font-weight:400;color:var(--muted);margin-top:3px}.step-metrics-table i.comparison-swatch{margin-right:6px}.step-metrics-table td.step-metrics-reason{font-family:"MOS Inter",Segoe UI,sans-serif;font-size:11px;font-weight:400;color:var(--muted);padding-top:0}
+
+/* Sine frequency shares the existing amplitude area in equal columns. */
+.signal-level-controls{display:grid;grid-template-columns:minmax(0,1fr);align-items:end;gap:12px;min-width:0}
+.signal-level-controls.has-frequency{grid-template-columns:repeat(2,minmax(0,1fr))}
+.signal-level-controls>div{min-width:0}.signal-level-controls input[type=range]{min-width:0;max-width:100%}
+.signal-level-controls.has-frequency .control-top{flex-wrap:wrap;gap:2px 6px;min-height:38px;align-content:end;line-height:1.35}
+.signal-level-controls.has-frequency .control-top>label{font-size:12px;min-width:0}.signal-level-controls.has-frequency output{font-size:12px;white-space:nowrap}
+@media(max-width:600px){.signal-level-controls{gap:14px}.signal-level-controls.has-frequency .control-top{min-height:36px}}
 </style></head>
 <body>
-<header class="page-banner"><div class="banner-wrap"><div><h1>Digital Filter Designer</h1><p>Shape the spectrum. Build the digital system. Watch the samples flow.<span class="banner-credit">Conceptualized by Adelson Chua</span></p></div><a class="banner-button" href="#guide">Learning guide</a></div></header>
+<header class="page-banner"><div class="banner-wrap"><div><h1>Digital Filter Designer</h1><p>Shape the spectrum. Build the digital system. Watch the samples flow.<span class="banner-credit">Conceptualized by Adelson Chua</span></p></div></div></header>
 <main class="site-shell">
 <section class="readout-frame" aria-label="Current filter performance"><div class="domain-cap"><span id="readout-title">The filter you built</span><span id="design-status" role="status">Designing…</span></div><div class="metrics"><div><span>Filter order</span><strong id="metric-order">—</strong><small id="metric-kind">—</small></div><div><span>Passband ripple</span><strong id="metric-ripple">—</strong><small>Rounded coefficients · peak to peak</small></div><div><span>Stopband attenuation</span><strong id="metric-stop">—</strong><small>Rounded coefficients · worst case</small></div><div><span>Digital memory</span><strong id="metric-memory">—</strong><small id="metric-memory-note">Sample registers</small></div></div></section>
 <div class="workbench">
-<aside class="control-rail" aria-label="Filter configuration"><section class="panel rail-panel"><h2>Filter settings</h2><p id="frequency-entry-help" class="sr-only">Frequency fields accept Hz, scientific notation, or SI notation such as 5k and 5 kHz. Uppercase M means mega; lowercase m means milli.</p>
+<aside class="control-rail" aria-label="Filter configuration"><section class="panel rail-panel" id="settings-panel"><div class="domain-cap"><h2 id="settings-title">Filter settings</h2></div><div class="domain-content"><p id="frequency-entry-help" class="sr-only">Frequency fields accept Hz, scientific notation, or SI notation such as 5k and 5 kHz. Uppercase M means mega; lowercase m means milli.</p>
+<details class="rail-section" id="sidebar-design" data-sidebar-section="design" open><summary><h3>Design and sampling</h3></summary><div class="rail-section-content">
 <label id="family-label" class="field-label" for="family">Design family</label><select id="family"><option value="butterworth">IIR · Butterworth</option><option value="chebyshev1">IIR · Chebyshev I</option><option value="chebyshev2">IIR · Chebyshev II</option><option value="elliptic">IIR · Elliptic</option><option value="fir">FIR · Kaiser window</option><option value="moving">FIR · Moving average</option></select><p id="family-note" class="note"></p>
 <label class="field-label" for="type">Response</label><select id="type"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option><option value="bandstop">Band-stop</option></select>
 <div id="structure-control" class="structure-control"><label class="field-label" for="structure">IIR realization · per section</label><select id="structure"><option value="df2t">Direct form II · transposed</option><option value="df1">Direct form I</option><option value="df2">Direct form II</option></select><p id="structure-note" class="note"></p></div>
-<div class="control-block"><div class="control-top"><label for="fs">Sample rate</label><span class="value-entry"><input id="fs" type="text" class="frequency-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="fs-error frequency-entry-help" title="Frequency in Hz; accepts 48k, 44.1 kHz, or 5e3" value="48000"><span>Hz</span></span></div><p id="fs-error" class="frequency-error" role="alert" hidden></p><p class="note" id="nyquist-note">Nyquist frequency: 24 kHz</p></div>
-<div class="rail-divider"></div><h3>Frequency specification</h3>
+<div class="control-block"><div class="control-top"><label for="fs">Sample rate</label><span class="value-entry"><input id="fs" type="text" class="frequency-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="fs-error frequency-entry-help" title="Frequency in Hz; accepts 48k, 44.1 kHz, or 5e3" value="48000"><span>Hz</span></span></div><p id="fs-error" class="frequency-error" role="alert" hidden></p><p class="note" id="nyquist-note">Nyquist frequency: 24 kHz</p><p class="note">Sample rate: 8 kHz–2.4 MHz. Band edges: up to 1 MHz, below Nyquist.</p></div>
+</div></details>
+<details class="rail-section" id="sidebar-frequency" data-sidebar-section="frequency" open><summary><h3>Frequency specification</h3></summary><div class="rail-section-content">
 <div class="control-block"><div class="control-top"><label id="fp-label" for="fp">Passband edge</label><span class="value-entry"><input id="fp" type="text" class="frequency-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="fp-error frequency-entry-help" title="Frequency in Hz; accepts 48k, 44.1 kHz, or 5e3" value="5000"><span>Hz</span></span></div><p id="fp-error" class="frequency-error" role="alert" hidden></p><input id="fp-range" type="range" min="100" max="23760" step="10" value="5000" aria-label="Passband edge frequency"><div class="range-ends"><span>DC</span><span class="nyquist-label">24 kHz</span></div></div>
 <div class="control-block"><div class="control-top"><label id="fsb-label" for="fsb">Stopband edge</label><span class="value-entry"><input id="fsb" type="text" class="frequency-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="fsb-error frequency-entry-help" title="Frequency in Hz; accepts 48k, 44.1 kHz, or 5e3" value="8000"><span>Hz</span></span></div><p id="fsb-error" class="frequency-error" role="alert" hidden></p><input id="fsb-range" type="range" min="100" max="23760" step="10" value="8000" aria-label="Stopband edge frequency"><div class="range-ends"><span>DC</span><span class="nyquist-label">24 kHz</span></div></div>
 <div id="fp2-control" class="control-block" hidden><div class="control-top"><label for="fp2">Upper passband edge · P₂</label><span class="value-entry"><input id="fp2" type="text" class="frequency-input" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="fp2-error frequency-entry-help" title="Frequency in Hz; accepts 48k, 44.1 kHz, or 5e3" value="12000"><span>Hz</span></span></div><p id="fp2-error" class="frequency-error" role="alert" hidden></p><input id="fp2-range" type="range" min="10" max="23990" step="1" value="12000" aria-label="Upper passband edge frequency"><div class="range-ends"><span>DC</span><span class="nyquist-label">24 kHz</span></div></div>
@@ -334,45 +396,57 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
 <p id="edge-order-note" class="note edge-order-note" hidden></p>
 <div class="control-block"><div class="control-top"><label for="rp">Passband tolerance</label><span class="value-entry"><input id="rp" type="number" min="0.05" max="6" step="0.05" value="1"><span>dB</span></span></div><input id="rp-range" type="range" min="0.05" max="6" step="0.05" value="1" aria-label="Passband tolerance"><p id="rp-note" class="note">Maximum loss from 0 dB.</p></div>
 <div class="control-block"><div class="control-top"><label for="rs">Stopband attenuation</label><span class="value-entry"><input id="rs" type="number" min="10" max="100" step="1" value="50"><span>dB</span></span></div><input id="rs-range" type="range" min="10" max="100" step="1" value="50" aria-label="Stopband attenuation"></div>
-<div class="rail-divider"></div><div class="control-top"><h3 id="order-title">Filter order</h3><label class="check"><input id="auto-order" type="checkbox" checked>Auto</label></div><div class="control-block order-control"><div class="control-top"><label for="order">Order N</label><input id="order" type="number" min="1" max="16" step="1" value="6" disabled></div><input id="order-range" type="range" min="1" max="16" step="1" value="6" aria-label="Filter order" disabled><p id="order-note" class="note">Auto order targets the full-precision specification.</p></div>
-<p id="comparison-order-note" class="note" hidden>Compared families use their automatic order. These order controls apply to the inspected filter.</p><div class="rail-divider"></div><h3>Finite word length</h3><div class="control-block"><div class="control-top"><label for="coeff-bits">Coefficient bits</label><output id="coeff-bits-out">16 bits</output></div><input id="coeff-bits" type="range" min="4" max="24" step="1" value="16"><p id="coefficient-format" class="note"></p></div><div class="control-block"><div class="control-top"><label for="signal-bits">Signal / state bits</label><output id="signal-bits-out">12 bits</output></div><input id="signal-bits" type="range" min="4" max="24" step="1" value="12"><p id="signal-format" class="note"></p></div><div id="single-arithmetic-controls"><label class="check"><input id="fixed" type="checkbox" checked>Round states and output</label><p class="note">The input and coefficients are quantized. This switch also rounds registers and saturates them at full scale.</p></div>
-</section></aside>
+</div></details>
+<details class="rail-section" id="sidebar-order" data-sidebar-section="order" open><summary><h3 id="order-title">Filter order</h3></summary><div class="rail-section-content"><label class="check"><input id="auto-order" type="checkbox" checked>Auto</label><div class="control-block order-control"><div class="control-top"><label for="order">Order N</label><input id="order" type="number" min="1" max="16" step="1" value="6" disabled></div><input id="order-range" type="range" min="1" max="16" step="1" value="6" aria-label="Filter order" disabled><p id="order-note" class="note">Auto order targets the full-precision specification.</p></div>
+<p id="comparison-order-note" class="note" hidden>Compared families use their automatic order. These order controls apply to the inspected filter.</p></div></details>
+<details class="rail-section" id="sidebar-precision" data-sidebar-section="precision" open><summary><h3>Finite word length</h3></summary><div class="rail-section-content"><div class="control-block"><div class="control-top"><label for="coeff-bits">Coefficient bits</label><output id="coeff-bits-out">16 bits</output></div><input id="coeff-bits" type="range" min="4" max="24" step="1" value="16"><p id="coefficient-format" class="note"></p></div><div class="control-block"><div class="control-top"><label for="signal-bits">Signal / state bits</label><output id="signal-bits-out">12 bits</output></div><input id="signal-bits" type="range" min="4" max="24" step="1" value="12"><p id="signal-format" class="note"></p></div><div id="single-arithmetic-controls"><label class="check"><input id="fixed" type="checkbox" checked>Round states and output</label><p class="note">The input and coefficients are quantized. This switch also rounds registers and saturates them at full scale.</p></div>
+</div></details>
+</div></section></aside>
 <div class="science-column">
-<section class="panel frequency-panel" aria-labelledby="frequency-title"><div class="domain-cap"><h2 id="frequency-title">01 · Frequency response</h2><label id="comparison-title" class="check comparison-toggle"><input id="comparison-enabled" type="checkbox" aria-controls="comparison-content comparison-signal-view comparison-hardware-view">Compare filter families</label></div>
+<section class="panel frequency-panel" id="frequency-panel" data-panel="frequency" aria-labelledby="frequency-title"><div class="domain-cap"><h2 id="frequency-title">Frequency response</h2><label id="comparison-title" class="check comparison-toggle"><input id="comparison-enabled" type="checkbox" aria-controls="comparison-content comparison-impulse-view comparison-pz-panels comparison-signal-view comparison-hardware-view">Compare filter families</label></div>
 <div class="domain-content">
-<div id="single-frequency-view"><div class="plot-heading"><h3>Magnitude <span>dB</span></h3><div class="inline-controls"><label class="check"><input id="compare" type="checkbox" checked>Full precision</label><label class="check"><input id="show-mask" type="checkbox" checked>Specification</label><select id="magnitude-view" aria-label="Magnitude range"><option value="full">Full response</option><option value="passband">Passband zoom</option></select><select id="frequency-scale" aria-label="Frequency axis scale"><option value="linear">Linear frequency</option><option value="log">Log frequency</option></select></div></div><div class="legend"><span><i class="line quantized"></i>Rounded coefficients</span><span id="ideal-legend"><i class="line ideal"></i>Full precision</span><span><i class="swatch pass"></i>Passband</span><span><i class="swatch stop"></i>Stopband</span></div><canvas id="magnitude" class="magnitude-plot" tabindex="0" role="slider" aria-label="Frequency response probe" aria-valuemin="0" aria-valuemax="24000" aria-valuenow="2000">Magnitude response with passband and stopband targets. Use arrow keys to change the probe.</canvas><div id="single-probe-slot"><div id="shared-probe"><div class="probe-strip"><label for="probe">Probe <span class="value-entry"><input id="probe" type="number" min="0" max="24000" step="any" value="2000"><span>Hz</span></span></label><span>Gain <strong id="probe-gain">—</strong></span><span>Phase <strong id="probe-phase">—</strong></span><span>Local slope <strong id="probe-slope">—</strong></span></div><p id="probe-context" class="note" hidden>These probe measurements describe the inspected filter with rounded coefficients. The probe also sets the shared sine frequency.</p></div></div><p id="plot-help" class="note">Drag P / S to change the band edges; click to probe. These curves show the linear coefficient response. Use Passband zoom to inspect ripple.</p>
-<div class="plot-heading secondary-heading"><h3 id="secondary-title">Phase <span>degrees</span></h3><select id="secondary-view" aria-label="Secondary response plot"><option value="phase">Phase response</option><option value="delay">Group delay</option><option value="impulse">Impulse response</option><option value="poles">Pole–zero map</option></select></div><canvas id="secondary" class="secondary-plot" role="img" aria-label="Phase response">Secondary filter response.</canvas><p id="secondary-note" class="note"></p><p id="design-warning" class="message design-result" role="status" tabindex="0">Checking the design targets…</p></div>
-<div id="comparison-content" hidden><div class="comparison-controls"><fieldset class="comparison-picker"><legend>Families to overlay</legend><div id="comparison-families"></div></fieldset><div class="comparison-view"><label class="field-label" for="comparison-precision">Response coefficients</label><select id="comparison-precision"><option value="ideal">Full precision</option><option value="quantized">Rounded coefficients</option></select></div></div><div class="plot-heading"><h3>Magnitude <span>dB</span></h3><div class="inline-controls"><select id="comparison-range" aria-label="Comparison magnitude range"><option value="full">Full response</option><option value="passband">Passband zoom</option></select><select id="comparison-scale" aria-label="Comparison frequency axis"><option value="linear">Linear frequency</option><option value="log">Log frequency</option></select></div></div><p id="comparison-summary" class="note" role="status"></p><div id="comparison-legend" class="legend comparison-legend"></div><canvas id="comparison-plot" class="comparison-plot" role="img" aria-label="Frequency responses of the selected filter families">Overlay of filter families designed from the same frequency specifications.</canvas><div id="comparison-probe-slot"></div><div class="plot-heading secondary-heading comparison-secondary-heading"><h3 id="comparison-secondary-title">Phase <span>degrees</span></h3><select id="comparison-secondary-view" aria-label="Comparison secondary response plot"><option value="phase">Phase response</option><option value="delay">Group delay</option><option value="impulse">Impulse response</option><option value="poles">Pole–zero map</option></select></div><div id="comparison-phase-panels" class="comparison-phase-panels" hidden><div class="comparison-phase-controls"><div id="comparison-phase-mode-control"><label class="field-label" for="comparison-phase-mode">Phase display</label><select id="comparison-phase-mode"><option value="unwrapped">Unwrapped phase</option><option value="wrapped">Wrapped ±180°</option></select></div><div id="comparison-phase-range-control"><label class="field-label" for="comparison-phase-range">Phase / delay range</label><select id="comparison-phase-range"><option value="passband">Focus passbands</option><option value="full">Full spectrum</option></select></div><div id="comparison-delay-unit-control"><label class="field-label" for="comparison-delay-unit">Group delay units</label><select id="comparison-delay-unit"><option value="samples">Samples</option><option value="ms">Milliseconds</option></select></div></div><div id="comparison-phase-legend" class="legend comparison-legend"></div><div id="comparison-phase-view"><canvas id="comparison-phase" class="comparison-detail-plot" role="img" aria-label="Phase responses of the selected filter families">Compare linear and nonlinear phase responses.</canvas><p id="comparison-phase-note" class="note"></p></div><div id="comparison-delay-view" hidden><canvas id="comparison-delay" class="comparison-detail-plot" role="img" aria-label="Group delays of the selected filter families">Compare the constant delay of symmetric FIR filters with frequency-dependent IIR delay.</canvas><p id="comparison-delay-note" class="note"></p></div></div><section id="comparison-impulse-view" hidden aria-label="Impulse response comparison"><div id="comparison-impulse-legend" class="legend comparison-legend"></div><canvas id="comparison-impulse" class="comparison-detail-plot" role="img" aria-label="Impulse responses of the selected filter families"></canvas><p id="comparison-impulse-note" class="note"></p></section><section id="comparison-pz-panels" class="comparison-pz-panels" aria-labelledby="comparison-pz-title" hidden>
-<div class="plot-heading"><h3 id="comparison-pz-title">Pole–zero positions <span>z plane</span></h3><span id="comparison-pz-status" class="note" role="status"></span></div>
-<div class="comparison-pz-controls"><div><label class="field-label" for="comparison-pz-coefficients">Coefficient sets</label><select id="comparison-pz-coefficients"><option value="both">Full precision + quantized</option><option value="ideal">Full precision only</option><option value="quantized">Quantized only</option></select></div><div><label class="field-label" for="comparison-pz-family">Focus family</label><select id="comparison-pz-family"><option value="all">All selected families</option></select></div><div><label class="field-label" for="comparison-pz-view">Plot extent</label><select id="comparison-pz-view"><option value="unit" selected>Focus unit circle</option><option value="all">Fit all roots</option></select></div><div><div class="control-top"><label for="comparison-pz-bits">Coefficient bits</label><output id="comparison-pz-bits-out">16 bits</output></div><input id="comparison-pz-bits" type="range" min="4" max="24" step="1" value="16" aria-label="Pole-zero coefficient bits"></div></div>
-<div id="comparison-pz-legend" class="legend comparison-legend"></div>
-<canvas id="comparison-pz-plot" class="comparison-pz-plot" tabindex="0" role="img" aria-label="Full-precision and quantized pole-zero positions">Compare coefficient rounding against the unit-circle stability boundary.</canvas>
-<div class="comparison-pz-inspection"><label class="field-label" for="comparison-pz-root">Inspect a root</label><select id="comparison-pz-root"></select><output id="comparison-pz-readout"></output></div>
-<div class="comparison-pz-table-scroll" tabindex="0" role="region" aria-label="Full-precision and quantized filter stability"><table class="comparison-pz-table"><thead><tr><th scope="col">Family</th><th scope="col">Full-precision max |p|</th><th scope="col">Quantized max |p|</th><th scope="col">Quantized margin</th><th scope="col">Stability</th></tr></thead><tbody id="comparison-pz-metrics"></tbody></table></div>
-<p id="comparison-pz-note" class="note"></p></section><p id="comparison-empty" class="message" hidden>Select a family to show its response and hardware.</p><p id="comparison-note" class="note comparison-note"></p></div>
+<div id="single-frequency-view"><div class="plot-heading"><h3>Magnitude <span>dB</span></h3><div class="inline-controls"><label class="check"><input id="compare" type="checkbox" checked>Full precision</label><label class="check"><input id="show-mask" type="checkbox" checked>Specification</label><select id="magnitude-view" aria-label="Magnitude range"><option value="full">Full response</option><option value="passband">Passband zoom</option></select></div></div><div class="legend"><span><i class="line quantized"></i>Rounded coefficients</span><span id="ideal-legend"><i class="line ideal"></i>Full precision</span><span><i class="swatch pass"></i>Passband</span><span><i class="swatch stop"></i>Stopband</span></div><canvas id="magnitude" class="magnitude-plot" tabindex="0" role="slider" aria-label="Frequency response probe" aria-valuemin="0" aria-valuemax="24000" aria-valuenow="2000">Magnitude response with passband and stopband targets. Use arrow keys to change the probe.</canvas><div id="single-probe-slot"><div id="shared-probe"><div class="probe-strip"><label for="probe">Probe <span class="value-entry"><input id="probe" type="number" min="0" max="24000" step="any" value="2000"><span>Hz</span></span></label><span>Gain <strong id="probe-gain">—</strong></span><span>Phase <strong id="probe-phase">—</strong></span><span>Local slope <strong id="probe-slope">—</strong></span></div><p id="probe-context" class="note" hidden>These probe measurements describe the inspected filter with rounded coefficients. The probe also sets the shared sine frequency.</p></div></div><p id="plot-help" class="note">Drag P / S to change the band edges; click to probe. These curves show the linear coefficient response. Use Passband zoom to inspect ripple.</p>
+<div class="plot-heading secondary-heading"><h3 id="secondary-title">Phase <span>degrees</span></h3><select id="secondary-view" aria-label="Secondary response plot"><option value="phase">Phase response</option><option value="delay">Group delay</option></select></div><canvas id="secondary" class="secondary-plot" role="img" aria-label="Phase response">Secondary filter response.</canvas><p id="secondary-note" class="note"></p><p id="design-warning" class="message design-result" role="status" tabindex="0">Checking the design targets…</p></div>
+<div id="comparison-content" hidden><div class="comparison-controls"><fieldset class="comparison-picker"><legend>Families to overlay</legend><div id="comparison-families"></div></fieldset><div class="comparison-view"><label class="field-label" for="comparison-precision">Response coefficients</label><select id="comparison-precision"><option value="ideal">Full precision</option><option value="quantized">Rounded coefficients</option></select></div></div><div class="plot-heading"><h3>Magnitude <span>dB</span></h3><div class="inline-controls"><select id="comparison-range" aria-label="Comparison magnitude range"><option value="full">Full response</option><option value="passband">Passband zoom</option></select></div></div><p id="comparison-summary" class="note" role="status"></p><div id="comparison-legend" class="legend comparison-legend"></div><canvas id="comparison-plot" class="comparison-plot" role="img" aria-label="Frequency responses of the selected filter families">Overlay of filter families designed from the same frequency specifications.</canvas><div id="comparison-probe-slot"></div><div class="plot-heading secondary-heading comparison-secondary-heading"><h3 id="comparison-secondary-title">Phase <span>degrees</span></h3><select id="comparison-secondary-view" aria-label="Comparison secondary response plot"><option value="phase">Phase response</option><option value="delay">Group delay</option></select></div><div id="comparison-phase-panels" class="comparison-phase-panels" hidden><div class="comparison-phase-controls"><div id="comparison-phase-mode-control"><label class="field-label" for="comparison-phase-mode">Phase display</label><select id="comparison-phase-mode"><option value="unwrapped">Unwrapped phase</option><option value="wrapped">Wrapped ±180°</option></select></div><div id="comparison-phase-range-control"><label class="field-label" for="comparison-phase-range">Phase / delay range</label><select id="comparison-phase-range"><option value="passband">Focus passbands</option><option value="full">Match magnitude view</option></select></div><div id="comparison-delay-unit-control"><label class="field-label" for="comparison-delay-unit">Group delay units</label><select id="comparison-delay-unit"><option value="samples">Samples</option><option value="ms">Milliseconds</option></select></div></div><div id="comparison-phase-legend" class="legend comparison-legend"></div><div id="comparison-phase-view"><canvas id="comparison-phase" class="comparison-detail-plot" role="img" aria-label="Phase responses of the selected filter families">Compare linear and nonlinear phase responses.</canvas><p id="comparison-phase-note" class="note"></p></div><div id="comparison-delay-view" hidden><canvas id="comparison-delay" class="comparison-detail-plot" role="img" aria-label="Group delays of the selected filter families">Compare the constant delay of symmetric FIR filters with frequency-dependent IIR delay.</canvas><p id="comparison-delay-note" class="note"></p></div></div><p id="comparison-empty" class="message" hidden>Select a family to show its response and hardware.</p><p id="comparison-note" class="note comparison-note"></p></div>
 
 </div></section>
-<section class="panel architecture-panel" aria-labelledby="architecture-title"><div class="domain-cap"><h2 id="architecture-title">02 · Coefficients become hardware</h2><span id="architecture-badge">Cascade of biquads</span></div><div class="domain-content">
-<div id="comparison-hardware-view" hidden><h3>Order and hardware for selected families</h3><div class="comparison-table-scroll" tabindex="0" role="region" aria-label="Filter family order and hardware comparison"><table class="comparison-table"><caption class="sr-only">Automatic filter order and direct hardware requirements</caption><thead><tr><th scope="col">Family</th><th scope="col">Auto order</th><th scope="col">Target check</th><th scope="col">Multipliers</th><th scope="col">Adders</th><th scope="col">Registers</th><th scope="col">Memory (bits)</th><th scope="col"><span class="sr-only">Inspect design</span></th></tr></thead><tbody id="comparison-body"></tbody></table></div><p id="comparison-hardware-note" class="note"></p></div>
-<p id="inspected-design-note" class="note inspected-design-note" hidden></p><div id="inspected-design-content"><div class="plot-heading"><h3 id="structure-title">Direct form II transposed</h3><div class="inline-controls"><label id="section-control" for="section">Section <select id="section"></select></label><span class="export-actions"><button id="export">Export coefficients</button><button id="export-verilog">Export Verilog</button><button id="export-veriloga" type="button" aria-haspopup="dialog">Export Verilog-A</button></span></div></div><div id="architecture" class="architecture-scroll" tabindex="0" aria-label="Filter architecture diagram"></div><div id="hardware-counts" class="hardware-counts"></div><p id="architecture-note" class="note"></p><details id="coefficients" class="coefficient-details"><summary>Coefficient memory <span id="coefficient-count"></span></summary><div class="coefficient-scroll"><table><thead><tr><th scope="col">Register</th><th scope="col">Full precision</th><th scope="col">Stored value</th><th scope="col">Signed integer</th><th scope="col">Error</th></tr></thead><tbody id="coefficient-body"></tbody></table></div><p id="coefficient-note" class="note"></p></details></div></div></section>
-<section class="panel signal-panel" aria-labelledby="signal-title"><div class="domain-cap"><h2 id="signal-title">03 · Run a digital signal</h2><span id="record-label">2,048 samples</span></div><div class="domain-content">
+<section class="panel signal-panel" id="signal-panel" data-panel="signal" aria-labelledby="signal-title"><div class="domain-cap"><h2 id="signal-title">Run a digital signal</h2><span id="record-label">2,048 samples</span></div><div class="domain-content">
 
-<div id="main-signal-controls"><p id="main-signal-settings-note" class="note" hidden>Shared input follows these saved single-filter signal settings.</p><div class="signal-controls"><div><label class="field-label" for="signal">Input signal</label><select id="signal"><option value="noise">Broadband noise</option><option value="tones">Passband + stopband tones</option><option value="sine">Sine at the probe</option><option value="impulse">Impulse</option><option value="step">Step</option></select></div><div><div class="control-top"><label for="amplitude">Amplitude</label><output id="amplitude-out">0.70 FS</output></div><input id="amplitude" type="range" min="0.05" max="0.95" step="0.05" value="0.7"></div><div id="single-signal-actions" class="signal-buttons"><button id="new-noise">New noise</button><span id="testbench-export-controls" class="export-actions"><label id="testbench-family-control" for="testbench-family" hidden>Testbench filter <select id="testbench-family"></select></label><button id="testbench-arithmetic" type="button" hidden>Use hardware arithmetic</button><button id="export-testbench" type="button" aria-haspopup="dialog">Export testbench</button></span></div></div></div>
+<div id="main-signal-controls"><p id="main-signal-settings-note" class="note" hidden>Shared input follows these saved single-filter signal settings.</p><div class="signal-controls"><div><label class="field-label" for="signal">Input signal</label><select id="signal"><option value="noise">Broadband noise</option><option value="tones">Passband + stopband tones</option><option value="sine">Sine at the probe</option><option value="impulse">Impulse</option><option value="step">Step</option></select></div><div id="signal-level-controls" class="signal-level-controls"><div><div class="control-top"><label for="amplitude">Amplitude</label><output id="amplitude-out">0.70 FS</output></div><input id="amplitude" type="range" min="0.05" max="0.95" step="0.05" value="0.7"></div><div id="sine-frequency-control" hidden><div class="control-top"><label for="sine-frequency">Frequency</label><output id="sine-frequency-out">2 kHz</output></div><input id="sine-frequency" type="range" min="0" max="1000" step="1" value="730" aria-label="Sine frequency" title="Logarithmic frequency; left endpoint is DC"></div></div><div id="single-signal-actions" class="signal-buttons"><button id="new-noise">New noise</button><span id="testbench-export-controls" class="export-actions"><label id="testbench-family-control" for="testbench-family" hidden>Testbench filter <select id="testbench-family"></select></label><button id="testbench-arithmetic" type="button" hidden>Use hardware arithmetic</button><button id="export-testbench" type="button" aria-haspopup="dialog">Export testbench</button></span></div></div></div>
 <p id="testbench-note" class="note" role="status" hidden></p>
 <div id="single-signal-view"><div class="legend"><span><i class="line input"></i>Quantized input x[n]</span><span><i class="line quantized"></i>Digital output y[n]</span><span id="signal-detail"></span></div><div class="plot-heading"><h3>Time domain <span>full scale</span></h3><span id="sample-label" class="mono">n = 0</span></div><div class="waveform-tools"><span class="note">Ctrl + wheel to zoom · drag the scrollbar to pan</span><output id="waveform-zoom"></output></div><canvas id="waveform" class="wave-plot" tabindex="0" role="img" aria-label="Input and filtered output samples">Quantized input and filtered output share a time axis.</canvas><div id="waveform-scroll" class="waveform-scroll" tabindex="0" role="region" aria-label="Time-domain horizontal scroll" hidden><div id="waveform-scroll-track"></div></div><output id="sample-values" class="sample-readout mono"></output><div class="plot-heading secondary-heading"><h3>Measured spectrum <span>dBFS / bin</span></h3><span class="note">Hann window · 2,048-point FFT</span></div><canvas id="spectrum" class="spectrum-plot" role="img" aria-label="Input and output frequency spectra">The FFT compares input and output spectral levels.</canvas><div class="signal-metrics"><span>Input RMS <strong id="input-rms">—</strong></span><span>Output RMS <strong id="output-rms">—</strong></span><span>Arithmetic SNR <strong id="arithmetic-snr">—</strong></span><span>Saturation events <strong id="clipped">—</strong></span></div><p id="signal-note" class="note">The measured spectrum describes this finite signal record. The transfer response above describes the linear filter.</p></div>
-<div id="comparison-signal-view" hidden><p id="comparison-signal-empty" class="message" hidden>Select an available family in the frequency panel to compare its waveform and spectrum.</p><section id="comparison-time-panels" class="comparison-time-panels" aria-labelledby="comparison-time-title" hidden><div class="plot-heading"><h3 id="comparison-time-title">Run one signal through every family</h3><span id="comparison-time-status" class="note" role="status"></span></div><div class="comparison-time-controls"><div><label class="field-label" for="comparison-time-signal">Shared input</label><select id="comparison-time-signal"><option value="multitone">Passband multitone</option><option value="noise">Broadband noise</option><option value="sine">Sine at the probe</option><option value="impulse">Impulse</option><option value="step">Step</option><option value="pulse">Rectangular pulse</option><option value="main">Follow main signal controls</option></select></div><div><label class="field-label" for="comparison-time-arithmetic">Sample arithmetic</label><select id="comparison-time-arithmetic"><option value="linear">Linear arithmetic</option><option value="fixed">Round states and output</option></select></div><div><label class="field-label" for="comparison-time-view">Output timing</label><select id="comparison-time-view"><option value="raw">Actual delay</option><option value="aligned">Align by measured lag</option></select></div><div><div class="control-top"><label for="comparison-time-amplitude">Input amplitude</label><output id="comparison-time-amplitude-out">0.70 FS</output></div><input id="comparison-time-amplitude" type="range" min="0.05" max="0.95" step="0.05" value="0.7"></div></div><div class="comparison-time-toolbar"><div class="waveform-tools"><span class="note">Ctrl + wheel to zoom · drag the scrollbar to pan</span><output id="comparison-time-zoom"></output></div><div id="comparison-signal-actions" class="inline-controls"><button id="comparison-time-new-noise" type="button">New noise</button></div></div><div id="comparison-time-legend" class="legend comparison-legend"></div><canvas id="comparison-time-plot" class="comparison-time-plot" tabindex="0" role="img" aria-label="One shared input and filtered outputs from the selected families">Compare the actual time-domain output of each selected filter.</canvas><div id="comparison-time-scroll" class="waveform-scroll" tabindex="0" role="region" aria-label="Comparison time-domain horizontal scroll" hidden><div id="comparison-time-scroll-track"></div></div><div class="comparison-time-position"><output id="comparison-time-readout"></output></div><section id="comparison-spectrum-panels" class="comparison-spectrum-panels" aria-labelledby="comparison-spectrum-title" hidden>
+<div id="comparison-signal-view" hidden><p id="comparison-signal-empty" class="message" hidden>Select an available family in the frequency panel to compare its waveform and spectrum.</p><section id="comparison-time-panels" class="comparison-time-panels" aria-labelledby="comparison-time-title" hidden><div class="plot-heading"><h3 id="comparison-time-title">Run one signal through every family</h3><span id="comparison-time-status" class="note" role="status"></span></div><div class="comparison-time-controls"><div><label class="field-label" for="comparison-time-signal">Shared input</label><select id="comparison-time-signal"><option value="multitone">Passband multitone</option><option value="noise">Broadband noise</option><option value="sine">Sine at the probe</option><option value="impulse">Impulse</option><option value="step">Step</option><option value="pulse">Rectangular pulse</option><option value="main">Follow main signal controls</option></select></div><div><label class="field-label" for="comparison-time-arithmetic">Sample arithmetic</label><select id="comparison-time-arithmetic"><option value="linear">Linear arithmetic</option><option value="fixed">Round states and output</option></select></div><div><label class="field-label" for="comparison-time-view">Output timing</label><select id="comparison-time-view"><option value="raw">Actual delay</option><option value="aligned">Align by measured lag</option></select></div><div id="comparison-time-level-controls" class="signal-level-controls"><div><div class="control-top"><label for="comparison-time-amplitude">Input amplitude</label><output id="comparison-time-amplitude-out">0.70 FS</output></div><input id="comparison-time-amplitude" type="range" min="0.05" max="0.95" step="0.05" value="0.7"></div><div id="comparison-time-frequency-control" hidden><div class="control-top"><label for="comparison-time-frequency">Frequency</label><output id="comparison-time-frequency-out">2 kHz</output></div><input id="comparison-time-frequency" type="range" min="0" max="1000" step="1" value="730" aria-label="Shared sine frequency" title="Logarithmic frequency; left endpoint is DC"></div></div></div><div class="comparison-time-toolbar"><div class="waveform-tools"><span class="note">Ctrl + wheel to zoom · drag the scrollbar to pan</span><output id="comparison-time-zoom"></output></div><div id="comparison-signal-actions" class="inline-controls"><button id="comparison-time-new-noise" type="button">New noise</button></div></div><div id="comparison-time-legend" class="legend comparison-legend"></div><canvas id="comparison-time-plot" class="comparison-time-plot" tabindex="0" role="img" aria-label="One shared input and filtered outputs from the selected families">Compare the actual time-domain output of each selected filter.</canvas><div id="comparison-time-scroll" class="waveform-scroll" tabindex="0" role="region" aria-label="Comparison time-domain horizontal scroll" hidden><div id="comparison-time-scroll-track"></div></div><div class="comparison-time-position"><output id="comparison-time-readout"></output></div><section id="comparison-spectrum-panels" class="comparison-spectrum-panels" aria-labelledby="comparison-spectrum-title" hidden>
 <div class="plot-heading secondary-heading"><h3 id="comparison-spectrum-title">Measured spectra <span>dBFS / bin</span></h3><span id="comparison-spectrum-status" class="note" role="status"></span></div>
 <div id="comparison-spectrum-legend" class="legend comparison-legend"></div>
 <canvas id="comparison-spectrum-plot" class="spectrum-plot comparison-spectrum-plot" tabindex="0" role="slider" aria-label="Shared input and filter output spectra">Frequency content of the common input and each filtered output.</canvas>
 <div class="comparison-spectrum-probe"><label for="comparison-spectrum-bin">Spectrum bin <input id="comparison-spectrum-bin" type="number" min="0" max="1024" step="1" value="0"></label><output id="comparison-spectrum-readout"></output></div>
 <p id="comparison-spectrum-note" class="note"></p></section><div class="comparison-time-table-scroll" tabindex="0" role="region" aria-label="Time-domain filter comparison measurements"><table class="comparison-time-table"><thead><tr><th scope="col">Family</th><th scope="col">Best waveform lag</th><th scope="col">Output RMS</th><th scope="col">Saturations</th><th scope="col">Status</th></tr></thead><tbody id="comparison-time-metrics"></tbody></table></div><p id="comparison-time-note" class="note"></p></section></div>
 </div></section>
-<details class="panel guide" id="guide"><summary>Learning guide · from a specification to registers</summary><div class="guide-content">
+<section class="panel response-detail-panel poles-panel" id="poles-panel" data-panel="poles" aria-labelledby="poles-title"><div class="domain-cap"><h2 id="poles-title">Pole–zero map</h2></div><div class="domain-content">
+<div id="single-poles-view"><div class="legend"><span><i class="line quantized"></i>Rounded coefficients</span><span class="detail-ideal-legend"><i class="line ideal"></i>Full precision</span></div><canvas id="poles" class="detail-plot" role="img" aria-label="Full-precision and rounded pole-zero positions">Poles and zeros in the complex z plane.</canvas><p id="poles-note" class="note"></p></div>
+<section id="comparison-pz-panels" class="comparison-pz-panels" aria-labelledby="comparison-pz-title" hidden>
+<div class="plot-heading"><h3 id="comparison-pz-title">Pole–zero positions <span>z plane</span></h3><span id="comparison-pz-status" class="note" role="status"></span></div>
+<div class="comparison-pz-controls"><div><label class="field-label" for="comparison-pz-coefficients">Coefficient sets</label><select id="comparison-pz-coefficients"><option value="both">Full precision + quantized</option><option value="ideal">Full precision only</option><option value="quantized">Quantized only</option></select></div><div><label class="field-label" for="comparison-pz-family">Focus family</label><select id="comparison-pz-family"><option value="all">All selected families</option></select></div><div><label class="field-label" for="comparison-pz-view">Plot extent</label><select id="comparison-pz-view"><option value="unit" selected>Focus unit circle</option><option value="all">Fit all roots</option></select></div><div><div class="control-top"><label for="comparison-pz-bits">Coefficient bits</label><output id="comparison-pz-bits-out">16 bits</output></div><input id="comparison-pz-bits" type="range" min="4" max="24" step="1" value="16" aria-label="Pole-zero coefficient bits"></div></div>
+<div id="comparison-pz-legend" class="legend comparison-legend"></div>
+<canvas id="comparison-pz-plot" class="comparison-pz-plot" tabindex="0" role="img" aria-label="Full-precision and quantized pole-zero positions">Compare coefficient rounding against the unit-circle stability boundary.</canvas>
+<div class="comparison-pz-inspection"><label class="field-label" for="comparison-pz-root">Inspect a root</label><select id="comparison-pz-root"></select><output id="comparison-pz-readout"></output></div>
+<div class="comparison-pz-table-scroll" tabindex="0" role="region" aria-label="Full-precision and quantized filter stability"><table class="comparison-pz-table"><thead><tr><th scope="col">Family</th><th scope="col">Full-precision max |p|</th><th scope="col">Quantized max |p|</th><th scope="col">Quantized margin</th><th scope="col">Stability</th></tr></thead><tbody id="comparison-pz-metrics"></tbody></table></div>
+<p id="comparison-pz-note" class="note"></p></section><p id="comparison-pz-empty" class="message" hidden>Select a supported family to show its pole–zero map.</p>
+</div></section>
+<section class="panel response-detail-panel impulse-panel" id="impulse-panel" data-panel="impulse" aria-labelledby="impulse-title"><div class="domain-cap"><h2 id="impulse-title">Impulse response</h2></div><div class="domain-content">
+<div class="transient-toolbar"><div id="single-impulse-legend" class="legend"><span><i class="line quantized"></i>Rounded coefficients</span><span class="detail-ideal-legend"><i class="line ideal"></i>Full precision</span></div><div id="comparison-impulse-legend" class="legend comparison-legend" hidden></div><select id="transient-view" aria-label="Impulse or step response"><option value="impulse">Impulse response</option><option value="step">Step response</option></select></div>
+<div id="single-impulse-view"><canvas id="impulse" class="detail-plot" role="img" aria-label="Unit impulse response">Unit impulse through the full-precision and rounded coefficient models.</canvas><p id="impulse-note" class="note"></p><div id="single-step-metrics" class="step-metrics" hidden></div></div>
+<section id="comparison-impulse-view" hidden aria-label="Impulse response comparison"><canvas id="comparison-impulse" class="comparison-detail-plot" role="img" aria-label="Impulse responses of the selected filter families"></canvas><p id="comparison-impulse-note" class="note"></p><div id="comparison-step-metrics" class="step-metrics" hidden></div></section><p id="comparison-impulse-empty" class="message" hidden>Select a supported family to show its impulse response.</p>
+</div></section>
+<section class="panel architecture-panel" id="architecture-panel" data-panel="architecture" aria-labelledby="architecture-title"><div class="domain-cap"><h2 id="architecture-title">Coefficients become hardware</h2><span id="architecture-badge">Cascade of biquads</span></div><div class="domain-content">
+<div id="comparison-hardware-view" hidden><h3>Order and hardware for selected families</h3><div class="comparison-table-scroll" tabindex="0" role="region" aria-label="Filter family order and hardware comparison"><table class="comparison-table"><caption class="sr-only">Automatic filter order and direct hardware requirements</caption><thead><tr><th scope="col">Family</th><th scope="col">Auto order</th><th scope="col">Target check</th><th scope="col">Multipliers</th><th scope="col">Adders</th><th scope="col">Registers</th><th scope="col">Memory (bits)</th><th scope="col"><span class="sr-only">Inspect design</span></th></tr></thead><tbody id="comparison-body"></tbody></table></div><p id="comparison-hardware-note" class="note"></p></div>
+<p id="inspected-design-note" class="note inspected-design-note" hidden></p><div id="inspected-design-content"><div class="plot-heading"><h3 id="structure-title">Direct form II transposed</h3><div class="inline-controls"><label id="section-control" for="section">Section <select id="section"></select></label><span class="export-actions"><button id="export">Export coefficients</button><button id="export-verilog">Export Verilog</button><button id="export-veriloga" type="button" aria-haspopup="dialog">Export Verilog-A</button></span></div></div><div id="architecture" class="architecture-scroll" tabindex="0" aria-label="Filter architecture diagram"></div><div id="hardware-counts" class="hardware-counts"></div><p id="architecture-note" class="note"></p><details id="coefficients" class="coefficient-details"><summary>Coefficient memory <span id="coefficient-count"></span></summary><div class="coefficient-scroll"><table><thead><tr><th scope="col">Register</th><th scope="col">Full precision</th><th scope="col">Stored value</th><th scope="col">Signed integer</th><th scope="col">Error</th></tr></thead><tbody id="coefficient-body"></tbody></table></div><p id="coefficient-note" class="note"></p></details></div></div></section>
+<section class="panel guide" id="guide-panel" data-panel="guide" data-collapsed="true" aria-labelledby="guide-title"><div class="domain-cap"><h2 id="guide-title">Learning guide</h2></div><div class="domain-content"><div class="guide-content">
 <section class="guide-topic"><h3>Choose the tradeoff</h3><p>A Kaiser FIR filter has symmetric coefficients and linear phase. A moving average uses equal coefficients and is a simple FIR baseline. IIR filters use feedback to obtain a sharp transition with fewer coefficients.</p><p>Butterworth filters have a smooth passband. Chebyshev I allows passband ripple, while Chebyshev II places ripple in the stopband. Elliptic filters allow ripple in both bands to sharpen the transition for a given order. Auto order searches for a full-precision design that meets the requested bands within the supported order limits.</p></section>
 <section class="guide-topic"><h3>The bands define the target</h3><p>The passband edge marks the end of the useful band. The stopband edge marks where the attenuation target applies. Their separation is the transition width. A narrower transition or stronger attenuation usually needs a higher order.</p><p>Band-pass keeps frequencies between P₁ and P₂, with stopbands below S₁ and above S₂. Band-stop rejects frequencies between S₁ and S₂, with passbands below P₁ and above P₂. Each transition has its own pair of edges. The performance readouts check every specified band.</p><p>For band-pass and band-stop IIR filters, the order is the total digital order. The band transformation doubles the low-pass prototype order, so the implemented order is even. The tone demo uses three tones to test the lower, middle, and upper regions.</p><p>In a fixed-order IIR design, the passband edges set the response and the stopband edges set the attenuation targets. Auto can increase order to meet tighter targets. Band-stop Auto keeps both requested passband edges fixed.</p><p>The frequency axis ends at half the sample rate, the Nyquist frequency. Digital rolloff changes near Nyquist. The local slope at the probe shows the measured dB per octave at that frequency.</p></section>
-<section class="guide-topic"><h3>Compare phase and group delay</h3><p>Enable family comparison to overlay magnitude responses for one specification. Use the secondary plot dropdown to select phase, group delay, impulse response, or the pole–zero map. Focus passbands to compare the frequencies that the filters preserve. On a linear frequency axis, a straight unwrapped phase line means constant group delay.</p><p>The symmetric FIR designs delay their passband components by N/2 samples. IIR delay generally changes with frequency, which changes the relative timing of those components. Phase wraps and jumps at response zeros are separated in the plots. Use the group-delay view to distinguish a constant delay from frequency-dependent delay.</p></section>
-<section class="guide-topic"><h3>Watch roots move as bits change</h3><p>Select Pole–zero map from the comparison secondary dropdown to view full-precision and quantized coefficient sets together. Crosses mark poles, and circles mark zeros. The unit circle is the stability boundary: every pole of a stable causal feedback model stays strictly inside it. Reducing coefficient bits can move a pole onto this circle. Poles on or outside it fail the strict stability condition.</p><p>Use the local Coefficient bits slider to change the same stored coefficients as the main controls. Isolate a family or inspect an individual root to resolve overlapping markers. The table gives the largest pole radius and its margin to the unit circle. Zeros can lie outside the circle while a filter remains stable; FIR filters have finite memory and no feedback instability.</p></section>
-<section class="guide-topic"><h3>One set of panels, two views</h3><p>Compare filter families transforms the frequency and signal panels into shared overlays. The hardware panel compares resource requirements and keeps the inspected filter’s coefficients and architecture below the table. Switch comparison off to return to the saved single-filter views.</p></section>
+<section class="guide-topic"><h3>Compare phase and group delay</h3><p>Enable family comparison to overlay magnitude responses for one specification. Use the secondary plot dropdown to select phase or group delay. Separate panels below show pole–zero maps and impulse or step responses. Select Step response beside the legends to see each filter respond to a unit step from zero state. Focus passbands to compare the frequencies that the filters preserve. On a linear frequency axis, a straight unwrapped phase line means constant group delay.</p><p>The symmetric FIR designs delay their passband components by N/2 samples. IIR delay generally changes with frequency, which changes the relative timing of those components. Phase wraps and jumps at response zeros are separated in the plots. Use the group-delay view to distinguish a constant delay from frequency-dependent delay.</p></section>
+<section class="guide-topic"><h3>Watch roots move as bits change</h3><p>The Pole–zero map panel shows full-precision and quantized coefficient sets together in comparison mode. Crosses mark poles, and circles mark zeros. The unit circle is the stability boundary: every pole of a stable causal feedback model stays strictly inside it. Reducing coefficient bits can move a pole onto this circle. Poles on or outside it fail the strict stability condition.</p><p>Use the local Coefficient bits slider to change the same stored coefficients as the main controls. Isolate a family or inspect an individual root to resolve overlapping markers. The table gives the largest pole radius and its margin to the unit circle. Zeros can lie outside the circle while a filter remains stable; FIR filters have finite memory and no feedback instability.</p></section>
+<section class="guide-topic"><h3>One set of panels, two views</h3><p>Compare filter families transforms the frequency, impulse, pole–zero, and signal panels into shared overlays. The hardware panel compares resource requirements and keeps the inspected filter’s coefficients and architecture below the table. Switch comparison off to return to the saved single-filter views.</p></section>
 <section class="guide-topic"><h3>Compare the filtered waveforms</h3><p>The time-domain comparison sends the same sampled signal through each selected family. Start with passband tones to compare the timing of preserved components, or choose an impulse, step, or pulse to inspect transients. The actual-delay view keeps the real input and output sample positions. In either waveform view, hold Ctrl and turn the mouse wheel over the plot to zoom horizontally. Drag the scrollbar to browse the record. Keyboard users can press + or − to zoom, arrow keys to scroll, and Home to show the full record.</p><p>Alignment shifts the displayed outputs by an estimated waveform lag. It helps compare shapes, while the phase and group-delay plots explain frequency-dependent timing. Periodic signals can match at several shifts, including negative shifts; this waveform match is separate from causal filter latency. Amplitude shaping and finite-word arithmetic also affect the output shape.</p></section>
 <section class="guide-topic"><h3>Compare the frequency content</h3><p>The measured spectrum overlays the same quantized input and every available output. Each FFT uses the full unaligned record with the same Hann window and amplitude scale. Moving or aligning the time window preserves these spectra. Noise reveals broad attenuation, while tones show preserved and rejected frequency components.</p><p>Levels are peak amplitude in dBFS per bin. Finite records have leakage and limited frequency resolution; these curves describe the actual signal, including state rounding and saturation. A spectrum is omitted when its output record contains invalid samples.</p></section>
 <section class="guide-topic"><h3>Each coefficient is a number in memory</h3><p>A multiplier scales a sample by a coefficient. An adder combines terms. A z⁻¹ block stores a value for one sample period. A FIR uses a finite history of inputs; an IIR also feeds stored results back into the calculation.</p><p>The diagram and table use the same coefficients as the signal calculation. Select a FIR coefficient or IIR section to inspect its hardware. The exported JSON includes both full-precision and stored coefficients.</p></section>
@@ -381,7 +455,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
 <section class="guide-topic"><h3>Verify the sampled signal in Verilog</h3><p>Export testbench in Run a digital signal saves one file containing the matching filter RTL and a self-checking testbench. Choose the number of samples, testbench clock period, and reset cycles in its dialog. It includes the selected leading quantized input and expected output samples, plus the complete startup sequence used by the current record. The startup sequence restores the same state before the displayed samples are checked.</p><p>Use hardware arithmetic selects rounded coefficients and rounded, saturated states for a direct comparison. In comparison mode, choose Testbench filter to select a family. The export preserves actual sample order when the plot is zoomed or visually aligned. Its default includes all 2,048 displayed samples.</p><p>The file header gives compile and run commands. The testbench reports PASS after every expected sample agrees, or FAIL with the sample index and values. It also checks reset, valid signaling, and idle clocks. Expected samples come from the simulator; they are independent of the generated HDL.</p></section>
 <section class="guide-topic"><h3>Choose the digital realization</h3><p>Each IIR section can use direct form I, direct form II, or transposed direct form II. Direct form I keeps separate input and output histories. Direct form II shares one delay line for an internal signal w. Transposed direct form II stores the intermediate sums.</p><p>All three forms use the same section coefficients and have the same linear transfer response. Direct form I uses twice as many delay registers. The internal signal ranges differ, so finite-bit rounding and saturation can change the output when you switch forms.</p></section>
 <section class="guide-topic"><h3>Bits change the behavior</h3><p>Coefficient rounding changes the poles, zeros, and response. Low coefficient precision can move an IIR pole onto the unit circle and remove strict stability. The stability indicator checks the rounded coefficients.</p><p>Signals use a signed fixed-point range from −1 to just below +1. The model rounds input samples and coefficients. When enabled, it also rounds and saturates filter states and output. Products and sums use a wide accumulator before each register write.</p><p>Arithmetic SNR compares the digital output with a full-precision-coefficient reference driven by the same quantized input. The finite-record FFT can show leakage and a noise floor. Saturation makes the signal path nonlinear, so its measured spectrum can differ from the linear response.</p></section>
-</div><div class="source-links"><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.kaiserord.html" target="_blank" rel="noreferrer">Kaiser FIR design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html" target="_blank" rel="noreferrer">Butterworth design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cheby1.html" target="_blank" rel="noreferrer">Chebyshev I design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cheby2.html" target="_blank" rel="noreferrer">Chebyshev II design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.ellip.html" target="_blank" rel="noreferrer">Elliptic design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfilt.html" target="_blank" rel="noreferrer">Biquad implementation</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.group_delay.html" target="_blank" rel="noreferrer">Group delay</a><a href="https://docs.scipy.org/doc/scipy/tutorial/signal.html#spectral-analysis" target="_blank" rel="noreferrer">Spectral analysis</a><a href="https://www.mathworks.com/help/signal/ref/zplane.html" target="_blank" rel="noreferrer">Pole–zero plots</a><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.pole.html" target="_blank" rel="noreferrer">Discrete-time stability</a></div></details>
+</div><div class="source-links"><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.kaiserord.html" target="_blank" rel="noreferrer">Kaiser FIR design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html" target="_blank" rel="noreferrer">Butterworth design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cheby1.html" target="_blank" rel="noreferrer">Chebyshev I design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.cheby2.html" target="_blank" rel="noreferrer">Chebyshev II design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.ellip.html" target="_blank" rel="noreferrer">Elliptic design</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.sosfilt.html" target="_blank" rel="noreferrer">Biquad implementation</a><a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.group_delay.html" target="_blank" rel="noreferrer">Group delay</a><a href="https://docs.scipy.org/doc/scipy/tutorial/signal.html#spectral-analysis" target="_blank" rel="noreferrer">Spectral analysis</a><a href="https://www.mathworks.com/help/signal/ref/zplane.html" target="_blank" rel="noreferrer">Pole–zero plots</a><a href="https://www.mathworks.com/help/control/ref/dynamicsystem.pole.html" target="_blank" rel="noreferrer">Discrete-time stability</a></div></div></section>
 </div></div><div id="announcement" class="sr-only" role="status"></div></main><noscript>Enable JavaScript to use the digital filter designer.</noscript>
 
 <dialog id="testbench-dialog" class="export-dialog" aria-labelledby="testbench-title" aria-describedby="testbench-description">
@@ -687,6 +761,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   const Realizations=typeof module==='object'&&module.exports?require('./filter-realizations.js'):globalThis.FilterRealizations;
   const PI = Math.PI;
   const defaults = {family:'butterworth',type:'lowpass',structure:'df2t',fs:48000,fp:5000,fsb:8000,fp2:12000,fsb2:15000,rp:1,rs:50,order:6,autoOrder:true,coeffBits:16,signalBits:12,fixed:true,seed:12345,signal:'noise',tone:2000,amplitude:0.7};
+  const limits = Object.freeze({sampleRateMin:8000,sampleRateMax:2400000,frequencyMax:1000000});
   const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
   const finite = (x,fallback) => Number.isFinite(Number(x)) ? Number(x) : fallback;
   const db = x => 20*Math.log10(Math.max(1e-15,Math.abs(x)));
@@ -707,13 +782,17 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     return c.type==='highpass'?{pass:[[c.fp,ny]],stop:[[0,c.fsb]]}:{pass:[[0,c.fp]],stop:[[c.fsb,ny]]};
   }
   function convolve(a,b) { const c=Array(a.length+b.length-1).fill(0);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)c[i+j]+=a[i]*b[j];return c; }
+  function frequencyBounds(config={}) {
+    const fs=clamp(finite(config.fs,defaults.fs),limits.sampleRateMin,limits.sampleRateMax),gap=fs*.0001;
+    return {gap,low:gap,high:Math.min(limits.frequencyMax,fs/2-gap)};
+  }
   function normalize(config={}) {
     const c=Object.assign({},defaults,config);
     if(!['fir','moving','butterworth','chebyshev1','chebyshev2','elliptic'].includes(c.family))c.family=defaults.family;
     c.structure=['df1','df2','df2t'].includes(c.structure)?c.structure:'df2t';
     c.type=c.family==='moving'?'lowpass':['lowpass','highpass','bandpass','bandstop'].includes(c.type)?c.type:'lowpass';
-    c.fs=clamp(finite(c.fs,defaults.fs),8000,192000);
-    const gap=c.fs*0.0001,low=gap,high=c.fs/2-gap;
+    c.fs=clamp(finite(c.fs,defaults.fs),limits.sampleRateMin,limits.sampleRateMax);
+    const {gap,low,high}=frequencyBounds(c);
     c.fp=clamp(finite(c.fp,defaults.fp),low,high);
     c.fsb=clamp(finite(c.fsb,defaults.fsb),low,high);
     c.fp2=clamp(finite(c.fp2,defaults.fp2),low,high);
@@ -951,6 +1030,9 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   function impulse(d,count=128,quantized=false) {
     const p=processor(d,{quantized,fixed:false});return Array.from({length:clamp(Math.round(count),1,32768)},(_,n)=>p.step(n===0?1:0));
   }
+  function stepResponse(d,count=128,quantized=false) {
+    const p=processor(d,{quantized,fixed:false});return Array.from({length:clamp(Math.round(count),1,32768)},()=>p.step(1));
+  }
   function simulate(d,config={},count=2048) {
     const c=normalize({...d.config,...config}),length=clamp(Math.round(finite(count,2048)),32,16384);
     const p=processor(d,{quantized:true,fixed:c.fixed,bits:c.signalBits,structure:c.structure}),ref=processor(d,{quantized:false,fixed:false,structure:c.structure});
@@ -985,7 +1067,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     const frequencies=[],values=[];for(let k=0;k<=n/2;k++){frequencies.push(k*fs/n);values.push(db(Math.hypot(re[k],im[k])*(k===0||k===n/2?1:2)/Math.max(1,windowSum)));}
     return {frequencies,db:values,binWidth:fs/n,window:'Hann',normalization:'one-sided peak amplitude, dBFS',n};
   }
-  return {defaults,normalize,bands,edgeKeys,design,response,measure,simulate,spectrum,impulse,processor,quantize,convolve,kaiserBeta};
+  return {defaults,limits,frequencyBounds,normalize,bands,edgeKeys,design,response,measure,simulate,spectrum,impulse,stepResponse,processor,quantize,convolve,kaiserBeta};
 });
 </script><script>/* Digital signal-flow diagrams. Coefficients and sample values come from the
  * same design used by the numerical model. No additional filter is simulated.
@@ -1730,13 +1812,14 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     const ids=['comparison-spectrum-panels','comparison-spectrum-plot','comparison-spectrum-legend','comparison-spectrum-status','comparison-spectrum-note','comparison-spectrum-readout','comparison-spectrum-bin'];
     const elements=Object.fromEntries(ids.map(id=>[id,$(id)]));for(const id of ids)if(!elements[id])throw new Error(`Spectrum control #${id} is missing.`);
     const node=id=>elements[id];
-    let config=null,rows=[],source=null,result=null,enabled=false,frequencyScale='linear',probe=0,axis=null,computations=0,displaySignature='';
+    const frequencyScale='log';
+    let config=null,rows=[],source=null,result=null,enabled=false,probe=0,axis=null,computations=0,displaySignature='';
     const meta=id=>rows.find(row=>row.family===id||row.id===id)||{family:id,label:id,color:'#606b79',dash:[]};
     const outputRows=()=>result?result.rows.map(item=>({...item,...{family:item.id,label:meta(item.id).label,color:meta(item.id).color,dash:meta(item.id).dash||[]}})):[];
     const omitted=()=>outputRows().filter(item=>!item.valid).map(item=>({id:item.id,label:item.label,status:item.status,reason:item.reason}));
     function swatch(color,dash=[]){return `<span class="comparison-swatch" aria-hidden="true" style="border:0;height:10px"><svg width="22" height="10" viewBox="0 0 22 10" style="display:block"><path d="M0 5 H22" stroke="${escape(color)}" stroke-width="2" fill="none"${dash.length?` stroke-dasharray="${dash.join(' ')}"`:''}/></svg></span>`;}
     function update(nextConfig,timeResult,comparisonRows,options={}){
-      config={...nextConfig};rows=comparisonRows||[];enabled=!!options.enabled;frequencyScale=options.frequencyScale==='log'?'log':'linear';
+      config={...nextConfig};rows=comparisonRows||[];enabled=!!options.enabled;
       if(!enabled||!timeResult){source=null;result=null;axis=null;displaySignature='';node('comparison-spectrum-panels').hidden=true;node('comparison-spectrum-legend').innerHTML='';node('comparison-spectrum-readout').innerHTML='';node('comparison-spectrum-status').textContent='';node('comparison-spectrum-note').textContent='';return;}
       const changed=source!==timeResult,nextSignature=JSON.stringify([frequencyScale,config.family,rows.map(row=>[row.id||row.family,row.label,row.color,row.dash])]);
       if(changed){source=timeResult;result=Engine.compute(timeResult);computations++;}
@@ -1784,7 +1867,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       for(const tick of ticks(ymin,ymax,6)){ctx.strokeStyle='#e3e8ee';ctx.beginPath();ctx.moveTo(left,y(tick));ctx.lineTo(right,y(tick));ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(number(tick,0),left-8,y(tick));}
       let xticks=log?Array.from({length:Math.ceil(Math.log10(xmax))-Math.floor(Math.log10(xmin))+1},(_,i)=>10**(Math.floor(Math.log10(xmin))+i)).filter(f=>f>=xmin&&f<=xmax):ticks(xmin,xmax,Math.max(2,Math.floor(w/110)));
       if(log&&xticks.length<2)xticks=[xmin,xmax];ctx.textAlign='center';ctx.textBaseline='top';
-      for(const tick of xticks){ctx.strokeStyle='#e3e8ee';ctx.beginPath();ctx.moveTo(x(tick),top);ctx.lineTo(x(tick),bottom);ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(tick>=1000?`${number(tick/1000)}k`:number(tick,1),x(tick),bottom+7);}
+      for(const tick of xticks){ctx.strokeStyle='#e3e8ee';ctx.beginPath();ctx.moveTo(x(tick),top);ctx.lineTo(x(tick),bottom);ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(tick>=1e6?`${number(tick/1e6,3)}M`:tick>=1000?`${number(tick/1000)}k`:number(tick,1),x(tick),bottom+7);}
       ctx.strokeStyle='#a5afbc';ctx.strokeRect(left,top,right-left,bottom-top);ctx.fillStyle='#606b79';ctx.textAlign='left';ctx.fillText('dBFS / bin',12,5);ctx.textAlign='right';ctx.fillText('Frequency (Hz)',right,h-14);
       ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
       function trace(item,color,dash,width){if(!item.valid||!item.db)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();let open=false;for(let i=0;i<result.frequencies.length;i++){const f=result.frequencies[i],db=item.db[i];if(f<xmin||!Number.isFinite(db)){open=false;continue;}if(open)ctx.lineTo(x(f),y(db));else{ctx.moveTo(x(f),y(db));open=true;}}ctx.stroke();}
@@ -1800,7 +1883,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     const canvas=node('comparison-spectrum-plot');canvas.tabIndex=0;canvas.setAttribute('role','slider');
     canvas.addEventListener('pointerdown',event=>{if(!axis||!result)return;const rect=canvas.getBoundingClientRect(),fraction=clamp((event.clientX-rect.left-axis.left)/(axis.right-axis.left),0,1),frequency=axis.log?axis.xmin*(axis.xmax/axis.xmin)**fraction:axis.xmin+(axis.xmax-axis.xmin)*fraction;canvas.focus({preventScroll:true});setProbe(frequency/result.binWidth);});
     canvas.addEventListener('keydown',event=>{if(!result||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();setProbe(event.key==='Home'?0:event.key==='End'?result.frequencies.length-1:probe+(event.key==='ArrowLeft'?-1:1)*(event.shiftKey?10:1));});
-    function reset(){enabled=false;source=null;result=null;config=null;axis=null;probe=0;computations=0;displaySignature='';frequencyScale='linear';rows=[];node('comparison-spectrum-panels').hidden=true;node('comparison-spectrum-bin').value=0;node('comparison-spectrum-bin').disabled=false;node('comparison-spectrum-legend').innerHTML='';node('comparison-spectrum-status').textContent='';node('comparison-spectrum-note').textContent='';node('comparison-spectrum-readout').innerHTML='';}
+    function reset(){enabled=false;source=null;result=null;config=null;axis=null;probe=0;computations=0;displaySignature='';rows=[];node('comparison-spectrum-panels').hidden=true;node('comparison-spectrum-bin').value=0;node('comparison-spectrum-bin').disabled=false;node('comparison-spectrum-legend').innerHTML='';node('comparison-spectrum-status').textContent='';node('comparison-spectrum-note').textContent='';node('comparison-spectrum-readout').innerHTML='';}
     if(typeof ResizeObserver==='function')new ResizeObserver(()=>redraw()).observe(canvas);
     reset();
     return {update,redraw,reset,getState:()=>({enabled,frequencyScale,probe,result,axis,computations,plottedFamilies:outputRows().filter(item=>item.valid).map(item=>item.family),omitted:omitted()})};
@@ -1817,11 +1900,11 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const fmt=(v,d=3)=>Number.isFinite(v)?Number(v.toFixed(d)).toLocaleString('en-US'):'—';
   const value=v=>!Number.isFinite(v)?'gap':Math.abs(v)>=10000||v!==0&&Math.abs(v)<.0001?v.toExponential(2):fmt(v,4);
-  const hz=v=>v>=1000?`${fmt(v/1000,2)} kHz`:`${fmt(v,1)} Hz`;
+  const hz=v=>v>=1e6?`${fmt(v/1e6,3)} MHz`:v>=1000?`${fmt(v/1000,2)} kHz`:`${fmt(v,1)} Hz`;
   const inputColor='#687583';
-  function create(){
-    const Engine=root.FilterTime,$=id=>document.getElementById(id),spectrum=root.FilterSpectrumUI.create();
-    const ids=['comparison-time-panels','comparison-time-signal','comparison-time-arithmetic','comparison-time-view','comparison-time-amplitude','comparison-time-amplitude-out','comparison-time-scroll','comparison-time-scroll-track','comparison-time-new-noise','comparison-time-plot','comparison-time-legend','comparison-time-note','comparison-time-status','comparison-time-readout','comparison-time-metrics'];
+  function create({onProbeChange=()=>{}}={}){
+    const Engine=root.FilterTime,FrequencyView=root.FilterFrequencyView,$=id=>document.getElementById(id),spectrum=root.FilterSpectrumUI.create();
+    const ids=['comparison-time-panels','comparison-time-signal','comparison-time-arithmetic','comparison-time-view','comparison-time-amplitude','comparison-time-amplitude-out','comparison-time-level-controls','comparison-time-frequency-control','comparison-time-frequency','comparison-time-frequency-out','comparison-time-scroll','comparison-time-scroll-track','comparison-time-new-noise','comparison-time-plot','comparison-time-legend','comparison-time-note','comparison-time-status','comparison-time-readout','comparison-time-metrics'];
     const elements=Object.fromEntries(ids.map(id=>[id,$(id)]));
     for(const id of ids)if(!elements[id])throw new Error(`Time comparison control #${id} is missing.`);
     const node=id=>elements[id],designIds=new WeakMap();let nextDesignId=1;
@@ -1841,6 +1924,10 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       node('comparison-time-panels').hidden=!enabled||!supported().length;
       node('comparison-time-signal').value=signal;node('comparison-time-arithmetic').value=arithmetic;node('comparison-time-view').value=view;
       node('comparison-time-amplitude').value=effectiveAmplitude();node('comparison-time-amplitude').disabled=signal==='main';node('comparison-time-amplitude-out').textContent=`${fmt(effectiveAmplitude(),2)} FS`;
+      const sine=signal==='sine',sampleRate=config?.fs??48000,range=FrequencyView.sineRange(sampleRate),tone=clamp(config?.tone??2000,0,range.max);
+      node('comparison-time-level-controls').classList.toggle('has-frequency',sine);node('comparison-time-frequency-control').hidden=!sine;
+      node('comparison-time-frequency').min=0;node('comparison-time-frequency').max=1000;node('comparison-time-frequency').step=1;node('comparison-time-frequency').value=FrequencyView.toSlider(tone,sampleRate);node('comparison-time-frequency').setAttribute('aria-valuetext',hz(tone));node('comparison-time-frequency-out').textContent=hz(tone);
+      node('comparison-time-frequency').title=`Logarithmic frequency: the leftmost position selects DC; positive positions run from ${hz(range.min)} to ${hz(range.max)}. Use Probe for exact frequencies.`;
       node('comparison-time-new-noise').disabled=signal!=='noise';
       const max=Math.max(0,(result?.length||2048)-windowLength);start=clamp(start,0,max);
       syncScroll();
@@ -1903,7 +1990,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     }
     function ticks(min,max,count=4){const rough=(max-min)/count,power=10**Math.floor(Math.log10(rough)),n=rough/power,step=(n>7.5?10:n>3.5?5:n>1.5?2:1)*power,out=[];for(let v=Math.ceil(min/step)*step;v<=max+step*1e-7;v+=step)out.push(Math.abs(v)<step*1e-8?0:v);return out;}
     function redraw(){
-      spectrum.update(config,result,rows,{enabled,frequencyScale:$('frequency-scale').value});
+      spectrum.update(config,result,rows,{enabled});
       if(!enabled||!result||node('comparison-time-panels').hidden)return;
       windowData=makeWindow();const canvas=node('comparison-time-plot'),box=canvas.getBoundingClientRect();if(box.width<1||box.height<1)return;
       const {samples,outputs,input,end}=windowData,w=box.width,h=box.height,dpr=root.devicePixelRatio||1,ctx=canvas.getContext('2d');
@@ -1952,6 +2039,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     node('comparison-time-arithmetic').addEventListener('change',()=>{arithmetic=node('comparison-time-arithmetic').value==='fixed'?'fixed':'linear';compute();});
     node('comparison-time-view').addEventListener('change',()=>{view=node('comparison-time-view').value==='aligned'?'aligned':'raw';positionAlignment();renderMeta();redraw();});
     node('comparison-time-amplitude').addEventListener('input',()=>{amplitude=clamp(Number(node('comparison-time-amplitude').value),.05,.95);node('comparison-time-amplitude-out').textContent=`${fmt(amplitude,2)} FS`;schedule();});
+    node('comparison-time-frequency').addEventListener('input',()=>{if(!config)return;const position=Number(node('comparison-time-frequency').value);if(!Number.isFinite(position))return;const tone=FrequencyView.fromSlider(position,config.fs);config.tone=tone;node('comparison-time-frequency-out').textContent=hz(tone);node('comparison-time-frequency').setAttribute('aria-valuetext',hz(tone));onProbeChange(tone);schedule();});
     node('comparison-time-new-noise').addEventListener('click',()=>{if(signal!=='noise')return;seed=(Math.imul(seed,1664525)+1013904223)>>>0;compute();});
     const canvas=node('comparison-time-plot'),scroll=node('comparison-time-scroll');canvas.tabIndex=0;canvas.setAttribute('role','img');
     canvas.addEventListener('pointerdown',event=>{if(!axis||!result)return;const bounds=canvas.getBoundingClientRect(),px=event.clientX-bounds.left;probe=clamp(Math.round(axis.xmin+(px-axis.left)/(axis.right-axis.left)*(axis.xmax-axis.xmin)),axis.xmin,axis.xmax);canvas.focus({preventScroll:true});redraw();});
@@ -2317,6 +2405,167 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   }
   root.FilterPoleZeroUI={create};
 })(typeof globalThis!=='undefined'?globalThis:this);
+</script><script>/* Sampled, finite-window characteristics of the displayed unit-step response.
+ * Threshold conventions: https://www.mathworks.com/help/control/ref/dynamicsystem.stepinfo.html
+ * Unlike a data-only last-sample estimate, the target is the actual coefficient DC gain.
+ * Crossing indices are sampled (no interpolation); settling is observed only in this record.
+ */
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  if(root)root.FilterStepMetrics=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+  'use strict';
+  const ZERO_FINAL=1e-9,SETTLING_FRACTION=.02,RISE_LIMITS=[.1,.9],THRESHOLD_ULPS=8;
+  // Permit a few arithmetic ulps at a sampled threshold, not a fraction of a
+  // sample or a broad design tolerance. This keeps sums of 0.1 from missing 0.9.
+  const roundoff=(...values)=>THRESHOLD_ULPS*Number.EPSILON*Math.max(...values.map(Math.abs),Number.MIN_VALUE);
+  const reaches=(value,target)=>value>=target||target-value<=roundoff(value,target);
+  const view=new DataView(new ArrayBuffer(8)),FRACTION=(1n<<52n)-1n;
+  const finiteVector=value=>(Array.isArray(value)||ArrayBuffer.isView(value)&&!(value instanceof DataView))&&value.length>0&&Array.from(value).every(Number.isFinite);
+
+  // Exact sums of the represented coefficient doubles keep Jury boundary tests
+  // and cancelling DC numerator terms independent of summation order.
+  function exactSum(values){
+    const terms=[];
+    for(const value of values){
+      if(value===0)continue;
+      view.setFloat64(0,value);const bits=view.getBigUint64(0),field=Number(bits>>52n&2047n);
+      const n=((bits&FRACTION)|(field?1n<<52n:0n))*(bits>>63n?-1n:1n),e=field?field-1075:-1074;
+      terms.push({n,e});
+    }
+    if(!terms.length)return {n:0n,e:0};
+    const e=Math.min(...terms.map(term=>term.e));
+    return {n:terms.reduce((sum,term)=>sum+(term.n<<BigInt(term.e-e)),0n),e};
+  }
+  function parts(sum){
+    if(sum.n===0n)return {m:0,e:0};
+    const sign=sum.n<0n?-1:1,n=sum.n<0n?-sum.n:sum.n,bits=n.toString(2).length,shift=Math.max(0,bits-53);
+    let top=n>>BigInt(shift);
+    if(shift){const rest=n-(top<<BigInt(shift)),half=1n<<BigInt(shift-1);if(rest>half||rest===half&&(top&1n))top++;}
+    let m=Number(top)/2**(Math.min(bits,53)-1),e=sum.e+bits-1;
+    if(m===2){m=1;e++;}
+    return {m:sign*m,e};
+  }
+  function numberFromParts({m,e}){
+    if(m===0)return 0;
+    if(e>1023)return Math.sign(m)*Infinity;
+    return e< -1022?m*2**(e+1074)*Number.MIN_VALUE:m*2**e;
+  }
+  function coefficientModel(design,quantized){
+    const invalid=reason=>({stable:null,stability:'unknown',finalValue:null,reason});
+    if(!design||typeof design!=='object')return invalid('A filter design is required.');
+    if(design.kind==='fir'){
+      const b=quantized?design.qb:design.b;
+      if(!finiteVector(b))return invalid('The selected FIR coefficients must be finite.');
+      const finalValue=numberFromParts(parts(exactSum(b)));
+      return {stable:true,stability:'inside',finalValue,reason:Number.isFinite(finalValue)?null:'The coefficient DC gain exceeds the numeric range.'};
+    }
+    if(design.kind!=='iir')return invalid('The filter kind must be FIR or IIR.');
+    const sections=quantized?design.qsos:design.sos;
+    if(!Array.isArray(sections)||!sections.length)return invalid('The selected IIR sections are required.');
+    const margins=[],dc=[];
+    for(const section of sections){
+      if(!section||!finiteVector(section.a)||!finiteVector(section.b)||section.a.length>3||section.b.length>3||section.a[0]===0)return invalid('Each IIR section requires finite coefficients and a nonzero leading denominator.');
+      const degree=section.degree??Math.max(1,section.a.length-1,section.b.length-1);
+      if(![1,2].includes(degree)||degree===1&&((section.a[2]||0)!==0||(section.b[2]||0)!==0))return invalid('IIR sections must use a consistent first- or second-order denominator and numerator.');
+      const sign=Math.sign(section.a[0]),a0=section.a[0]*sign,a1=(section.a[1]||0)*sign,a2=(section.a[2]||0)*sign;
+      const tests=degree===1?[[a0,a1],[a0,-a1]]:[[a0,a1,a2],[a0,-a1,a2],[a0,-a2]];
+      margins.push(...tests.map(test=>exactSum(test).n));
+      dc.push({numerator:parts(exactSum(section.b)),denominator:parts(exactSum(section.a))});
+    }
+    const stability=margins.some(value=>value<0n)?'outside':margins.some(value=>value===0n)?'boundary':'inside';
+    if(stability!=='inside')return {stable:false,stability,finalValue:null,reason:stability==='boundary'?'An implemented state pole is on the unit circle; step metrics require strict stability.':'An implemented state pole is outside the unit circle; step metrics require strict stability.'};
+    // Preserve all state denominators above, including cancelled or unobservable poles.
+    // Accumulate a binary-scaled product so large and small section gains can cancel.
+    let m=1,e=0;
+    for(const {numerator,denominator} of dc){
+      if(numerator.m===0)return {stable:true,stability,finalValue:0,reason:null};
+      if(denominator.m===0)return invalid('The coefficient DC gain is undefined.');
+      m*=numerator.m/denominator.m;e+=numerator.e-denominator.e;
+      while(Math.abs(m)>=2){m/=2;e++;}while(Math.abs(m)<1){m*=2;e--;}
+    }
+    const finalValue=numberFromParts({m,e});
+    return {stable:true,stability,finalValue,reason:Number.isFinite(finalValue)?null:'The coefficient DC gain exceeds the numeric range.'};
+  }
+  function analyze(design,values,{quantized=false}={}){
+    const record=(Array.isArray(values)||ArrayBuffer.isView(values)&&!(values instanceof DataView))?Array.from(values):[],count=record.length;
+    const sampleRate=Number.isFinite(design?.config?.fs)&&design.config.fs>0?design.config.fs:null,model=coefficientModel(design,!!quantized);
+    const result={
+      quantized:!!quantized,stable:model.stable,stability:model.stability,finalValue:null,sampleRate,count,durationSeconds:count&&sampleRate?(count-1)/sampleRate:null,
+      riseSamples:null,riseSeconds:null,settlingSamples:null,settlingSeconds:null,overshootPercent:null,riseStartSample:null,riseEndSample:null,
+      riseStatus:'unavailable',settlingStatus:'unavailable',overshootStatus:'unavailable',settlingBand:null,settlingReference:null,
+      status:'invalid',reasons:[],flags:{nearZeroFinal:false,riseNotReached:false,settlingNotReached:false,nonfiniteRecord:false,invalidCoefficients:false,invalidSampleRate:sampleRate===null,emptyRecord:count===0,marginal:model.stability==='boundary',unstable:model.stable===false},
+      windowLimited:true,method:'sampled-thresholds',thresholdToleranceUlps:THRESHOLD_ULPS,windowNote:'Metrics describe the displayed samples. Later excursions and peaks can change settling and overshoot.'
+    };
+    if(model.reason)result.reasons.push(model.reason);
+    result.flags.invalidCoefficients=model.stable===null||model.stable===true&&!Number.isFinite(model.finalValue);
+    if(!count)result.reasons.push('The displayed step record is empty.');
+    result.flags.nonfiniteRecord=record.some(value=>!Number.isFinite(value));
+    if(result.flags.nonfiniteRecord)result.reasons.push('The displayed step record contains nonfinite samples; metrics are unavailable.');
+    if(sampleRate===null)result.reasons.push('A positive finite sample rate is required.');
+    if(model.stable===false){result.status='unstable';return result;}
+    if(result.flags.invalidCoefficients||result.flags.nonfiniteRecord||!count||sampleRate===null)return result;
+
+    const finalValue=model.finalValue,amplitude=Math.abs(finalValue),nearZero=amplitude<=ZERO_FINAL;
+    result.finalValue=finalValue;result.flags.nearZeroFinal=nearZero;
+    result.settlingReference=nearZero?'input-step':'final-value';result.settlingBand=SETTLING_FRACTION*(nearZero?1:amplitude);
+    let lastOutside=-1;
+    for(let n=0;n<count;n++)if(Math.abs(record[n]-finalValue)>result.settlingBand+roundoff(record[n],finalValue,result.settlingBand))lastOutside=n;
+    if(lastOutside===count-1){result.settlingStatus='not-reached';result.flags.settlingNotReached=true;result.reasons.push('The final displayed sample is outside the settling band; settling was not reached in this window.');}
+    else{result.settlingStatus='observed';result.settlingSamples=lastOutside+1;result.settlingSeconds=result.settlingSamples/sampleRate;}
+    if(nearZero){
+      result.riseStatus=result.overshootStatus='undefined';result.status='near-zero-final';
+      result.reasons.push('The DC final value is near zero. Rise time and percentage overshoot are undefined; settling uses 2% of the unit input step.');
+      return result;
+    }
+    const direction=Math.sign(finalValue),start=record.findIndex(value=>reaches(direction*value,RISE_LIMITS[0]*amplitude)),end=record.findIndex(value=>reaches(direction*value,RISE_LIMITS[1]*amplitude));
+    result.riseStartSample=start<0?null:start;result.riseEndSample=end<0?null:end;
+    if(start<0||end<0){result.riseStatus='not-reached';result.flags.riseNotReached=true;result.reasons.push('The displayed samples do not reach both 10% and 90% of the DC final excursion.');}
+    else{result.riseStatus='measured';result.riseSamples=end-start;result.riseSeconds=result.riseSamples/sampleRate;}
+    const peak=record.reduce((maximum,value)=>Math.max(maximum,direction*value),0),overshoot=Math.max(0,(peak-amplitude)/amplitude)*100;
+    if(Number.isFinite(overshoot)){result.overshootPercent=overshoot;result.overshootStatus='observed';}
+    else result.reasons.push('The observed percentage overshoot exceeds the numeric range.');
+    result.status=result.flags.riseNotReached||result.flags.settlingNotReached?'window-limited':'ok';
+    return result;
+  }
+  return {analyze};
+});
+</script><script>/* Display the measurements of the same sample record drawn in the step plot. */
+(function(root){
+  'use strict';
+  const number=value=>Number.isFinite(value)?Number(value.toPrecision(4)).toString():'—';
+  function render(id,rows,firstColumn='Family'){
+    const container=document.getElementById(id);container.replaceChildren();container.hidden=!rows.length;
+    if(!rows.length)return;
+    const title=document.createElement('h3');title.textContent='Step-response measurements';container.append(title);
+    const scroll=document.createElement('div');scroll.className='step-metrics-scroll';scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Step-response measurements');
+    const table=document.createElement('table');table.className='step-metrics-table';
+    const head=table.createTHead().insertRow();
+    for(const text of [firstColumn,'Rise · 10–90%','Settling · ±2%','Overshoot']){const th=document.createElement('th');th.scope='col';th.textContent=text;head.append(th);}
+    const body=table.createTBody();
+    const note=(cell,text)=>{const small=document.createElement('small');small.textContent=text;cell.append(small);};
+    for(const row of rows){
+      const m=row.metrics,tr=body.insertRow();tr.dataset.stepMetric=row.key||row.label;
+      const label=tr.insertCell(),name=document.createElement('span');name.textContent=row.label;
+      if(row.color){const swatch=document.createElement('i');swatch.className='comparison-swatch';swatch.style.borderColor=row.color;swatch.setAttribute('aria-hidden','true');label.append(swatch);}
+      label.append(name);note(label,`DC gain ${number(m.finalValue)}`);
+      for(const key of ['rise','settling']){
+        const cell=tr.insertCell(),seconds=m[key+'Seconds'],samples=m[key+'Samples'],status=m[key+'Status'];
+        if(Number.isFinite(seconds)){cell.append(`${number(seconds*1000)} ms`);note(cell,`${number(samples)} samples`);}
+        else{cell.append(status==='not-reached'?'Not reached':'N/A');if(status==='not-reached')note(cell,'in this record');}
+      }
+      const overshoot=tr.insertCell();overshoot.textContent=Number.isFinite(m.overshootPercent)?`${number(m.overshootPercent)}%`:'N/A';
+      if(m.reasons?.length){const reason=body.insertRow().insertCell();reason.colSpan=4;reason.className='step-metrics-reason';reason.textContent=`${row.label}: ${m.reasons.join(' ')}`;}
+    }
+    scroll.append(table);container.append(scroll);
+    const windows=[...new Set(rows.map(row=>`${row.metrics.count} samples (${number(row.metrics.durationSeconds*1000)} ms)`))];
+    const description=document.createElement('p');description.className='note step-metrics-note';
+    description.textContent=`Measured over ${windows.join('; ')}. Rise uses the first samples crossing 10% and 90% of the zero-to-DC change. Settling is the first sample after the last ±2% excursion, with every remaining sample inside the band. Overshoot uses the sampled peak relative to the DC gain. Times start at sample 0. A longer record may reveal later peaks or excursions.${rows.some(row=>row.metrics.settlingReference==='input-step')?' Near-zero DC gain makes rise and percentage overshoot undefined; settling instead uses ±0.02 of the unit input step.':''}`;
+    container.append(description);
+  }
+  root.FilterStepMetricsUI={render};
+})(typeof window!=='undefined'?window:globalThis);
 </script><script>/* Comparison panel: automatic designs share the current specification and
  * word lengths. Numerical designs and resource counts come exclusively from
  * FilterComparison; this module owns controls, the table, and its canvas.
@@ -2327,37 +2576,42 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const number=(v,digits=2)=>Number.isFinite(v)?Number(v.toFixed(digits)).toLocaleString('en-US'):v===Infinity?'∞':'—';
   const formNames={df1:'direct form I',df2:'direct form II',df2t:'transposed direct form II'};
-  function create({onInspect=()=>{},onModeChange=()=>{}}={}){
-    const M=root.FilterModel,Comparison=root.FilterComparison,Phase=root.FilterPhase,$=id=>document.getElementById(id);
-    const ids=['comparison-enabled','comparison-content','comparison-families','comparison-precision','comparison-plot','comparison-body','comparison-note','comparison-empty','comparison-legend','comparison-summary','comparison-secondary-view','comparison-secondary-title','comparison-phase-panels','comparison-phase-view','comparison-delay-view','comparison-phase','comparison-delay','comparison-phase-mode','comparison-phase-range','comparison-delay-unit','comparison-phase-mode-control','comparison-phase-range-control','comparison-delay-unit-control','comparison-phase-note','comparison-delay-note','comparison-phase-legend','comparison-impulse-view','comparison-impulse','comparison-impulse-note','comparison-impulse-legend'];
+  function create({onInspect=()=>{},onModeChange=()=>{},onProbeChange=()=>{}}={}){
+    const M=root.FilterModel,Comparison=root.FilterComparison,Phase=root.FilterPhase,FrequencyView=root.FilterFrequencyView,$=id=>document.getElementById(id);
+    const ids=['comparison-enabled','comparison-content','comparison-families','comparison-precision','comparison-plot','comparison-body','comparison-note','comparison-empty','comparison-legend','comparison-summary','comparison-secondary-view','comparison-secondary-title','comparison-phase-panels','comparison-phase-view','comparison-delay-view','comparison-phase','comparison-delay','comparison-phase-mode','comparison-phase-range','comparison-delay-unit','comparison-phase-mode-control','comparison-phase-range-control','comparison-delay-unit-control','comparison-phase-note','comparison-delay-note','comparison-phase-legend','comparison-impulse-view','comparison-impulse','comparison-impulse-note','comparison-impulse-legend','comparison-impulse-empty','comparison-pz-empty','single-impulse-legend','transient-view'];
     const elements=Object.fromEntries(ids.map(id=>[id,$(id)]));
     for(const id of ids)if(!elements[id])throw new Error(`Comparison control #${id} is missing.`);
     const defaults=Comparison.families.filter(f=>f.id!=='moving').map(f=>f.id);
-    const time=root.FilterTimeUI.create(),polezero=root.FilterPoleZeroUI.create();
+    const time=root.FilterTimeUI.create({onProbeChange}),polezero=root.FilterPoleZeroUI.create();
     let enabled=false,families=defaults.slice(),precision='ideal',rows=[],config=null,signature='',lastAxis=null;
     let phaseMode='unwrapped',phaseRange='passband',delayUnit='samples',phaseData=[],delayData=[],phaseAxis=null,delayAxis=null,phaseKey='',phaseCurves=[];
     let secondaryView='phase',impulseData=[],impulseAxis=null,impulseKey='';
     const node=id=>elements[id];
+    const transientView=()=>node('transient-view').value==='step'?'step':'impulse';
     function updatePoleZero(){
       $('comparison-pz-bits').value=config?.coeffBits??16;$('comparison-pz-bits-out').textContent=`${config?.coeffBits??16} bits`;
-      if(!enabled||!rows.some(row=>row.supported))polezero.update(config,rows,{enabled:false});
-      else if(secondaryView==='poles')polezero.update(config,rows,{enabled:true});
-      else $('comparison-pz-panels').hidden=true;
+      polezero.update(config,rows,{enabled:enabled&&rows.some(row=>row.supported)});
     }
     function syncSecondary(){
-      const available=enabled&&rows.some(row=>row.supported),frequency=secondaryView==='phase'||secondaryView==='delay';
+      const available=enabled&&rows.some(row=>row.supported);
       node('comparison-secondary-view').value=secondaryView;node('comparison-secondary-view').disabled=!available;
-      node('comparison-secondary-title').innerHTML={phase:'Phase <span>degrees</span>',delay:`Group delay <span>${delayUnit}</span>`,impulse:'Impulse response <span>amplitude</span>',poles:'Pole–zero map'}[secondaryView];
-      node('comparison-phase-panels').hidden=!available||!frequency;
+      node('comparison-secondary-title').innerHTML=secondaryView==='phase'?'Phase <span>degrees</span>':`Group delay <span>${delayUnit}</span>`;
+      node('comparison-phase-panels').hidden=!available;
       node('comparison-phase-view').hidden=secondaryView!=='phase';node('comparison-delay-view').hidden=secondaryView!=='delay';
-      node('comparison-phase-mode-control').hidden=secondaryView!=='phase';node('comparison-delay-unit-control').hidden=secondaryView!=='delay';node('comparison-phase-range-control').hidden=!frequency;
-      node('comparison-impulse-view').hidden=!available||secondaryView!=='impulse';
-      $('comparison-pz-panels').hidden=!available||secondaryView!=='poles';
+      node('comparison-phase-mode-control').hidden=secondaryView!=='phase';node('comparison-delay-unit-control').hidden=secondaryView!=='delay';node('comparison-phase-range-control').hidden=false;
+      node('comparison-impulse-view').hidden=!available;
+      node('comparison-impulse-legend').hidden=!available;
+      $('comparison-pz-panels').hidden=!available;
+      const emptyText=families.length?'The selected family is unavailable for this response. Choose another family to display an overlay.':'Select at least one family to display an overlay.';
+      for(const id of ['comparison-impulse-empty','comparison-pz-empty']){node(id).hidden=!enabled||available;node(id).textContent=emptyText;}
+      node('comparison-impulse-empty').textContent=families.length?'The selected family is unavailable for this response. Choose another family to display its transient response.':'Select at least one family to display its transient response.';
     }
     function syncMode(){
       node('comparison-content').hidden=!enabled;
       $('comparison-signal-view').hidden=!enabled;$('comparison-hardware-view').hidden=!enabled;
       $('single-frequency-view').hidden=enabled;$('single-signal-view').hidden=enabled;
+      $('single-impulse-view').hidden=enabled;$('single-poles-view').hidden=enabled;
+      node('single-impulse-legend').hidden=enabled;node('comparison-impulse-legend').hidden=!enabled;
       const probeSlot=$(enabled?'comparison-probe-slot':'single-probe-slot');
       if($('shared-probe').parentElement!==probeSlot)probeSlot.appendChild($('shared-probe'));
       const exportSlot=$(enabled?'comparison-signal-actions':'single-signal-actions');
@@ -2366,9 +2620,9 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       if(noteAnchor.nextElementSibling!==$('testbench-note'))noteAnchor.after($('testbench-note'));
       $('probe-context').hidden=!enabled;
       $('single-arithmetic-controls').hidden=enabled;$('comparison-order-note').hidden=!enabled;
-      $('frequency-title').textContent=enabled?'01 · Compare frequency responses':'01 · Frequency response';
-      $('signal-title').textContent=enabled?'03 · Compare one digital signal':'03 · Run a digital signal';
-      $('architecture-title').textContent=enabled?'02 · Compare hardware and inspect a filter':'02 · Coefficients become hardware';
+      $('frequency-title').textContent=enabled?'Compare frequency responses':'Frequency response';
+      $('signal-title').textContent=enabled?'Compare one digital signal':'Run a digital signal';
+      $('architecture-title').textContent=enabled?'Compare hardware and inspect a filter':'Coefficients become hardware';
       $('family-label').textContent=enabled?'Inspected family':'Design family';$('order-title').textContent=enabled?'Inspected filter order':'Filter order';
       const label=Comparison.families.find(row=>row.id===config?.family)?.label||'filter';
       $('readout-title').textContent=enabled?`Inspected filter · ${label}`:'The filter you built';
@@ -2424,7 +2678,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       node('comparison-plot').hidden=supported.length===0;
       syncSecondary();
       $('comparison-signal-empty').hidden=supported.length>0;
-      if(!supported.length){phaseData=[];delayData=[];phaseAxis=null;delayAxis=null;phaseKey='';phaseCurves=[];impulseData=[];impulseAxis=null;impulseKey='';}
+      if(!supported.length){lastAxis=null;phaseData=[];delayData=[];phaseAxis=null;delayAxis=null;phaseKey='';phaseCurves=[];impulseData=[];impulseAxis=null;impulseKey='';}
     }
     function niceTicks(min,max,count){
       const rough=(max-min)/count,power=10**Math.floor(Math.log10(rough)),n=rough/power,step=(n>7.5?10:n>3.5?5:n>1.5?2:1)*power,out=[];
@@ -2432,13 +2686,18 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       return out;
     }
     function redraw(){
-      if(!enabled||!config||node('comparison-content').hidden)return;
+      if(!enabled||!config)return;
       const available=rows.filter(row=>row.supported);if(!available.length)return;
+      syncSecondary();lastAxis=null;phaseAxis=null;delayAxis=null;impulseAxis=null;
+      renderMagnitude(available);renderPhaseAndDelay(available);renderImpulse(available);
+      polezero.redraw();time.redraw();
+    }
+    function renderMagnitude(available){
       const canvas=node('comparison-plot'),box=canvas.getBoundingClientRect();if(box.width<1||box.height<1)return;
       const w=box.width,h=box.height,dpr=root.devicePixelRatio||1,ctx=canvas.getContext('2d');
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-      const log=$('frequency-scale')?.value==='log',zoom=$('magnitude-view')?.value==='passband',left=52,right=w-14,top=43,bottom=h-42;
-      const xmin=log?config.fs/20000:0,xmax=config.fs/2,ymin=zoom?-Math.max(1,config.rp*1.2):-Math.max(80,config.rs+20),ymax=zoom?Math.max(.2,available.some(row=>row.design.kind==='fir')?config.rp*.65:.2):6;
+      const {xmin,xmax,log}=FrequencyView.autoRange(config),zoom=$('magnitude-view')?.value==='passband',left=52,right=w-14,top=43,bottom=h-42;
+      const ymin=zoom?-Math.max(1,config.rp*1.2):-Math.max(80,config.rs+20),ymax=zoom?Math.max(.2,available.some(row=>row.design.kind==='fir')?config.rp*.65:.2):6;
       const x=v=>left+(log?Math.log10(Math.max(xmin,v)/xmin)/Math.log10(xmax/xmin):(v-xmin)/(xmax-xmin))*(right-left),y=v=>bottom-(v-ymin)/(ymax-ymin)*(bottom-top);
       const invX=px=>log?xmin*(xmax/xmin)**((px-left)/(right-left)):xmin+(px-left)/(right-left)*(xmax-xmin);
       lastAxis={log,zoom,xmin,xmax,ymin,ymax,left,right,top,bottom,width:w,height:h};
@@ -2451,9 +2710,9 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       for(const tick of niceTicks(ymin,ymax,5)){
         const py=y(tick);ctx.strokeStyle='#e1e6ec';ctx.beginPath();ctx.moveTo(left,py);ctx.lineTo(right,py);ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(number(tick,2),left-8,py);
       }
-      const xticks=log?Array.from({length:Math.ceil(Math.log10(xmax))-Math.floor(Math.log10(xmin))+1},(_,i)=>10**(Math.floor(Math.log10(xmin))+i)).filter(v=>v>=xmin&&v<=xmax):niceTicks(xmin,xmax,Math.max(2,Math.floor(w/110)));
+      const xticks=FrequencyView.logTicks(xmin,xmax);
       ctx.textAlign='center';ctx.textBaseline='top';
-      for(const tick of xticks){const px=x(tick);ctx.strokeStyle='#e1e6ec';ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(tick>=1000?`${number(tick/1000)}k`:number(tick,0),px,bottom+7);}
+      for(const tick of xticks){const px=x(tick);ctx.strokeStyle='#e1e6ec';ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(frequencyTickLabel(tick,xmax-xmin),px,bottom+7);}
       ctx.strokeStyle='#a5afbc';ctx.strokeRect(left,top,right-left,bottom-top);
       ctx.fillStyle='#606b79';ctx.textAlign='left';ctx.fillText('dB',12,top-21);ctx.textAlign='right';ctx.fillText('Frequency (Hz)',right,h-14);
       const path=(xs,ys,color,dash=[],width=1)=>{
@@ -2474,12 +2733,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       for(const edge of edges){
         const color=edge.key.startsWith('fp')?'#287a48':'#7b1113';ctx.save();ctx.strokeStyle=color;ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(edge.actual,top);ctx.lineTo(edge.actual,bottom);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(edge.actual,top);ctx.lineTo(edge.labelX,27);ctx.stroke();ctx.fillStyle=color;ctx.fillRect(edge.labelX-14,7,28,20);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 13px "MOS Inter", sans-serif';ctx.fillText(labels[edge.key],edge.labelX,17);ctx.restore();
       }
-      canvas.setAttribute('aria-label',`${precision==='ideal'?'Full-precision':'Rounded-coefficient'} magnitude responses for ${available.map(row=>row.label).join(', ')}. Shared ${config.type} specification. ${log?'Logarithmic':'Linear'} frequency axis.`);
-      syncSecondary();phaseAxis=null;delayAxis=null;impulseAxis=null;
-      renderPhaseAndDelay(available);
-      if(secondaryView==='impulse')renderImpulse(available);
-      if(secondaryView==='poles')polezero.redraw();
-      time.redraw();
+      canvas.setAttribute('aria-label',`${precision==='ideal'?'Full-precision':'Rounded-coefficient'} magnitude responses for ${available.map(row=>row.label).join(', ')}. Shared ${config.type} specification. Logarithmic frequency axis automatically framed around the specified band edges, from ${number(xmin,3)} to ${number(xmax,3)} Hz.`);
     }
     function seriesExtent(series,fallback){
       let min=0,max=0,found=false;
@@ -2488,6 +2742,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       const margin=(max-min)*.07;return [min-margin,max+margin];
     }
     const axisTickLabel=v=>Math.abs(v)>=100000||v!==0&&Math.abs(v)<.0001?Number(v.toPrecision(3)).toExponential(1):number(v,Math.abs(v)<.01?5:2);
+    const frequencyTickLabel=(tick,span)=>tick>=1e6?`${number(tick/1e6,span<10000?5:3)}M`:tick>=1000?`${number(tick/1000,span<100?4:2)}k`:number(tick,span<10?3:1);
     function responsePlot(id,series,range,extent,unit,wrapped=false,sharedLeft=52){
       const canvas=node(id),box=canvas.getBoundingClientRect();if(box.width<1||box.height<1)return null;
       const w=box.width,h=box.height,dpr=root.devicePixelRatio||1,ctx=canvas.getContext('2d');
@@ -2505,10 +2760,9 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       }
       ctx.restore();ctx.lineWidth=1;ctx.textAlign='right';ctx.textBaseline='middle';
       for(const tick of yticks){ctx.strokeStyle='#e1e6ec';ctx.beginPath();ctx.moveTo(left,y(tick));ctx.lineTo(right,y(tick));ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(axisTickLabel(tick),left-8,y(tick));}
-      let xticks=log?Array.from({length:Math.ceil(Math.log10(xmax))-Math.floor(Math.log10(xmin))+1},(_,i)=>10**(Math.floor(Math.log10(xmin))+i)).filter(v=>v>=xmin&&v<=xmax):niceTicks(xmin,xmax,Math.max(2,Math.floor(w/110)));
-      if(log&&xticks.length<2)xticks=[xmin,xmax];
+      const xticks=log?FrequencyView.logTicks(xmin,xmax):niceTicks(xmin,xmax,Math.max(2,Math.floor(w/110)));
       ctx.textAlign='center';ctx.textBaseline='top';
-      for(const tick of xticks){ctx.strokeStyle='#e1e6ec';ctx.beginPath();ctx.moveTo(x(tick),top);ctx.lineTo(x(tick),bottom);ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(discrete?number(tick,0):tick>=1000?`${number(tick/1000,xmax-xmin<100?4:2)}k`:number(tick,xmax-xmin<10?3:1),x(tick),bottom+7);}
+      for(const tick of xticks){ctx.strokeStyle='#e1e6ec';ctx.beginPath();ctx.moveTo(x(tick),top);ctx.lineTo(x(tick),bottom);ctx.stroke();ctx.fillStyle='#606b79';ctx.fillText(discrete?number(tick,0):frequencyTickLabel(tick,xmax-xmin),x(tick),bottom+7);}
       ctx.strokeStyle='#a5afbc';ctx.strokeRect(left,top,right-left,bottom-top);ctx.fillStyle='#606b79';ctx.textAlign='left';ctx.fillText(unit,12,5);ctx.textAlign='right';ctx.fillText(discrete?'Sample n':'Frequency (Hz)',right,h-14);
       ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
       for(const item of series){
@@ -2522,13 +2776,13 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
         if(discrete){ctx.fillStyle=item.color;ctx.beginPath();for(let i=0;i<item.values.length;i++)if(item.valid[i]){const px=x(item.frequencies[i]),py=y(item.values[i]);ctx.moveTo(px+1.6,py);ctx.arc(px,py,1.6,0,Math.PI*2);}ctx.fill();}
       }
       ctx.restore();
-      canvas.setAttribute('aria-label',discrete?`Unit impulse responses for ${series.map(item=>item.label).join(', ')}. Samples 0 through ${xmax}; ${precision==='ideal'?'full-precision':'rounded'} coefficients with linear arithmetic.`:`${id==='comparison-phase'?`${phaseMode} phase`:`Group delay in ${unit}`} for ${series.map(item=>item.label).join(', ')}. ${phaseRange==='passband'?'Passband intervals':'Full frequency range'}; ${log?'logarithmic':'linear'} frequency axis.`);
+      canvas.setAttribute('aria-label',discrete?`Unit ${transientView()} responses for ${series.map(item=>item.label).join(', ')}. Samples 0 through ${xmax}; ${precision==='ideal'?'full-precision':'rounded'} coefficients with linear arithmetic.`:`${id==='comparison-phase'?`${phaseMode} phase`:`Group delay in ${unit}`} for ${series.map(item=>item.label).join(', ')}. ${phaseRange==='passband'?'Focused passband intervals':'Automatically framed frequency range'}; ${log?'logarithmic':'linear'} frequency axis.`);
       return axis;
     }
     function renderPhaseAndDelay(available){
-      const pass=M.bands(config).pass,log=$('frequency-scale')?.value==='log';
-      const lo=phaseRange==='passband'?Math.min(...pass.map(interval=>interval[0])):0,hi=phaseRange==='passband'?Math.max(...pass.map(interval=>interval[1])):config.fs/2;
-      const xmin=log?Math.max(config.fs/20000,lo):lo,xmax=hi,range={xmin,xmax,log};
+      const pass=M.bands(config).pass,frame=FrequencyView.autoRange(config),log=true;
+      const xmin=phaseRange==='passband'?Math.max(frame.xmin,Math.min(...pass.map(interval=>interval[0]))):frame.xmin;
+      const xmax=phaseRange==='passband'?Math.min(frame.xmax,Math.max(...pass.map(interval=>interval[1]))):frame.xmax,range={xmin,xmax,log};
       const width=node('comparison-plot').getBoundingClientRect().width,count=Math.max(700,Math.ceil(width));
       const key=JSON.stringify([signature,precision,phaseMode,phaseRange,log,xmin,xmax,count]);
       if(key!==phaseKey){
@@ -2544,27 +2798,28 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       const sharedLeft=Math.max(52,...[...niceTicks(...phaseExtent,4),...niceTicks(...delayExtent,4)].map(v=>measure.measureText(axisTickLabel(v)).width+13));
       if(secondaryView==='phase')phaseAxis=responsePlot('comparison-phase',phaseData,range,phaseExtent,'degrees',phaseMode==='wrapped',sharedLeft);
       if(secondaryView==='delay')delayAxis=responsePlot('comparison-delay',delayData,range,delayExtent,delayUnit,false,sharedLeft);
-      const scope=phaseRange==='passband'?'Only the specified passband intervals are drawn; the band-stop center gap is retained.':'The horizontal range covers DC to Nyquist, with a positive lower limit on a logarithmic axis.';
-      const linearity=log?'On a logarithmic frequency axis, FIR phase can curve while its N/2 group delay stays constant.':'On a linear frequency axis, a straight FIR phase line indicates constant delay.';
+      const scope=phaseRange==='passband'?'The view focuses on the specified passbands within the automatically framed frequency range; the band-stop center gap is retained.':'The logarithmic frequency range matches the magnitude plot, automatically framed around the specified band edges.';
+      const linearity='On this logarithmic frequency axis, FIR phase can curve while its N/2 group delay stays constant.';
       node('comparison-phase-note').textContent=`${phaseMode==='wrapped'?'Phase wraps into −180° to +180°. Lines break at every wrap.':'Unwrapped phase follows a continuous branch within each valid interval. '+linearity} ${scope} Values below −90 dB and singular points are hidden.${phaseRange==='full'?' Phase can jump at response zeros, including those of linear-phase FIR filters.':''}`;
       const fir=phaseCurves.filter(({data})=>data.expectedDelaySamples!==null&&Number.isFinite(data.expectedDelaySamples)).map(({row,data})=>`${row.label} (N=${row.design.order}): N/2 = ${number(data.expectedDelaySamples,3)} samples = ${number(1000*data.expectedDelaySamples/config.fs,4)} ms`);
       node('comparison-delay-note').textContent=`Group delay is −dφ/dω, calculated from the coefficient response. The vertical scale includes finite negative values; deep zeros and singularities are hidden.${fir.length?' Expected linear-phase delay: '+fir.join('; ')+'.':''}`;
     }
     function renderImpulse(available){
-      const count=Math.max(128,...available.filter(row=>row.design.kind==='fir').map(row=>row.design.order+9)),key=JSON.stringify([signature,precision,count]);
+      const view=transientView(),count=Math.max(128,...available.filter(row=>row.design.kind==='fir').map(row=>row.design.order+9)),key=JSON.stringify([signature,precision,view,count]);
       if(key!==impulseKey){
         const samples=Array.from({length:count},(_,n)=>n);
-        impulseData=available.map(row=>{const values=M.impulse(row.design,count,precision==='quantized');return {family:row.family,label:row.label,color:row.color,dash:row.dash,order:row.design.order,frequencies:samples,samples,values,valid:values.map(Number.isFinite),segmentIds:values.map(()=>0)};});
+        impulseData=available.map(row=>{const values=(view==='step'?M.stepResponse:M.impulse)(row.design,count,precision==='quantized');return {family:row.family,label:row.label,color:row.color,dash:row.dash,order:row.design.order,frequencies:samples,samples,values,valid:values.map(Number.isFinite),segmentIds:values.map(()=>0),stepMetrics:view==='step'?root.FilterStepMetrics.analyze(row.design,values,{quantized:precision==='quantized'}):null};});
         impulseKey=key;
       }
       const extent=seriesExtent(impulseData,[-1,1]),measure=node('comparison-impulse').getContext('2d');measure.font='13px "MOS Inter", Segoe UI, sans-serif';
       const left=Math.max(52,...niceTicks(...extent,4).map(v=>measure.measureText(axisTickLabel(v)).width+13));
-      impulseAxis=responsePlot('comparison-impulse',impulseData,{xmin:0,xmax:count-1,log:false,domain:'samples'},extent,'h[n]',false,left);
+      impulseAxis=responsePlot('comparison-impulse',impulseData,{xmin:0,xmax:count-1,log:false,domain:'samples'},extent,view==='step'?'s[n]':'h[n]',false,left);
+      root.FilterStepMetricsUI.render('comparison-step-metrics',view==='step'?impulseData.map(item=>({key:item.family,label:item.label,color:item.color,metrics:item.stepMetrics})):[]);
       const omitted=impulseData.filter(item=>item.valid.some(valid=>!valid)).map(item=>item.label),unstable=available.filter(row=>row.design.kind==='iir'&&(precision==='quantized'?!row.stable:row.design.idealPoleRadius>=1)).map(row=>row.label);
-      node('comparison-impulse-note').textContent=`A unit impulse x[0] = 1, x[n > 0] = 0 drives each filter from zero state. Dots are samples; connecting lines guide the eye. The first ${count} samples use ${precision==='ideal'?'full-precision':'rounded'} coefficients and linear arithmetic, without state rounding or saturation. The IIR tail may continue beyond this window.${unstable.length?' Coefficients are not strictly stable for '+unstable.join(', ')+'.':''}${omitted.length?' Nonfinite samples are omitted for '+omitted.join(', ')+'.':''}`;
+      node('comparison-impulse-note').textContent=`A unit ${view==='step'?'step x[n ≥ 0] = 1':'impulse x[0] = 1, x[n > 0] = 0'} drives each filter from zero state. Dots are samples; connecting lines guide the eye. The first ${count} samples use ${precision==='ideal'?'full-precision':'rounded'} coefficients and linear arithmetic, without state rounding or saturation. The IIR ${view==='step'?'transient':'tail'} may continue beyond this window.${unstable.length?' Coefficients are not strictly stable for '+unstable.join(', ')+'.':''}${omitted.length?' Nonfinite samples are omitted for '+omitted.join(', ')+'.':''}`;
     }
     node('comparison-enabled').addEventListener('change',()=>{enabled=node('comparison-enabled').checked;syncMode();if(enabled)evaluate();else{time.update(config,[],{enabled:false,precision});updatePoleZero();syncSecondary();}onModeChange(enabled);});
-    node('comparison-secondary-view').addEventListener('change',()=>{secondaryView=['phase','delay','impulse','poles'].includes(node('comparison-secondary-view').value)?node('comparison-secondary-view').value:'phase';syncSecondary();updatePoleZero();if(enabled)redraw();});
+    node('comparison-secondary-view').addEventListener('change',()=>{secondaryView=node('comparison-secondary-view').value==='delay'?'delay':'phase';syncSecondary();if(enabled)redraw();});
     $('comparison-pz-bits').addEventListener('input',()=>{
       const bits=Number($('comparison-pz-bits').value);$('comparison-pz-bits-out').textContent=`${bits} bits`;
       $('coeff-bits').value=bits;$('coeff-bits').dispatchEvent(new Event('input',{bubbles:true}));
@@ -2575,7 +2830,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     node('comparison-body').addEventListener('click',event=>{const button=event.target.closest('[data-comparison-inspect]');if(!button||button.disabled)return;const row=rows.find(r=>r.family===button.dataset.comparisonInspect);if(row?.supported)onInspect(row.design);});
     function reset(){time.reset();polezero.reset();enabled=false;families=defaults.slice();precision='ideal';rows=[];signature='';lastAxis=null;phaseMode='unwrapped';phaseRange='passband';delayUnit='samples';phaseData=[];delayData=[];phaseAxis=null;delayAxis=null;phaseKey='';phaseCurves=[];secondaryView='phase';impulseData=[];impulseAxis=null;impulseKey='';node('comparison-enabled').checked=false;node('comparison-content').hidden=true;node('comparison-phase-panels').hidden=true;node('comparison-precision').value=precision;node('comparison-phase-mode').value=phaseMode;node('comparison-phase-range').value=phaseRange;node('comparison-delay-unit').value=delayUnit;for(const input of node('comparison-families').querySelectorAll('input'))input.checked=families.includes(input.value);node('comparison-body').innerHTML='';syncMode();syncSecondary();}
     if(typeof ResizeObserver==='function')new ResizeObserver(()=>redraw()).observe(node('comparison-plot'));
-    return {update,redraw,reset,flush:()=>time.flush(),getState:()=>({enabled,families:families.slice(),precision,rows,config,activeFamily:config?.family,axis:lastAxis,secondaryView,phaseMode,phaseRange,delayUnit,phaseData,delayData,phaseAxis,delayAxis,impulseData,impulseAxis,time:time.getState(),polezero:polezero.getState(),colors:Object.fromEntries(Comparison.families.map(f=>[f.id,f.color]))})};
+    return {update,redraw,reset,flush:()=>time.flush(),getState:()=>({enabled,families:families.slice(),precision,rows,config,activeFamily:config?.family,axis:lastAxis,secondaryView,phaseMode,phaseRange,delayUnit,phaseData,delayData,phaseAxis,delayAxis,transientView:transientView(),impulseData,impulseAxis,time:time.getState(),polezero:polezero.getState(),colors:Object.fromEntries(Comparison.families.map(f=>[f.id,f.color]))})};
   }
   root.FilterComparisonUI={create};
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -3266,12 +3521,197 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   }
   return Object.freeze({parse});
 });
+</script><script>/* Frequency-only view transforms. Layout changes never rewrite a design or probe.
+ * Active filter edges receive equal logarithmic padding, reduced symmetrically
+ * when a complete decade would exceed Nyquist.
+ */
+(function(root,factory){
+  const api=factory(typeof module==='object'&&module.exports?require('./filter-model.js'):root.FilterModel);
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  if(root)root.FilterFrequencyView=api;
+})(typeof globalThis!=='undefined'?globalThis:this,function(M){
+  'use strict';
+  const sliderMax=1000,sliderPositiveMin=1;
+  function autoRange(config={}){
+    const c=M.normalize(config),values=M.edgeKeys(c).map(key=>c[key]),minimum=Math.min(...values),maximum=Math.max(...values),nyquist=c.fs/2;
+    const padding=Math.min(10,nyquist/maximum);
+    return {xmin:minimum/padding,xmax:Math.min(nyquist,maximum*padding),log:true};
+  }
+  function sineRange(fs){
+    const rate=M.normalize({fs:Number.isFinite(fs)?fs:M.defaults.fs}).fs;
+    return {min:rate/20000,max:rate/2};
+  }
+  function toSlider(frequency,fs){
+    const {min,max}=sineRange(fs);
+    if(frequency===Infinity)return sliderMax;
+    if(!Number.isFinite(frequency)||frequency<=0)return 0;
+    if(frequency<=min)return sliderPositiveMin;
+    if(frequency>=max)return sliderMax;
+    return sliderPositiveMin+(sliderMax-sliderPositiveMin)*Math.log(frequency/min)/Math.log(max/min);
+  }
+  function fromSlider(position,fs){
+    const {min,max}=sineRange(fs);
+    if(position===Infinity)return max;
+    if(!Number.isFinite(position)||position<=0)return 0;
+    if(position<=sliderPositiveMin)return min;
+    if(position>=sliderMax)return max;
+    return min*Math.exp(Math.log(max/min)*(position-sliderPositiveMin)/(sliderMax-sliderPositiveMin));
+  }
+  function logTicks(xmin,xmax){
+    if(!Number.isFinite(xmin)||!Number.isFinite(xmax)||xmin<=0||xmax<xmin)return [];
+    if(xmin===xmax)return [xmin];
+    const first=Math.floor(Math.log10(xmin)),last=Math.ceil(Math.log10(xmax));
+    const collect=factors=>{
+      const ticks=[];
+      for(let exponent=first;exponent<=last;exponent++)for(const factor of factors){const tick=factor*10**exponent;if(Number.isFinite(tick)&&tick>=xmin&&tick<=xmax)ticks.push(tick);}
+      return [...new Set(ticks)].sort((a,b)=>a-b);
+    };
+    let ticks=collect([1]);
+    if(ticks.length<2)ticks=collect([1,2,5]);
+    if(ticks.length<2)ticks=[...new Set([xmin,...ticks,xmax])].sort((a,b)=>a-b);
+    // Ordinary supported filter views use at most a few decades. Bound tick
+    // density for callers that supply the entire finite floating-point range.
+    if(ticks.length>12)ticks=Array.from({length:12},(_,index)=>ticks[Math.round(index*(ticks.length-1)/11)]);
+    return ticks;
+  }
+  return Object.freeze({autoRange,sineRange,toSlider,fromSlider,logTicks,sliderMax,sliderPositiveMin});
+});
+</script><script>/* Workspace layout is independent of the filter, its coefficients, and its samples. */
+(function(root){
+  'use strict';
+  const storageKey='digital-filter-designer-panel-layout-v1';
+  function create(){
+    const column=document.querySelector('.science-column');
+    if(!column)return null;
+    const panels=Array.from(column.children).filter(node=>node.matches('[data-panel]'));
+    const sidebarSections=Array.from(document.querySelectorAll('.rail-section[data-sidebar-section]'));
+    const entries=new Map(),live=document.createElement('div');
+    live.className='sr-only';live.setAttribute('role','status');live.setAttribute('aria-live','polite');column.after(live);
+    let active=null,autoFrame=0,restore=null,migrated=false;
+    try{const stored=JSON.parse(localStorage.getItem(storageKey));if(stored?.version===1)restore=stored;}catch(_error){/* Layout remains usable when storage is unavailable. */}
+    const previousDefaults=[['frequency','impulse','poles','architecture','signal','guide'],['frequency','poles','impulse','signal','architecture','guide']];
+    if(Array.isArray(restore?.order)&&previousDefaults.some(previous=>restore.order.length===previous.length&&restore.order.every((key,index)=>key===previous[index]))){
+      restore={...restore,order:panels.map(panel=>panel.dataset.panel)};migrated=true;
+    }
+    if(restore?.collapsed&&Object.hasOwn(restore.collapsed,'settings-panel'))migrated=true;
+    const order=()=>Array.from(column.children).filter(node=>node.matches('[data-panel]'));
+    const title=entry=>entry.heading.textContent.trim();
+    function getState(){return {version:1,order:order().map(panel=>panel.dataset.panel),collapsed:Object.fromEntries(Array.from(entries,([key,entry])=>[key,entry.body.hidden])),sidebarSections:Object.fromEntries(sidebarSections.map(section=>[section.dataset.sidebarSection,section.open]))};}
+    function announce(message){live.textContent=message;}
+    function save(){try{localStorage.setItem(storageKey,JSON.stringify(getState()));}catch(_error){/* Private browsing and storage quotas do not block controls. */}}
+    function changed(reason){save();refresh();document.dispatchEvent(new CustomEvent('filter-panels-change',{detail:{reason,...getState()}}));}
+    function refresh(){
+      for(const entry of entries.values()){
+        const name=title(entry),closed=entry.body.hidden;
+        entry.panel.classList.toggle('panel-collapsed',closed);
+        entry.toggleIcon.textContent=closed?'▸':'▾';entry.toggleLabel.textContent=closed?'Expand':'Collapse';entry.toggle.setAttribute('aria-expanded',String(!closed));
+        entry.toggle.setAttribute('aria-label',`${closed?'Expand':'Collapse'} ${name}`);entry.toggle.title=`${closed?'Expand':'Collapse'} ${name}`;
+        entry.head.setAttribute('aria-label',`Move ${name} panel`);
+      }
+    }
+    function move(entry,destination){
+      const current=order(),from=current.indexOf(entry.panel),to=Math.max(0,Math.min(current.length-1,destination));
+      if(from===to)return;
+      const others=current.filter(panel=>panel!==entry.panel);column.insertBefore(entry.panel,others[to]||null);
+      changed('reorder');entry.head.focus({preventScroll:true});announce(`${title(entry)} moved to position ${to+1} of ${current.length}.`);
+    }
+    function attach(panel,key){
+      const heading=panel.querySelector(':scope > .domain-cap h2'),head=panel.querySelector(':scope > .domain-cap'),body=panel.querySelector(':scope > .domain-content');
+      if(!heading||!head||!body)return;
+      if(!body.id)body.id=`${panel.id||key+'-panel'}-body`;
+      const controls=document.createElement('div');controls.className='panel-actions';
+      const toggle=document.createElement('button');toggle.type='button';toggle.className='panel-toggle';toggle.setAttribute('aria-controls',body.id);
+      const toggleIcon=document.createElement('span'),toggleLabel=document.createElement('span');toggleIcon.className='panel-toggle-icon';toggleIcon.setAttribute('aria-hidden','true');toggleLabel.className='panel-toggle-label';toggle.append(toggleIcon,toggleLabel);
+      const entry={panel,heading,head,body,toggle,toggleIcon,toggleLabel};entries.set(key,entry);
+      body.hidden=typeof restore?.collapsed?.[key]==='boolean'?restore.collapsed[key]:panel.dataset.collapsed==='true';
+      toggle.addEventListener('click',()=>{body.hidden=!body.hidden;changed('collapse');announce(`${title(entry)} ${body.hidden?'collapsed':'expanded'}.`);});
+      controls.append(toggle);
+      head.classList.add('panel-movable-header');head.tabIndex=0;head.setAttribute('role','group');head.title='Drag the title bar to reorder, or focus it and use Arrow Up / Down, Home, or End.';
+      const help=document.createElement('span');help.className='sr-only';help.id=`${panel.id}-move-help`;help.textContent='Drag this title bar to reorder the panel. With the title bar focused, Arrow Up and Arrow Down move one position. Home and End move to the first or last position. Escape cancels a drag.';head.setAttribute('aria-describedby',help.id);entry.suppressClick=false;
+      head.addEventListener('keydown',event=>{
+        if(event.target!==head)return;
+        const current=order(),index=current.indexOf(panel),destinations={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:current.length-1};
+        if(Object.hasOwn(destinations,event.key)){event.preventDefault();move(entry,destinations[event.key]);}
+      });
+      head.addEventListener('pointerdown',event=>{
+        if(event.button!==0||active)return;
+        const interactive=event.target.closest('button,input,select,textarea,option,label,a,summary,[contenteditable],[tabindex],[role="button"],[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[role="combobox"],[role="menuitem"],[role="link"],[data-no-panel-drag]');
+        if(interactive&&interactive!==head)return;
+        active={entry,id:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,moving:false,target:null,after:false};
+        head.setPointerCapture(event.pointerId);
+      });
+      head.addEventListener('pointermove',event=>{
+        if(active?.id!==event.pointerId)return;
+        active.x=event.clientX;active.y=event.clientY;
+        if(!active.moving&&Math.hypot(active.x-active.startX,active.y-active.startY)<6)return;
+        if(!active.moving){active.moving=true;entry.panel.classList.add('panel-dragging');document.body.classList.add('panel-drag-active');autoFrame=requestAnimationFrame(autoScroll);}
+        event.preventDefault();updateDrop();
+      });
+      head.addEventListener('pointerup',event=>{if(active?.id===event.pointerId)finishDrag(true);});
+      head.addEventListener('pointercancel',event=>{if(active?.id===event.pointerId)finishDrag(false);});
+      head.addEventListener('lostpointercapture',event=>{if(active?.entry===entry&&active.id===event.pointerId)finishDrag(false);});
+      head.addEventListener('click',event=>{if(entry.suppressClick){event.preventDefault();event.stopPropagation();entry.suppressClick=false;}},true);
+      controls.append(help);
+      head.append(controls);
+      new MutationObserver(refresh).observe(heading,{childList:true,subtree:true,characterData:true});
+    }
+    const indicator=document.createElement('div');indicator.className='panel-drop-indicator';indicator.hidden=true;indicator.setAttribute('aria-hidden','true');document.body.append(indicator);
+    function updateDrop(){
+      if(!active?.moving)return;
+      let target=null,distance=Infinity;
+      for(const panel of order()){
+        if(panel===active.entry.panel)continue;
+        const rect=panel.getBoundingClientRect(),dx=Math.max(rect.left-active.x,0,active.x-rect.right),dy=Math.max(rect.top-active.y,0,active.y-rect.bottom),score=dx*dx+dy*dy;
+        if(score<distance){distance=score;target={panel,rect};}
+      }
+      if(!target)return;
+      const {panel,rect}=target,after=active.y>rect.top+rect.height/2;
+      active.target=panel;active.after=after;
+      indicator.hidden=false;indicator.style.left=`${rect.left}px`;indicator.style.width=`${rect.width}px`;indicator.style.top=`${after?rect.bottom:rect.top}px`;
+    }
+    function autoScroll(){
+      if(!active?.moving)return;
+      const margin=65,rate=active.y<margin?-Math.min(18,(margin-active.y)/3):active.y>innerHeight-margin?Math.min(18,(active.y-innerHeight+margin)/3):0;
+      if(rate){window.scrollBy(0,rate);updateDrop();}
+      autoFrame=requestAnimationFrame(autoScroll);
+    }
+    function finishDrag(commit){
+      const dragState=active;if(!dragState)return;active=null;cancelAnimationFrame(autoFrame);autoFrame=0;
+      const {entry,moving,target,after,id}=dragState;entry.panel.classList.remove('panel-dragging');document.body.classList.remove('panel-drag-active');indicator.hidden=true;
+      if(entry.head.hasPointerCapture(id))entry.head.releasePointerCapture(id);
+      if(moving){
+        entry.suppressClick=true;
+        if(commit&&target){
+          const others=order().filter(panel=>panel!==entry.panel),destination=others.indexOf(target)+(after?1:0);move(entry,destination);
+        }else announce('Panel move canceled.');
+        entry.head.focus({preventScroll:true});
+        setTimeout(()=>{entry.suppressClick=false;},0);
+      }
+    }
+    for(const panel of panels)attach(panel,panel.dataset.panel);
+    for(const section of sidebarSections){
+      const key=section.dataset.sidebarSection;section.open=typeof restore?.sidebarSections?.[key]==='boolean'?restore.sidebarSections[key]:true;
+      section.addEventListener('toggle',()=>changed('sidebar-section'));
+    }
+    if(Array.isArray(restore?.order)){
+      const known=new Map(panels.map(panel=>[panel.dataset.panel,panel])),seen=new Set();
+      for(const key of restore.order)if(known.has(key)&&!seen.has(key)){column.append(known.get(key));seen.add(key);}
+      for(const panel of panels)if(!seen.has(panel.dataset.panel))column.append(panel);
+    }
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&active){event.preventDefault();finishDrag(false);}});
+    refresh();if(migrated)save();document.dispatchEvent(new CustomEvent('filter-panels-change',{detail:{reason:'restore',...getState()}}));
+    return {getState};
+  }
+  root.FilterPanels={create,storageKey};
+})(typeof window!=='undefined'?window:globalThis);
 </script><script>(function () {
   'use strict';
-  const M=window.FilterModel,A=window.FilterArchitecture,$=id=>document.getElementById(id);
+  const M=window.FilterModel,A=window.FilterArchitecture,F=window.FilterFrequencyView,$=id=>document.getElementById(id);
   const colors={accent:'#7b1113',blue:'#2568ad',teal:'#087f8c',green:'#287a48',text:'#606b79',grid:'#e3e8ee'};
   let config={...M.defaults},design,simulation,spectra,probe=2000,selected=0,section=0,sample=0,pending=false,drag=null;
   let waveLength=2048,waveStart=0,waveAxis=null,waveScrollLeft=0;
+  let transientData=null;
+  let dragRange=null,responseAxis=null;
   const layouts={},numberIds={fs:'fs',fp:'fp',fsb:'fsb',fp2:'fp2',fsb2:'fsb2',rp:'rp',rs:'rs',order:'order'},rangeIds={'fp-range':'fp','fsb-range':'fsb','fp2-range':'fp2','fsb2-range':'fsb2','rp-range':'rp','rs-range':'rs','order-range':'order','coeff-bits':'coeffBits','signal-bits':'signalBits',amplitude:'amplitude'};
   const edgeNames=['fp','fsb','fp2','fsb2'],typeNames={lowpass:'low-pass',highpass:'high-pass',bandpass:'band-pass',bandstop:'band-stop'};
   const structureNames={df1:'Direct form I',df2:'Direct form II',df2t:'Transposed direct form II'};
@@ -3287,13 +3727,13 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   const edgeMarkers=()=>M.edgeKeys(config).map(key=>({key,label:({fp:isBand()?'P₁':'P',fsb:isBand()?'S₁':'S',fp2:'P₂',fsb2:'S₂'})[key],color:key.startsWith('fp')?colors.green:colors.accent}));
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):v===Infinity?'∞':v===-Infinity?'−∞':'—';
-  const hz=v=>v>=1000?`${Number((v/1000).toFixed(2))} kHz`:`${Number(v.toFixed(1))} Hz`;
+  const hz=v=>v>=1e6?`${Number((v/1e6).toFixed(3))} MHz`:v>=1000?`${Number((v/1000).toFixed(2))} kHz`:`${Number(v.toFixed(1))} Hz`;
   const coeff=v=>Math.abs(v)<1e-5&&v!==0?v.toExponential(5):v.toFixed(7);
   function announce(message){$('announcement').textContent=message;}
   function setEdge(key,value){
-    const keys=M.edgeKeys(config),index=keys.indexOf(key),gap=config.fs*.0001;
-    if(index<0){config[key]=clamp(value,gap,config.fs/2-gap);return;}
-    const lo=index?config[keys[index-1]]+gap:gap,hi=index<keys.length-1?config[keys[index+1]]-gap:config.fs/2-gap;
+    const keys=M.edgeKeys(config),index=keys.indexOf(key),{gap,low,high}=M.frequencyBounds(config);
+    if(index<0){config[key]=clamp(value,low,high);return;}
+    const lo=index?config[keys[index-1]]+gap:low,hi=index<keys.length-1?config[keys[index+1]]-gap:high;
     config[key]=clamp(value,lo,hi);
   }
   function changeResponse(type){
@@ -3306,7 +3746,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   function normalize() {
     config=M.normalize(config);probe=clamp(probe,0,config.fs/2);config.tone=probe;
   }
-  const comparison=window.FilterComparisonUI.create({onModeChange:()=>{renderPlots();},onInspect:inspected=>{
+  const comparison=window.FilterComparisonUI.create({onProbeChange:setProbe,onModeChange:()=>{renderPlots();},onInspect:inspected=>{
     config={...config,family:inspected.config.family,order:inspected.order,autoOrder:inspected.config.autoOrder};
     testbenchFamily=inspected.config.family;
     selected=0;section=0;rebuild();
@@ -3321,14 +3761,15 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     $('structure-control').hidden=isFIR;
     $('structure-note').textContent=({df1:'Separate input and output histories use twice as many delay registers.',df2:'A shared delay line stores w. Its internal values can exceed the input range.',df2t:'The transposed path stores intermediate sums. Two registers serve each biquad.'})[config.structure];
     for(const id of ['order','order-range']){$(id).max=orderMax;$(id).min=evenOrder?2:1;$(id).step=evenOrder?2:1;$(id).disabled=config.autoOrder;$(id).value=design.order;}
-    for(const key of edgeNames)for(const id of [key,`${key}-range`]){const slider=id.endsWith('-range');$(id).min=slider?Math.ceil(config.fs*.0001):config.fs*.0001;$(id).max=slider?Math.floor(config.fs/2-config.fs*.0001):config.fs/2-config.fs*.0001;$(id).step=slider?1:'any';}
+    const bounds=M.frequencyBounds(config);
+    for(const key of edgeNames)for(const id of [key,`${key}-range`]){const slider=id.endsWith('-range');$(id).min=slider?Math.ceil(bounds.low):bounds.low;$(id).max=slider?Math.floor(bounds.high):bounds.high;$(id).step=slider?1:'any';}
     for(const [id,key] of Object.entries(rangeIds))$(id).value=key==='order'?design.order:config[key];
     $('fp2-control').hidden=!isBand();$('fsb2-control').hidden=!isBand();$('edge-order-note').hidden=!isBand();
     $('fp-label').textContent=isBand()?'Lower passband edge · P₁':'Passband edge';$('fsb-label').textContent=isBand()?'Lower stopband edge · S₁':'Stopband edge';
     $('fp-range').setAttribute('aria-label',isBand()?'Lower passband edge frequency':'Passband edge frequency');$('fsb-range').setAttribute('aria-label',isBand()?'Lower stopband edge frequency':'Stopband edge frequency');
     $('edge-order-note').textContent=config.type==='bandpass'?'Band-pass: S₁ < P₁ < P₂ < S₂. The middle band passes.':'Band-stop: P₁ < S₁ < S₂ < P₂. The middle band is rejected.';
-    $('plot-help').textContent=`Drag ${isBand()?'P₁ / P₂ / S₁ / S₂':'P / S'} to change the band edges; click to probe. These curves show the linear coefficient response. Use Passband zoom to inspect ripple.`;
-    document.querySelectorAll('.nyquist-label').forEach(el=>el.textContent=hz(config.fs/2));$('nyquist-note').textContent=`Nyquist frequency: ${hz(config.fs/2)}`;
+    $('plot-help').textContent=`Drag ${isBand()?'P₁ / P₂ / S₁ / S₂':'P / S'} to change the band edges; click to probe. The logarithmic axis centers the band edges within Nyquist and stays fixed while dragging a marker. The probe still accepts DC and frequencies outside the view. Use Passband zoom to inspect ripple.`;
+    document.querySelectorAll('.nyquist-label').forEach(el=>el.textContent=hz(Math.floor(bounds.high)));$('nyquist-note').textContent=`Nyquist frequency: ${hz(config.fs/2)}`;
     $('coeff-bits-out').textContent=`${config.coeffBits} bits`;$('signal-bits-out').textContent=`${config.signalBits} bits`;
     $('coefficient-format').textContent=`Signed Q3.${config.coeffBits-3} · step ${coeff(2**-(config.coeffBits-3))} · range −4 to < +4.`;
     $('signal-format').textContent=`Signed Q1.${config.signalBits-1} · step ${coeff(2**-(config.signalBits-1))} FS.`;
@@ -3336,8 +3777,15 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     $('family-note').textContent=({butterworth:'Smooth passband; feedback gives a compact implementation.',chebyshev1:'Passband ripple trades flatness for a sharper transition.',chebyshev2:'Smooth passband with stopband ripple and transmission zeros.',elliptic:'Ripple in both bands gives a sharp transition with fewer poles.',fir:'Symmetric coefficients give a constant group delay.',moving:'Equal tap weights average recent inputs. Set the order to compare this simple filter with your target.'})[config.family];
     $('rp-note').textContent=isFIR?'Target band: ± half the tolerance around 0 dB.':'Target band: −tolerance to 0 dB.';
     $('order-note').textContent=config.family==='moving'?'Moving average: order + 1 equal tap weights. Band controls set comparison targets.':(config.autoOrder?`Auto targets every full-precision band; limit ${orderMax}.`:`Manual order; ${isFIR?'order + 1 taps. Kaiser FIR uses an even order.':'up to two poles per section.'}`)+(!isFIR&&isBand()?` Total digital order ${design.order} = 2 × prototype order ${design.order/2}.`:'')+(!isFIR&&config.type==='bandstop'&&config.autoOrder?' Auto keeps both requested passband edges fixed.':'');
-    $('probe').max=config.fs/2;$('probe').value=Number(probe.toFixed(2));$('magnitude').setAttribute('aria-valuemax',config.fs/2);$('magnitude').setAttribute('aria-valuenow',Number(probe.toFixed(2)));
+    syncProbeControls();
     $('new-noise').disabled=config.signal!=='noise';
+  }
+  function syncProbeControls(){
+    const maximum=config.fs/2;
+    $('probe').max=maximum;$('probe').value=Number(probe.toFixed(2));$('magnitude').setAttribute('aria-valuemax',maximum);$('magnitude').setAttribute('aria-valuenow',Number(probe.toFixed(2)));
+    const sineRange=F.sineRange(config.fs);
+    for(const [id,out] of [['sine-frequency','sine-frequency-out'],['comparison-time-frequency','comparison-time-frequency-out']]){$(id).min=0;$(id).max=1000;$(id).step=1;$(id).value=F.toSlider(probe,config.fs);$(id).setAttribute('aria-valuetext',hz(probe));$(id).title=`Logarithmic frequency: ${hz(sineRange.min)} to ${hz(maximum)}. Left endpoint: DC. The numeric probe also accepts frequencies below this range.`;$(out).textContent=hz(probe);}
+    const sine=config.signal==='sine';$('sine-frequency-control').hidden=!sine;$('signal-level-controls').classList.toggle('has-frequency',sine);
   }
   function rebuild() {
     pending=false;normalize();design=M.design(config);config={...design.config};
@@ -3390,7 +3838,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     $('signal-detail').textContent=config.signal==='tones'?simulation.toneFrequencies.map(hz).join(' + '):config.signal==='sine'?hz(probe):config.signal==='noise'?`Noise seed ${config.seed}`:'Startup from zero state';
     $('input-rms').textContent=fmt(simulation.inputRms,4);$('output-rms').textContent=fmt(simulation.outputRms,4);$('arithmetic-snr').textContent=`${fmt(simulation.snr,1)} dB`;$('clipped').textContent=simulation.clipped;
     const warm=simulation.warmup?`${simulation.warmup.toLocaleString()} startup samples are discarded; saturation counts cover the displayed record. `:'The record starts from zero state. ';
-    $('signal-note').textContent=warm+'The FFT shows one-sided peak amplitude per bin with a Hann window. '+(simulation.diverged?'The unbounded response diverged; the displayed record is limited for plotting. ':config.fixed?'State/output rounding and saturation are active. ':'States and output use full-precision arithmetic with rounded coefficients. ')+(design.kind==='iir'?`${structureNames[config.structure]} is applied in every section.`:'');
+    $('signal-note').textContent=warm+'The FFT shows one-sided peak amplitude per bin with a Hann window. Its logarithmic axis starts at the first positive FFT bin; DC is omitted from the plot. '+(simulation.diverged?'The unbounded response diverged; the displayed record is limited for plotting. ':config.fixed?'State/output rounding and saturation are active. ':'States and output use full-precision arithmetic with rounded coefficients. ')+(design.kind==='iir'?`${structureNames[config.structure]} is applied in every section.`:'');
     renderSampleMeta();
   }
   function testbenchContext(){
@@ -3427,33 +3875,38 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     $('sample-label').textContent=`n = ${sample} · ${fmt(sample/config.fs*1000,3)} ms`;
     $('sample-values').textContent=`x ${fmt(simulation.input[sample],4)} → y ${fmt(simulation.output[sample],4)}`;
   }
+  function plotVisible(id){const el=$(id);return !!el&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;}
   function canvas(id){const el=$(id),rect=el.getBoundingClientRect(),dpr=window.devicePixelRatio||1,w=Math.max(260,rect.width),h=rect.height;el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);const ctx=el.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.font='13px "MOS Inter", sans-serif';ctx.lineWidth=1;return {ctx,w,h,left:54,right:w-16,top:20,bottom:h-34};}
   function ticks(min,max,count=5){let step=(max-min)/count;const pow=10**Math.floor(Math.log10(step)),v=step/pow;step=(v>7.5?10:v>3.5?5:v>1.5?2:1)*pow;const out=[];for(let t=Math.ceil(min/step)*step;t<=max+step*1e-7;t+=step)out.push(Math.abs(t)<step*1e-8?0:t);return out;}
   function axes(p,ymin,ymax,{frequency=true,xmin=0,xmax=config.fs/2,xlabel='Frequency (Hz)',xformat=null,log=false}={}){
     const {ctx,left,right,top,bottom,w,h}=p;p.y=v=>bottom-(v-ymin)/(ymax-ymin)*(bottom-top);p.x=v=>left+(log?(Math.log10(Math.max(xmin,v))-Math.log10(xmin))/(Math.log10(xmax)-Math.log10(xmin)):(v-xmin)/(xmax-xmin))*(right-left);p.invX=px=>log?10**(Math.log10(xmin)+(px-left)/(right-left)*Math.log10(xmax/xmin)):xmin+(px-left)/(right-left)*(xmax-xmin);p.xmin=xmin;p.xmax=xmax;p.ymin=ymin;p.ymax=ymax;
     ctx.textAlign='right';ctx.textBaseline='middle';
     for(const value of ticks(ymin,ymax,4)){const y=p.y(value);ctx.strokeStyle=colors.grid;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=colors.text;ctx.fillText(Number(value.toFixed(3)),left-8,y);}
-    const xticks=log?Array.from({length:Math.ceil(Math.log10(xmax))-Math.floor(Math.log10(xmin))+1},(_,i)=>10**(Math.floor(Math.log10(xmin))+i)).filter(v=>v>=xmin&&v<=xmax):ticks(xmin,xmax,Math.max(3,Math.floor(w/120)));
+    const xticks=log?F.logTicks(xmin,xmax):ticks(xmin,xmax,Math.max(3,Math.floor(w/120)));
     ctx.textAlign='center';ctx.textBaseline='top';
-    for(const value of xticks){const x=p.x(value);ctx.strokeStyle=colors.grid;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();ctx.fillStyle=colors.text;ctx.fillText(xformat?xformat(value):frequency?(value>=1000?`${Number((value/1000).toFixed(2))}k`:Math.round(value)):Number(value.toFixed(2)),x,bottom+7);}
+    for(const value of xticks){const x=p.x(value);ctx.strokeStyle=colors.grid;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();ctx.fillStyle=colors.text;ctx.fillText(xformat?xformat(value):frequency?(value>=1e6?`${Number((value/1e6).toFixed(xmax-xmin<1000?6:3))}M`:value>=1000?`${Number((value/1000).toFixed(xmax-xmin<100?4:2))}k`:Number(value.toFixed(xmax-xmin<10?3:value<1?3:1))):Number(value.toFixed(2)),x,bottom+7);}
     ctx.strokeStyle='#a5afbc';ctx.strokeRect(left,top,right-left,bottom-top);ctx.fillStyle=colors.text;ctx.textAlign='right';ctx.fillText(xlabel,right,h-12);return p;
   }
   function trace(p,xs,ys,color,dash=[],width=2){const {ctx}=p;ctx.save();ctx.beginPath();ctx.rect(p.left,p.top,p.right-p.left,p.bottom-p.top);ctx.clip();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();let open=false;for(let i=0;i<ys.length;i++){const x=p.x(xs[i]),y=p.y(ys[i]);if(!Number.isFinite(y)||!Number.isFinite(x)){open=false;continue;}if(open)ctx.lineTo(x,y);else{ctx.moveTo(x,y);open=true;}}ctx.stroke();ctx.restore();}
   function frequencies(p,n=750){return Array.from({length:n},(_,i)=>p.invX(p.left+(p.right-p.left)*i/(n-1)));}
-  function frequencyAxes(id,ymin,ymax){const log=$('frequency-scale').value==='log';return axes(canvas(id),ymin,ymax,{xmin:log?config.fs/20000:0,log});}
+  function frequencyRange(){return dragRange||F.autoRange(config);}
+  function frequencyAxes(id,ymin,ymax){const range=id==='spectrum'?{xmin:spectra.input.binWidth,xmax:config.fs/2,log:true}:frequencyRange();return axes(canvas(id),ymin,ymax,range);}
   function vline(p,x,color,dash=[]){const ctx=p.ctx;ctx.save();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(p.x(x),p.top);ctx.lineTo(p.x(x),p.bottom);ctx.stroke();ctx.restore();}
   function renderMagnitude(){
-    renderProbe();if($('single-frequency-view').hidden)return;
+    renderProbe();if(!plotVisible('magnitude'))return;
     const zoom=$('magnitude-view').value==='passband',min=zoom?-Math.max(1,config.rp*1.2):-Math.max(80,config.rs+20),max=zoom?Math.max(.2,design.kind==='fir'?config.rp*.65:.2):6,p=frequencyAxes('magnitude',min,max),c=p.ctx;layouts.magnitude=p;
+    responseAxis={xmin:p.xmin,xmax:p.xmax,left:p.left,right:p.right,top:p.top,bottom:p.bottom,width:p.w,height:p.h,log:true};
     if($('show-mask').checked){
+      c.save();c.beginPath();c.rect(p.left,p.top,p.right-p.left,p.bottom-p.top);c.clip();
       const bands=M.bands(config);
       const lower=design.kind==='fir'?-config.rp/2:-config.rp,upper=design.kind==='fir'?config.rp/2:0;
       for(const pass of bands.pass){c.fillStyle='#e6f2e980';c.fillRect(p.x(pass[0]),p.top,p.x(pass[1])-p.x(pass[0]),p.bottom-p.top);trace(p,pass,[lower,lower],colors.green,[4,4],1);trace(p,pass,[upper,upper],colors.green,[4,4],1);}
       for(const stop of bands.stop){c.fillStyle='#faeded80';c.fillRect(p.x(stop[0]),p.top,p.x(stop[1])-p.x(stop[0]),p.bottom-p.top);trace(p,stop,[-config.rs,-config.rs],colors.accent,[4,4],1);}
+      c.restore();
     }
     const fs=frequencies(p);if($('compare').checked)trace(p,fs,fs.map(f=>M.response(design,f,false).db),colors.blue,[6,4],1.8);trace(p,fs,fs.map(f=>M.response(design,f,true).db),colors.accent,[],2.2);
     for(const {key,label,color} of edgeMarkers()){vline(p,config[key],color,[3,4]);const x=p.x(config[key]),half=isBand()?14:10;c.fillStyle=color;c.fillRect(x-half,0,half*2,19);c.fillStyle='white';c.textAlign='center';c.textBaseline='middle';c.font='bold 13px "MOS Inter", sans-serif';c.fillText(label,x,10);}
-    vline(p,Math.max(p.xmin,probe),colors.teal,[4,4]);const response=M.response(design,probe,true),y=clamp(p.y(response.db),p.top,p.bottom);c.fillStyle=colors.teal;c.beginPath();c.arc(p.x(Math.max(p.xmin,probe)),y,4,0,2*Math.PI);c.fill();
+    if(probe>=p.xmin&&probe<=p.xmax){vline(p,probe,colors.teal,[4,4]);const response=M.response(design,probe,true),y=clamp(p.y(response.db),p.top,p.bottom);c.fillStyle=colors.teal;c.beginPath();c.arc(p.x(probe),y,4,0,2*Math.PI);c.fill();}
   }
   function renderProbe(){
     const response=M.response(design,probe,true);
@@ -3463,13 +3916,8 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     $('probe-slope').textContent=Number.isFinite(slope)?`${fmt(slope,1)} dB/oct`:'—';$('ideal-legend').hidden=!$('compare').checked;
   }
   function renderSecondary(){
-    if($('single-frequency-view').hidden)return;
+    if(!plotVisible('secondary'))return;
     const view=$('secondary-view').value,compare=$('compare').checked;
-    if(view==='poles'){renderPoles();return;}
-    if(view==='impulse'){
-      const count=design.kind==='fir'?Math.max(64,design.b.length+8):128,q=M.impulse(design,count,true),ideal=M.impulse(design,count,false),extent=Math.min(4,Math.max(.1,...q.map(Math.abs),...(compare?ideal.map(Math.abs):[]))),p=axes(canvas('secondary'),-extent*1.15,extent*1.15,{frequency:false,xmax:count-1,xlabel:'Sample n'}),xs=q.map((_,i)=>i);
-      if(compare)trace(p,xs,ideal,colors.blue,[6,4]);trace(p,xs,q,colors.accent);$('secondary-title').innerHTML='Impulse response <span>amplitude</span>';$('secondary-note').textContent='Unit impulse through the linear coefficient model, with full-precision arithmetic. FIR response ends after its last tap; stable IIR response decays over time.';return;
-    }
     const p=frequencyAxes('secondary',view==='phase'?-180:0,view==='phase'?180:Math.max(10,design.order*2));let fs=frequencies(p),q,ideal;
     if(view==='phase'){const phase=(f,rounded)=>{const r=M.response(design,f,rounded);return r.db<-90?NaN:r.phase;};q=fs.map(f=>phase(f,true));ideal=fs.map(f=>phase(f,false));for(const ys of [q,ideal])for(let i=ys.length-1;i>0;i--)if(Math.abs(ys[i]-ys[i-1])>180)ys[i]=NaN;}
     else{
@@ -3477,20 +3925,39 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       q=fs.map(f=>delay(f,true));ideal=fs.map(f=>delay(f,false));
       const good=[...q,...(compare?ideal:[])].filter(v=>Number.isFinite(v)&&v>=0&&v<1000),max=Math.max(5,...good);const clean=frequencyAxes('secondary',0,max*1.1);Object.assign(p,clean);
     }
-    if(compare)trace(p,fs,ideal,colors.blue,[6,4],1.7);trace(p,fs,q,colors.accent,[],2);vline(p,Math.max(p.xmin,probe),colors.teal,[4,4]);
+    if(compare)trace(p,fs,ideal,colors.blue,[6,4],1.7);trace(p,fs,q,colors.accent,[],2);if(probe>=p.xmin&&probe<=p.xmax)vline(p,probe,colors.teal,[4,4]);
     $('secondary-title').innerHTML=view==='phase'?'Phase <span>degrees</span>':'Group delay <span>samples</span>';$('secondary-note').textContent=view==='phase'?'Phase is wrapped into −180° to +180°. Gaps mark a wrap; values below −90 dB are omitted.':'Group delay is −dφ/dω in samples. Values near deep response zeros are omitted. Symmetric FIR coefficients give a delay of N/2 samples.';
   }
+  function renderImpulse(){
+    const view=$('transient-view').value,step=view==='step',title=step?'Step response':'Impulse response';
+    if($('impulse-title').textContent!==title)$('impulse-title').textContent=title;
+    $('comparison-impulse-view').setAttribute('aria-label',`${title} comparison`);
+    $('single-step-metrics').hidden=!step;$('comparison-step-metrics').hidden=!step;
+    if(!plotVisible('impulse'))return;
+    const compare=$('compare').checked,count=design.kind==='fir'?Math.max(64,design.b.length+8):128,response=step?M.stepResponse:M.impulse,q=response(design,count,true),ideal=response(design,count,false);
+    const finite=[...q,...(compare?ideal:[])].filter(Number.isFinite),peak=Math.max(.1,...finite.map(Math.abs)),extent=Math.min(4,peak),p=axes(canvas('impulse'),-extent*1.15,extent*1.15,{frequency:false,xmax:count-1,xlabel:'Sample n'}),xs=q.map((_,i)=>i);
+    transientData={view,samples:xs,rounded:q,ideal};
+    if(step){
+      const rounded=window.FilterStepMetrics.analyze(design,q,{quantized:true}),full=window.FilterStepMetrics.analyze(design,ideal,{quantized:false});
+      transientData.metrics={rounded,ideal:full};
+      window.FilterStepMetricsUI.render('single-step-metrics',[{key:'quantized',label:'Rounded',color:colors.accent,metrics:rounded},...(compare?[{key:'ideal',label:'Full precision',color:colors.blue,metrics:full}]:[])],'Coefficients');
+    }
+    if(compare)trace(p,xs,ideal,colors.blue,[6,4]);trace(p,xs,q,colors.accent);
+    $('impulse').setAttribute('aria-label',`Unit ${step?'step':'impulse'} response with rounded${compare?' and full-precision':''} coefficients. Samples 0 through ${count-1}.`);
+    $('impulse-note').textContent=`${step?'A unit step x[n ≥ 0] = 1':'A unit impulse x[0] = 1, x[n > 0] = 0'} drives the filter from zero state. Curves use linear arithmetic without state rounding or saturation. ${step?'The FIR settles after its last tap; a stable IIR settles toward its DC gain.':'The FIR response ends after its last tap; a stable IIR response decays over time.'} An IIR transient may continue beyond these ${count} samples.${!design.stable?' Rounded coefficients are not strictly stable.':''}${peak>extent*1.15?' Values outside the vertical range are clipped.':''}${finite.length<q.length+(compare?ideal.length:0)?' Nonfinite samples are omitted.':''}`;
+  }
   function renderPoles(){
-    const p=canvas('secondary'),c=p.ctx,r=Math.min(p.h-46,p.w-80)/2,cx=p.w/2,cy=(p.h-22)/2+3,limit=Math.max(1.15,design.poleRadius*1.1||1.15),scale=r/limit;
+    if(!plotVisible('poles'))return;
+    const p=canvas('poles'),c=p.ctx,r=Math.min(p.h-46,p.w-80)/2,cx=p.w/2,cy=(p.h-22)/2+3,limit=Math.max(1.15,design.poleRadius*1.1||1.15),scale=r/limit;
     c.strokeStyle=colors.grid;c.beginPath();c.moveTo(cx-r,cy);c.lineTo(cx+r,cy);c.moveTo(cx,cy-r);c.lineTo(cx,cy+r);c.stroke();c.strokeStyle='#a2adba';c.setLineDash([4,4]);c.beginPath();c.arc(cx,cy,scale,0,Math.PI*2);c.stroke();c.setLineDash([]);
     c.fillStyle=colors.text;c.textAlign='left';c.fillText('Re',cx+r+6,cy+4);c.fillText('Im',cx+7,cy-r+7);c.fillText('1',cx+scale+5,cy+15);
     function roots(list,color,zero){c.strokeStyle=color;c.lineWidth=2;for(const root of list||[]){const x=cx+root.re*scale,y=cy-root.im*scale;c.beginPath();if(zero)c.arc(x,y,4,0,2*Math.PI);else{c.moveTo(x-4,y-4);c.lineTo(x+4,y+4);c.moveTo(x-4,y+4);c.lineTo(x+4,y-4);}c.stroke();}}
     if($('compare').checked){roots(design.poles,colors.blue,false);roots(design.zeros,colors.blue,true);}roots(design.qpoles,colors.accent,false);roots(design.qzeros,colors.teal,true);
-    $('secondary-title').innerHTML='Pole–zero map <span>z plane</span>';$('secondary-note').textContent=design.kind==='iir'?`× rounded poles (maroon); ○ rounded zeros (teal). Full-precision roots appear in blue when enabled. Multiplicity overlaps; the unit circle is dashed. Largest rounded pole radius: ${fmt(design.poleRadius,6)}.`:config.family==='moving'?'Moving-average zeros lie on the unit circle. Multiplicity can overlap. Delay poles are at the origin.':'FIR filters use feedforward taps. Their delays have poles at the origin; high-order Kaiser FIR zeros are omitted from this map.';
+    $('poles-note').textContent=design.kind==='iir'?`× rounded poles (maroon); ○ rounded zeros (teal). Full-precision roots appear in blue when enabled. Multiplicity overlaps; the unit circle is dashed. Largest rounded pole radius: ${fmt(design.poleRadius,6)}.`:config.family==='moving'?'Moving-average zeros lie on the unit circle. Multiplicity can overlap. Delay poles are at the origin.':'FIR filters use feedforward taps. Their delays have poles at the origin; high-order Kaiser FIR zeros are omitted from this map.';
     if(design.kind==='fir'){c.strokeStyle=colors.accent;c.beginPath();c.moveTo(cx-4,cy-4);c.lineTo(cx+4,cy+4);c.moveTo(cx-4,cy+4);c.lineTo(cx+4,cy-4);c.stroke();}
   }
   function renderWaveform(){
-    if($('single-signal-view').hidden)return;
+    if(!plotVisible('waveform'))return;
     const length=simulation.input.length,count=clamp(waveLength,32,length),start=clamp(waveStart,0,length-count),stop=start+count;
     waveLength=count;waveStart=start;
     const all=[...simulation.input.slice(start,stop),...simulation.output.slice(start,stop)],peak=Math.max(1,...all.map(v=>Math.min(10,Math.abs(v)))),p=axes(canvas('waveform'),-peak*1.1,peak*1.1,{frequency:false,xmin:start,xmax:stop-1,xlabel:'Time in displayed record (ms)',xformat:n=>fmt(n/config.fs*1000,2)}),xs=Array.from({length:count},(_,i)=>start+i);
@@ -3504,9 +3971,9 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     $('waveform-zoom').textContent=`${fmt(length/count,1)}× · samples ${start}–${stop-1}`;
     $('waveform').setAttribute('aria-description',`Samples ${start} through ${stop-1}. Ctrl plus mouse wheel zooms horizontally. Plus and minus zoom; arrow keys scroll; Home shows the full record. Click or Ctrl plus arrow keys to inspect a sample.`);
   }
-  function renderSpectrum(){if($('single-signal-view').hidden)return;const p=frequencyAxes('spectrum',-120,6);trace(p,spectra.input.frequencies,spectra.input.db,colors.teal,[],1.2);trace(p,spectra.output.frequencies,spectra.output.db,colors.accent,[],1.6);for(const {key,color} of edgeMarkers())vline(p,config[key],color,[3,5]);}
-  function renderPlots(){if(!design)return;$('comparison-scale').value=$('frequency-scale').value;$('comparison-range').value=$('magnitude-view').value;renderMagnitude();renderSecondary();renderWaveform();renderSpectrum();comparison.redraw();}
-  function setProbe(value){probe=clamp(value,0,config.fs/2);config.tone=probe;$('probe').value=Number(probe.toFixed(2));$('magnitude').setAttribute('aria-valuenow',Number(probe.toFixed(2)));if(config.signal==='sine')schedule();else{renderMagnitude();renderSecondary();comparison.update(config);}}
+  function renderSpectrum(){if(!plotVisible('spectrum'))return;const p=frequencyAxes('spectrum',-120,6);trace(p,spectra.input.frequencies.slice(1),spectra.input.db.slice(1),colors.teal,[],1.2);trace(p,spectra.output.frequencies.slice(1),spectra.output.db.slice(1),colors.accent,[],1.6);for(const {key,color} of edgeMarkers())if(config[key]>=p.xmin)vline(p,config[key],color,[3,5]);}
+  function renderPlots(){if(!design)return;$('comparison-range').value=$('magnitude-view').value;renderMagnitude();renderSecondary();renderImpulse();renderPoles();renderWaveform();renderSpectrum();document.querySelectorAll('.detail-ideal-legend').forEach(el=>el.hidden=!$('compare').checked);comparison.redraw();}
+  function setProbe(value){if(!Number.isFinite(value))return;probe=clamp(value,0,config.fs/2);config.tone=probe;syncProbeControls();if(config.signal==='sine')schedule();else{comparison.update(config);renderPlots();renderTestbenchControls();}}
   function setSample(value){sample=clamp(Math.round(value),0,2047);renderSampleMeta();renderWaveform();renderArchitecture();}
   for(const [id,key] of Object.entries(numberIds)){
     const input=$(id),isFrequency=frequencyFields.has(id),apply=()=>{
@@ -3518,7 +3985,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
       }
       if(isFrequency)frequencyError(id);
       const oldFs=config.fs;if(edgeNames.includes(key))setEdge(key,n);else config[key]=n;
-      if(key==='fs'){const ratio=clamp(n,8000,192000)/oldFs;for(const edge of edgeNames)config[edge]*=ratio;probe*=ratio;}
+      if(key==='fs'){const ratio=clamp(n,M.limits.sampleRateMin,M.limits.sampleRateMax)/oldFs;for(const edge of edgeNames)config[edge]*=ratio;probe*=ratio;}
       schedule();return true;
     };
     input.addEventListener('change',apply);
@@ -3531,16 +3998,17 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
   $('structure').addEventListener('change',()=>{config.structure=$('structure').value;schedule();});
   $('auto-order').addEventListener('change',()=>{config.autoOrder=$('auto-order').checked;schedule();});$('fixed').addEventListener('change',()=>{config.fixed=$('fixed').checked;schedule();});
   $('signal').addEventListener('change',()=>{config.signal=$('signal').value;sample=0;schedule();});$('new-noise').addEventListener('click',()=>{config.seed=(config.seed+104729)>>>0;schedule();});
-  for(const id of ['compare','show-mask','frequency-scale','magnitude-view','secondary-view'])$(id).addEventListener('change',renderPlots);
-  for(const [local,shared] of [['comparison-scale','frequency-scale'],['comparison-range','magnitude-view']])$(local).addEventListener('change',()=>{$(shared).value=$(local).value;renderPlots();});
+  for(const id of ['compare','show-mask','magnitude-view','secondary-view','transient-view'])$(id).addEventListener('change',renderPlots);
+  $('comparison-range').addEventListener('change',()=>{$('magnitude-view').value=$('comparison-range').value;renderPlots();});
+  $('sine-frequency').addEventListener('input',()=>setProbe(F.fromSlider(Number($('sine-frequency').value),config.fs)));
   $('probe').addEventListener('change',()=>{const n=Number($('probe').value);if($('probe').value!==''&&Number.isFinite(n))setProbe(n);else $('probe').value=probe;});
   $('section').addEventListener('change',()=>{section=Number($('section').value);renderArchitecture();renderCoefficients();});
   function selectHardware(e){const tap=e.target.closest('[data-coefficient]'),s=e.target.closest('[data-section]');if(tap){selected=Number(tap.dataset.coefficient);renderArchitecture();renderCoefficients();}else if(s){section=Number(s.dataset.section);renderArchitecture();renderCoefficients();}}
   $('architecture').addEventListener('click',selectHardware);$('architecture').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('[data-coefficient],[data-section]')){e.preventDefault();selectHardware(e);}});
   $('coefficient-body').addEventListener('click',e=>{const row=e.target.closest('[data-index]');if(row&&design.kind==='fir'){selected=Number(row.dataset.index);renderArchitecture();renderCoefficients();}});
-  $('magnitude').addEventListener('pointerdown',e=>{const p=layouts.magnitude,rect=$('magnitude').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;const candidates=M.edgeKeys(config).sort((a,b)=>Math.abs(x-p.x(config[a]))-Math.abs(x-p.x(config[b])));drag=y<38&&Math.abs(x-p.x(config[candidates[0]]))<18?candidates[0]:'probe';$('magnitude').setPointerCapture(e.pointerId);if(drag==='probe')setProbe(clamp(p.invX(x),0,config.fs/2));});
-  $('magnitude').addEventListener('pointermove',e=>{if(!drag)return;const p=layouts.magnitude,x=e.clientX-$('magnitude').getBoundingClientRect().left,f=clamp(p.invX(x),config.fs*.0001,config.fs/2-config.fs*.0001);if(drag==='probe')setProbe(f);else{setEdge(drag,f);schedule();}});
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('magnitude').addEventListener(ev,()=>{drag=null;});
+  $('magnitude').addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=layouts.magnitude;if(!p)return;const rect=$('magnitude').getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;const candidates=M.edgeKeys(config).sort((a,b)=>Math.abs(x-p.x(config[a]))-Math.abs(x-p.x(config[b])));drag=y<38&&Math.abs(x-p.x(config[candidates[0]]))<18?candidates[0]:'probe';if(drag!=='probe')dragRange={xmin:p.xmin,xmax:p.xmax,log:true};$('magnitude').setPointerCapture(e.pointerId);if(drag==='probe')setProbe(clamp(p.invX(x),0,config.fs/2));});
+  $('magnitude').addEventListener('pointermove',e=>{if(!drag)return;const p=layouts.magnitude,x=e.clientX-$('magnitude').getBoundingClientRect().left,f=p.invX(clamp(x,p.left,p.right));if(drag==='probe')setProbe(f);else{const {low,high}=M.frequencyBounds(config);setEdge(drag,clamp(f,low,high));schedule();}});
+  for(const ev of ['pointerup','pointercancel','lostpointercapture'])$('magnitude').addEventListener(ev,()=>{const reframe=!!dragRange;drag=null;dragRange=null;if(reframe&&!pending)renderPlots();});
   $('magnitude').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();setProbe(e.key==='Home'?0:e.key==='End'?config.fs/2:probe+(e.key==='ArrowRight'?1:-1)*config.fs/(e.shiftKey?100:1000));}});
   function zoomWaveform(factor,ratio=.5){
     const length=simulation.input.length,next=clamp(Math.round(waveLength*factor),32,length),anchor=waveStart+ratio*(waveLength-1);
@@ -3574,7 +4042,7 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     const next=Math.round(scroller.scrollLeft/extent*(simulation.input.length-waveLength));
     if(next!==waveStart){waveStart=next;renderWaveform();}
   });
-  function resetDesign(){testbenchFamily=null;config={...M.defaults};savedSingleEdges=null;savedBandEdges=null;probe=2000;selected=0;section=0;sample=0;waveLength=2048;waveStart=0;$('compare').checked=true;$('show-mask').checked=true;$('frequency-scale').value='linear';$('magnitude-view').value='full';$('secondary-view').value='phase';comparison.reset();rebuild();announce('Default Butterworth design restored.');}
+  function resetDesign(){testbenchFamily=null;config={...M.defaults};savedSingleEdges=null;savedBandEdges=null;probe=2000;selected=0;section=0;sample=0;waveLength=2048;waveStart=0;$('compare').checked=true;$('show-mask').checked=true;$('magnitude-view').value='full';$('secondary-view').value='phase';$('transient-view').value='impulse';comparison.reset();rebuild();announce('Default Butterworth design restored.');}
   $('export').addEventListener('click',()=>{if(pending)rebuild();const data={format:'digital-filter-designer-v1',config,structure:design.kind==='iir'?({df1:'cascade-direct-form-I',df2:'cascade-direct-form-II',df2t:'cascade-direct-form-II-transposed'})[config.structure]:'FIR-direct-form',arithmetic:{coefficients:`signed Q3.${design.coeffFractionBits}`,signals:`signed Q1.${config.signalBits-1}`,rounding:'nearest, ties toward positive infinity',saturation:config.fixed,accumulator:'wide (JavaScript double)'},order:design.order,fullPrecision:{b:design.b,a:design.a,sos:design.sos},quantized:{b:design.qb,a:design.qa,sos:design.qsos},metrics:design.metrics,stable:design.stable};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='digital-filter-coefficients.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);announce('Coefficient JSON exported.');});
   $('export-verilog').addEventListener('click',()=>{
     if(pending)rebuild();
@@ -3602,9 +4070,10 @@ input.frequency-input{border:1px solid var(--line);border-radius:6px;padding:7px
     return context;
   },announce});
   document.addEventListener('input',scheduleTestbenchControls);document.addEventListener('change',scheduleTestbenchControls);
-  $('guide').addEventListener('toggle',()=>{if($('guide').open)renderPlots();});document.querySelector('.banner-button').addEventListener('click',()=>$('guide').open=true);
+  document.addEventListener('filter-panels-change',()=>requestAnimationFrame(renderPlots));
+  const panels=window.FilterPanels.create();
   let resizeFrame=0;new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(renderPlots);}).observe(document.querySelector('.science-column'));
-  window.FilterApp={resetDesign,getState:()=>({config,design,simulation,spectra,probe,selected,section,sample,playing:false,waveform:{windowLength:waveLength,start:waveStart,axis:waveAxis},testbench:testbenchUI.getState(),comparison:comparison.getState()}),setConfig:patch=>{Object.assign(config,patch);if('tone'in patch)probe=patch.tone;rebuild();}};
+  window.FilterApp={resetDesign,getState:()=>({panels:panels.getState(),frequency:{range:{...frequencyRange()},axis:responseAxis,dragging:!!dragRange},transient:{view:$('transient-view').value,data:transientData},config,design,simulation,spectra,probe,selected,section,sample,playing:false,waveform:{windowLength:waveLength,start:waveStart,axis:waveAxis},testbench:testbenchUI.getState(),comparison:comparison.getState()}),setConfig:patch=>{Object.assign(config,patch);if('tone'in patch)probe=patch.tone;rebuild();}};
   rebuild();document.fonts.ready.then(renderPlots);
 })();
 </script></body></html>

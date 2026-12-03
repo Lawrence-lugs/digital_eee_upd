@@ -318,12 +318,70 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
 /* Comparison expands the step view to the same width as the signal view. */
 .lower-grid.comparing{grid-template-columns:1fr}.lower-grid.comparing .step-panel{grid-row:1}.step-legend{margin:0 0 12px;gap:8px 16px}.step-comparison-wrap{margin-top:12px;overflow-x:auto}.step-comparison-wrap th,.step-comparison-wrap td{white-space:nowrap;font-variant-numeric:tabular-nums}.step-comparison-wrap th:first-child{padding-left:10px}.step-comparison-wrap tr.selected{background:#fbf1f1}.small-domain-content .step-metrics-note{min-height:0}.step-metrics-note{border-top:1px solid var(--line);padding-top:10px}
 @media(max-width:600px){.transfer-equation{font-size:20px;gap:8px;flex-direction:column}.transfer-fraction{width:100%}.transfer-numerator,.transfer-denominator{gap:3px 6px}.transfer-scale{overflow-wrap:anywhere}.step-comparison-wrap th,.step-comparison-wrap td{padding:8px 6px}.step-comparison-wrap th:first-child{padding-left:6px}}
+/* Workspace aesthetics and panel behavior follow the digital filter simulator. */
+.banner-wrap{grid-template-columns:minmax(0,1fr)}
+.domain-cap,.readout-cap{padding:7px 20px;font-weight:600}.domain-cap{border-radius:14px 14px 0 0}
+.science-column{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.science-column>[data-panel]{grid-column:1/-1;align-self:start}
+.science-column>.response-detail-panel{grid-column:auto}.science-column>.response-detail-panel:not(.panel-collapsed){align-self:stretch}
+.science-column.comparing>.response-detail-panel{grid-column:1/-1}
+[data-panel]>.domain-cap,.rail-panel>.domain-cap{position:relative;flex-wrap:wrap;gap:8px 12px;min-height:46px}
+[data-panel]>.domain-cap h2,.rail-panel>.domain-cap h2{flex:1;min-width:100px;font-size:14px;font-weight:650;letter-spacing:0;margin:0}
+.panel-actions{position:relative;display:flex;align-items:center;gap:3px;margin-left:auto;flex:0 0 auto}
+.panel-actions>button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;background:transparent;border-color:transparent;color:var(--muted);line-height:1}
+.panel-actions>button:hover{background:#e9edf1;border-color:var(--line);color:var(--accent)}
+.panel-actions>.panel-toggle{width:auto;padding:0 6px;gap:5px;font-size:12px;white-space:nowrap}.panel-toggle-icon{font-size:18px}
+.panel-movable-header{cursor:grab;touch-action:none;user-select:none}.panel-movable-header :is(button,label,a,summary){cursor:pointer}
+.panel-movable-header:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel-collapsed>.domain-cap{border-bottom:0;border-radius:14px}
+.panel-dragging{outline:2px solid var(--teal);outline-offset:2px;opacity:.65}
+body.panel-drag-active,body.panel-drag-active *{cursor:grabbing!important;user-select:none!important}
+.panel-drop-indicator{position:fixed;height:4px;background:var(--teal);border-radius:3px;z-index:200;pointer-events:none;box-shadow:0 0 0 2px white;transform:translateY(-2px)}
+.panel-drop-indicator::before,.panel-drop-indicator::after{content:'';position:absolute;top:-3px;width:10px;height:10px;background:var(--teal);border-radius:50%}.panel-drop-indicator::before{left:-3px}.panel-drop-indicator::after{right:-3px}
+.overview-panel{padding:0}.overview-content>.section-line h3{font-size:20px;font-weight:650;margin:0}
+.response-detail-panel>.domain-content{padding:15px 16px 18px}.small-domain-content .root-key{font-size:13px;margin-bottom:8px}.step-family{font-size:13px;color:var(--muted);margin:0 0 10px}
+.rail-panel{display:block;padding:0;overflow:visible}.rail-panel>.domain-cap{padding:8px 15px}.rail-panel>.domain-cap h2{font-size:16px}
+.rail-panel>.domain-content{display:block;padding:0 19px 5px}.rail-section{min-width:0}.rail-section+.rail-section{border-top:1px solid var(--line)}
+.rail-section>summary{display:flex;align-items:center;gap:8px;list-style:none;min-height:45px;padding:11px 0;color:var(--text);font-size:14px;font-weight:650;cursor:pointer}
+.rail-section>summary h3{font-size:14px;font-weight:650;margin:0}.rail-section>summary::-webkit-details-marker{display:none}.rail-section>summary::marker{content:''}
+.rail-section>summary::before{content:'▸';width:12px;flex:none;color:var(--accent)}.rail-section[open]>summary::before{content:'▾'}
+.rail-section-content{min-width:0;padding-bottom:16px}.rail-section-content>.field-label{margin-top:14px}.rail-section-content>.field-label:first-child{margin-top:3px}
+.rail-section-content>.control-block:first-child{margin-top:2px}.rail-section-content>.control-block:last-child{margin-bottom:0}.rail-section-content>.note:last-child{margin-bottom:0}
+.guide[data-panel] .guide-content{padding:0}
+/* Compact signal controls retain exact values and endpoint labels. */
+.wave-header{gap:8px 16px;margin-bottom:10px;align-items:center}.wave-title{flex:1 1 180px}.wave-title h2{font-size:18px}
+.signal-controls{gap:12px;flex:2 1 390px}.signal-control .control-top{gap:2px 6px;min-height:28px}.signal-control .control-top>label{font-size:12px}
+.signal-control .signal-value{font-size:12px}.signal-control .signal-value input{font-size:13px;padding:3px 5px;width:86px}
+.signal-control input[type=range]{display:block;height:16px;margin:2px 0 0}.signal-control .range-ends{font-size:11px;line-height:1.3;margin:2px 0 0}
+.wave-panel>.domain-content>.wave-legend{margin-bottom:10px}
+@media(max-width:940px) and (min-width:901px){.science-column>.response-detail-panel{grid-column:1/-1}}
+@media(max-width:700px){.science-column{grid-template-columns:minmax(0,1fr)}.science-column>.response-detail-panel{grid-column:1/-1}}
+@media(max-width:600px){[data-panel]>.domain-cap{padding:8px 12px}.frequency-panel>.domain-cap h2{flex-basis:calc(100% - 105px)}.frequency-panel>.domain-cap .curve-switches{order:2;flex-basis:100%}.rail-panel>.domain-content{padding:0 18px 5px}.response-detail-panel>.domain-content{padding:15px 12px}.panel-actions>button{width:32px;height:32px}.panel-actions>.panel-toggle{width:auto}.signal-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex-basis:100%}.signal-control .control-top{flex-wrap:wrap}.signal-control .signal-value input{width:82px}.wave-header{gap:10px}.guide-content{grid-template-columns:1fr}}
+@media(pointer:coarse){.signal-control input[type=range]{height:24px}.signal-control .signal-value input{min-height:32px}}
+/* Family guidance and frequency readouts follow the digital filter simulator. */
+.rail-section-content>#family-note{font-size:13px;line-height:1.6;color:var(--muted);margin:9px 0 0}
+.frequency-panel>.domain-content{padding:18px 22px 20px}
+.frequency-panel .plot-heading{gap:10px;margin-bottom:8px}
+.frequency-panel .plot-heading h3{font-size:16px;font-weight:650;margin:0}
+.frequency-panel .plot-heading h3 span{font-size:13px;font-weight:400;color:var(--muted);margin-left:4px}
+.frequency-panel .plot-heading select{font-size:13px;font-weight:400;padding:7px 8px}
+.frequency-panel .inline-controls{display:flex;align-items:center;gap:13px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.frequency-panel .inline-controls select{padding:5px 6px}
+.frequency-panel .plot-legend{gap:8px 19px;margin:8px 0 3px}
+.frequency-panel .legend-line{width:23px}
+.frequency-panel .probe-strip{display:flex;gap:10px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel-alt);border:1px solid #e4e9ee;border-radius:7px;padding:9px 12px;font-size:13px;color:var(--muted);margin:16px 0 0}
+.frequency-panel .probe-strip>label{display:flex;gap:8px;align-items:center}
+.frequency-panel .probe-strip input{padding:4px 5px;width:82px;font-size:13px}
+.frequency-panel .probe-strip strong{font-family:"MOS Mono",monospace;color:var(--accent);font-size:13px;font-weight:400;margin-left:5px}
+.frequency-panel .secondary-heading{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
+.frequency-panel .note{font-size:13px;line-height:1.6;color:var(--muted);margin:9px 0 0}
+@media(max-width:1150px){.frequency-panel>.domain-content{padding:17px}}
+@media(max-width:600px){.frequency-panel>.domain-content{padding:15px 12px}.frequency-panel .inline-controls{gap:10px}.frequency-panel .plot-legend{gap:7px 12px}.frequency-panel .probe-strip{gap:9px 14px}}
 </style>
 </head>
 <body>
   <header class="page-banner"><div class="banner-wrap">
     <div class="banner-copy"><h1>Analog Filter Designer</h1><p class="banner-subtitle">Shape the passband, set the stopband, and see the tradeoffs in real time.<span class="banner-credit">Conceptualized by Adelson Chua</span></p></div>
-    <a class="banner-link" href="#guide">Filter guide</a>
   </div></header>
   <main class="site-shell">
     <section class="readout-frame" aria-label="Current filter design results">
@@ -335,18 +393,15 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
         <div class="metric"><span>Transition ratio</span><strong id="metric-transition">—</strong><small>Tightest adjacent band-edge ratio</small></div>
       </div>
     </section>
-    <nav id="family-buttons" class="family-buttons" aria-label="Filter family">
-      <button type="button" data-family="butterworth" aria-pressed="true">Butterworth</button>
-      <button type="button" data-family="chebyshev1" aria-pressed="false">Chebyshev I</button>
-      <button type="button" data-family="chebyshev2" aria-pressed="false">Chebyshev II</button>
-      <button type="button" data-family="elliptic" aria-pressed="false">Elliptic</button>
-      <button type="button" data-family="bessel" aria-pressed="false">Bessel</button>
-    </nav>
     <div class="workbench">
       <aside class="control-rail" aria-label="Filter design controls">
-        <section class="panel rail-panel">
-          <h2>Design specifications</h2>
-          <div class="settings-section">
+        <section id="settings-panel" class="panel rail-panel">
+          <div class="domain-cap"><h2>Filter settings</h2></div>
+          <div class="domain-content">
+          <details class="rail-section" data-sidebar-section="design" open><summary><h3>Filter design</h3></summary><div class="rail-section-content">
+            <label class="field-label" for="family">Filter family</label>
+            <select id="family" aria-describedby="family-note"><option value="butterworth">Butterworth</option><option value="chebyshev1">Chebyshev I</option><option value="chebyshev2">Chebyshev II</option><option value="elliptic">Elliptic</option><option value="bessel">Bessel</option></select>
+            <p id="family-note" class="note">A maximally flat passband gives a smooth, monotonic response.</p>
             <label class="field-label" for="response-type">Response type</label>
             <select id="response-type"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option><option value="bandstop">Band-stop</option></select>
             <label class="field-label spaced" for="order-mode">Choose the order</label>
@@ -357,10 +412,9 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
               <div class="range-ends"><span>1</span><span>12</span></div>
             </div>
             <p id="order-help" class="note">The lowest supported order that meets both band specifications is selected automatically.</p>
-          </div>
-          <div class="settings-section"><h3>Band edges</h3><div id="edge-controls"></div><p class="note">Enter Hz or SI notation, such as 1k, 2.5 kHz, or 1M. Drag the edge markers on the magnitude plot to adjust the bands.</p></div>
-          <div class="settings-section">
-            <h3>Loss &amp; rejection</h3>
+          </div></details>
+          <details class="rail-section" data-sidebar-section="bands" open><summary><h3>Band edges</h3></summary><div class="rail-section-content"><div id="edge-controls"></div></div></details>
+          <details class="rail-section" data-sidebar-section="loss" open><summary><h3>Loss &amp; rejection</h3></summary><div class="rail-section-content">
             <div class="control-block">
               <div class="control-top"><label id="rp-label" for="rp-exact">Passband loss · Aₚ</label><span class="signal-value"><input id="rp-exact" type="number" min="0.1" max="5" step="0.1" value="1"><span>dB</span></span></div>
               <input id="rp-range" type="range" min="0.1" max="5" step="0.1" value="1" aria-label="Maximum passband loss in decibels">
@@ -371,34 +425,39 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
               <input id="rs-range" type="range" min="20" max="100" step="1" value="40" aria-label="Minimum stopband attenuation in decibels">
               <div class="range-ends"><span>20 dB</span><span>100 dB</span></div>
             </div>
-          </div>
+          </div></details>
           <p id="validation-error" class="message error" role="alert" hidden></p>
+          </div>
         </section>
       </aside>
-      <div class="science-column">
-        <section class="panel overview-panel" aria-label="Selected filter family">
-          <div class="section-line"><h2 id="family-title">Butterworth</h2><span class="badge">Continuous-time · s = j2πf</span></div>
-          <p id="family-note" class="family-note">A smooth, maximally flat magnitude response in the passband.</p>
+      <div id="science-column" class="science-column">
+        <section id="transfer-panel" data-panel="transfer" class="panel overview-panel" aria-label="Selected filter family">
+          <div class="domain-cap"><h2>Transfer function</h2></div>
+          <div class="domain-content overview-content">
+          <div class="section-line"><h3 id="family-title">Butterworth</h3><span class="badge">Continuous-time · s = j2πf</span></div>
           <h3 class="transfer-heading">Current transfer function <span id="transfer-order"></span></h3>
           <div id="family-equation" class="equation transfer-equation" role="math" aria-label="Current filter transfer function"></div>
           <p id="transfer-scale" class="equation-note transfer-scale"></p>
           <p class="equation-note"><span class="zero-key">Green: zero factors</span> · <span class="pole-key">Blue: pole factors</span>. Values use 6 significant digits; plots use full precision. Select a family to inspect its function.</p>
+          </div>
         </section>
-        <section class="panel frequency-panel" aria-label="Interactive frequency response">
-          <div class="domain-cap"><span>Frequency domain</span><div class="curve-switches"><label class="check-label"><input id="compare" type="checkbox"> Compare families</label><label class="check-label"><input id="show-mask" type="checkbox" checked> Specification mask</label></div></div>
+        <section id="frequency-panel" data-panel="frequency" class="panel frequency-panel" aria-label="Interactive frequency response">
+          <div class="domain-cap"><h2>Frequency response</h2><div class="curve-switches"><label class="check-label"><input id="compare" type="checkbox"> Compare families</label></div></div>
           <div class="domain-content">
-            <div class="plot-heading"><h3>Magnitude <span>dB</span></h3><label class="secondary-label" for="magnitude-view">Y-axis <select id="magnitude-view"><option value="full">Full response</option><option value="passband">Passband detail</option></select></label><output id="magnitude-readout" class="plot-readout"></output></div>
-            <svg id="magnitude-plot" class="frequency-plot" tabindex="0" role="group" aria-label="Magnitude response. Click to set the probe. Drag a band edge to edit its frequency. Left and right arrow keys move the probe."></svg>
-            <div class="probe-toolbar"><label for="probe-exact">Probe frequency</label><span class="signal-value"><input id="probe-exact" class="frequency-entry" type="text" value="1k" spellcheck="false" autocomplete="off" aria-label="Probe frequency in hertz"><span>Hz</span></span><input id="probe-range" type="range" min="0" max="1000" step="1" value="500" aria-label="Probe frequency on a logarithmic scale"></div>
-            <p class="note plot-help">Drag an edge to reshape the filter; click to probe. Ctrl + wheel zooms; double-click restores the range. Shaded areas violate the band targets.</p>
-            <div class="plot-heading secondary-heading"><label class="secondary-label" for="secondary-view">Inspect <select id="secondary-view"><option value="phase">Phase</option><option value="groupdelay">Group delay</option></select></label><output id="secondary-readout" class="plot-readout"></output></div>
-            <svg id="secondary-plot" class="frequency-plot" tabindex="0" role="group" aria-label="Phase or group-delay response with a shared frequency probe. Left and right arrow keys move the probe."></svg>
+            <div class="plot-heading"><h3>Magnitude <span>dB</span></h3><div class="inline-controls"><select id="magnitude-view" aria-label="Magnitude range"><option value="full">Full response</option><option value="passband">Passband zoom</option></select></div></div>
             <div id="plot-legend" class="plot-legend"></div>
+            <svg id="magnitude-plot" class="frequency-plot" tabindex="0" role="group" aria-label="Magnitude response. Click to set the probe. Drag a band edge to edit its frequency. Left and right arrow keys move the probe."></svg>
+            <div class="probe-strip"><label for="probe-exact">Probe <span class="signal-value"><input id="probe-exact" class="frequency-entry" type="text" value="1k" spellcheck="false" autocomplete="off" aria-label="Probe frequency in hertz"><span>Hz</span></span></label><span>Gain <strong id="probe-gain">—</strong></span><span>Phase <strong id="probe-phase">—</strong></span><span>Local slope <strong id="probe-slope">—</strong></span></div>
+            <p id="probe-context" class="note" hidden></p>
+            <p class="note plot-help">Drag P or S to move a band edge; click to probe. Ctrl + wheel zooms; double-click restores the range. Green marks passbands; pink marks stopband levels above the rejection target.</p>
+            <div class="plot-heading secondary-heading"><h3 id="secondary-title">Phase <span>degrees</span></h3><select id="secondary-view" aria-label="Secondary response plot"><option value="phase">Phase response</option><option value="groupdelay">Group delay</option></select></div>
+            <svg id="secondary-plot" class="frequency-plot" tabindex="0" role="group" aria-label="Phase or group-delay response with a shared frequency probe. Left and right arrow keys move the probe."></svg>
+            <p id="secondary-note" class="note"></p>
             <div id="comparison-wrap" class="comparison-wrap" hidden><table id="comparison-table"><caption>Families under the same specifications</caption><thead><tr><th scope="col">Family</th><th scope="col">Order</th><th scope="col">Pass loss</th><th scope="col">Stop attenuation</th><th scope="col">Result</th></tr></thead><tbody id="comparison-body"></tbody></table></div>
           </div>
         </section>
-        <section id="wave-panel" class="panel wave-panel" aria-label="Live sinusoidal input and output">
-          <div class="domain-cap"><span>Time domain · sinusoidal steady state</span><span id="wave-family" class="cap-note">Butterworth</span></div>
+        <section id="wave-panel" data-panel="wave" class="panel wave-panel" aria-label="Live sinusoidal input and output">
+          <div class="domain-cap"><h2>Sinusoidal response</h2><span id="wave-family" class="cap-note">Butterworth</span></div>
           <div class="domain-content">
             <div class="wave-header">
               <div class="wave-title"><h2 id="wave-title">A sinusoid through the filter</h2></div>
@@ -416,14 +475,14 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
             <p id="wave-note" class="note">Four periods after settling, anchored at t = 0. Frequency is shared with the Bode probe; the output follows the selected filter.</p>
           </div>
         </section>
-        <div id="lower-grid" class="lower-grid">
-          <section class="panel roots-panel" aria-label="Poles and zeros of the selected filter">
-            <div class="domain-cap"><span>Pole–zero map</span><span class="root-key"><span class="pole-key">× Poles</span><span class="zero-key">○ Zeros</span></span></div>
-            <div class="small-domain-content"><svg id="poles-plot" class="detail-plot" role="img" aria-label="Selected filter poles and zeros in the complex s-plane"></svg><p id="poles-note" class="note"></p></div>
+          <section id="poles-panel" data-panel="poles" class="panel roots-panel response-detail-panel" aria-label="Poles and zeros of the selected filter">
+            <div class="domain-cap"><h2>Pole–zero map</h2></div>
+            <div class="domain-content small-domain-content"><div class="root-key"><span class="pole-key">× Poles</span><span class="zero-key">○ Zeros</span></div><svg id="poles-plot" class="detail-plot" role="img" aria-label="Selected filter poles and zeros in the complex s-plane"></svg><p id="poles-note" class="note"></p></div>
           </section>
-          <section id="step-panel" class="panel step-panel" aria-label="Unit step response">
-            <div class="domain-cap"><span>Step response</span><span id="step-family" class="cap-note"></span></div>
-            <div class="small-domain-content">
+          <section id="step-panel" data-panel="step" class="panel step-panel response-detail-panel" aria-label="Unit step response">
+            <div class="domain-cap"><h2>Step response</h2></div>
+            <div class="domain-content small-domain-content">
+              <p id="step-family" class="step-family"></p>
               <div id="step-legend" class="plot-legend step-legend" aria-label="Step response traces"></div>
               <svg id="step-plot" class="detail-plot" role="img" aria-label="Filter output after a unit step input"></svg>
               <div id="step-comparison-wrap" class="step-comparison-wrap" hidden><table>
@@ -435,12 +494,11 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
               <p class="note step-metrics-note">Overshoot is relative to the final value and is undefined when that value is zero. Settling uses ±2% of the final value, or ±0.02 for a zero final value. Peak and overshoot cover the displayed window; settling times are approximate.</p>
             </div>
           </section>
-        </div>
-        <details id="guide" class="panel guide">
-          <summary>Understanding the filter families</summary>
-          <div class="guide-content">
+        <section id="guide" data-panel="guide" data-collapsed="true" class="panel guide">
+          <div class="domain-cap"><h2>Understanding the filter families</h2></div>
+          <div class="domain-content"><div class="guide-content">
             <section><h3>Start with the bands</h3><p>The passband loss sets the largest allowed reduction from 0 dB. The stopband attenuation sets the smallest required rejection. The space between the passband and stopband edges is the transition band.</p><p>Select minimum order to meet those specifications, or set an order to explore what it can achieve. A higher order usually sharpens the transition and adds phase shift.</p><p>Compare families overlays their frequency, sinusoidal, and step responses under the same settings. The pole–zero map and transfer function follow the selected family.</p><p>Focus a plot and use Left/Right to move the probe. Focus an edge marker to move that edge instead. Shift increases the step. Use +/− to zoom and Home to restore the full frequency range.</p></section>
-            <section><h3>Read the response</h3><p>The shaded specification mask marks forbidden response levels. Select Passband detail on the magnitude Y-axis to examine ripple. The frequency probe links magnitude to phase or group delay. Group delay describes how phase changes with frequency.</p><p>For band-pass and band-stop designs, the low-pass prototype is transformed into a filter with twice as many poles. The order readout gives the actual number of poles.</p><p>The model supports prototype orders 1–12, or up to 24 poles for band filters. A status message identifies specifications beyond that limit.</p></section>
+            <section><h3>Read the response</h3><p>Green shading marks the passbands, with dashed lines showing the loss limits. Pink shading marks stopband levels above the rejection target. Select Passband zoom to examine ripple. The frequency probe links magnitude to phase or group delay. Group delay describes how phase changes with frequency.</p><p>For band-pass and band-stop designs, the low-pass prototype is transformed into a filter with twice as many poles. The order readout gives the actual number of poles.</p><p>The model supports prototype orders 1–12, or up to 24 poles for band filters. A status message identifies specifications beyond that limit.</p></section>
             <section class="wave-guide"><h3>Follow a sinusoid</h3><p>For x(t) = A sin(2πft), the settled output is y(t) = A|H(j2πf)| sin(2πft + φ), where φ is in radians. The sinusoid keeps its frequency while its amplitude and phase change.</p><p>The input-frequency controls and Bode probe select the same frequency. Changing the filter or signal controls redraws four periods on a shared voltage scale. Input amplitude spans 0.1–5 V peak. Compare families overlays all five outputs with the same colors and line styles as the Bode plots. The table gives each output's peak voltage, magnitude in dB, and phase in degrees at the shared frequency. The selected family has a heavier trace and highlighted row. With comparison off, this panel shows the selected family alone. At a transmission zero, that family's output is flat at zero and its phase is undefined.</p></section>
             <div class="guide-table-wrap"><table class="family-guide"><thead><tr><th scope="col">Family</th><th scope="col">Magnitude behavior</th><th scope="col">Characteristic tradeoff</th></tr></thead><tbody>
               <tr><th scope="row">Butterworth</th><td>Maximally flat passband; monotonic stopband.</td><td>A smooth general-purpose response.</td></tr>
@@ -452,11 +510,10 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
             <section class="wave-guide"><h3>Compare the transient response</h3><p>The unit step jumps from 0 to 1 at t = 0. Compare families shows five outputs on common time and amplitude axes. Each row reports the final value, sampled peak, overshoot relative to the final value, and approximate 2% settling time. High-pass and band-pass outputs settle near zero. Percentage overshoot is undefined for a zero final value; a small nonzero final value can produce a large percentage.</p><p>The time window follows the slowest response and extends until a bound on the remaining transient fits within the settling band. A settling time is reported only after this bound confirms the tail stays in the band. Very narrow resonant bands can require a shorter window to resolve their oscillations; the plot and unresolved readouts identify this limit.</p></section>
             <section class="wave-guide"><h3>Read the current transfer function</h3><p>H(s) follows the Bode simulator's pole/zero form: gain K multiplies the green zero factors divided by the blue pole factors. A real pole or zero uses (1 + s/ω₀). A conjugate pair uses (1 + 2ζs/ω₀ + (s/ω₀)²), where ζ is its damping ratio. Imaginary-axis zero pairs use (1 + (s/ω₀)²). The equation shows the actual values of ω₀ and 2ζ for the current design, with angular frequencies in rad/s.</p><p>Origin zeros use s/ωref, and K includes that normalization. Repeated factors are shown as powers. The gain and factors are calculated after the selected frequency transformation and update with the family, response type, order, and specifications. For frequency response, substitute s = j2πf.</p><p>Every family is scaled to the requested passband loss at the passband edge. A stopband target can change automatic order; in fixed order, it changes the coefficients of Chebyshev II and elliptic filters.</p></section>
             <p class="guide-limit">These are ideal analog transfer functions. Component tolerances, amplifier bandwidth, saturation, and noise depend on the eventual circuit implementation. Band-stop designs retain both requested passband edges. Automatic order is the minimum for this fixed mapping.</p>
-          </div>
-        </details>
+          </div></div>
+        </section>
       </div>
     </div>
-    <footer><span class="footer-mark" aria-hidden="true"></span><span>An interactive view of ideal continuous-time filters. Frequencies are in Hz; pole and zero coordinates use rad/s.</span></footer>
   </main>
   <script>/* Analog filter prototypes and exact continuous-time responses.
  * Frequencies supplied by the UI are Hz; returned roots are rad/s.
@@ -915,6 +972,130 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
   return {describe,describeBode,numberText,factorText};
 });
 </script>
+  <script>/* Analog workspace panels use the digital simulator's movable, collapsible layout. */
+(function(root){
+  'use strict';
+  const storageKey='analog-filter-designer-panel-layout-v1';
+  function create(){
+    const column=document.querySelector('.science-column');
+    if(!column)return null;
+    const panels=Array.from(column.children).filter(node=>node.matches('[data-panel]'));
+    const sidebarSections=Array.from(document.querySelectorAll('.rail-section[data-sidebar-section]'));
+    const entries=new Map(),live=document.createElement('div');
+    live.className='sr-only';live.setAttribute('role','status');live.setAttribute('aria-live','polite');column.after(live);
+    let active=null,autoFrame=0,restore=null;
+    try{const stored=JSON.parse(localStorage.getItem(storageKey));if(stored?.version===1)restore=stored;}catch(_error){/* Layout remains usable when storage is unavailable. */}
+    const order=()=>Array.from(column.children).filter(node=>node.matches('[data-panel]'));
+    const title=entry=>entry.heading.textContent.trim();
+    function getState(){return {version:1,order:order().map(panel=>panel.dataset.panel),collapsed:Object.fromEntries(Array.from(entries,([key,entry])=>[key,entry.body.hidden])),sidebarSections:Object.fromEntries(sidebarSections.map(section=>[section.dataset.sidebarSection,section.open]))};}
+    function announce(message){live.textContent=message;}
+    function save(){try{localStorage.setItem(storageKey,JSON.stringify(getState()));}catch(_error){/* Private browsing and storage quotas do not block controls. */}}
+    function changed(reason){save();refresh();document.dispatchEvent(new CustomEvent('filter-panels-change',{detail:{reason,...getState()}}));}
+    function refresh(){
+      for(const entry of entries.values()){
+        const name=title(entry),closed=entry.body.hidden;
+        entry.panel.classList.toggle('panel-collapsed',closed);
+        entry.toggleIcon.textContent=closed?'▸':'▾';entry.toggleLabel.textContent=closed?'Expand':'Collapse';entry.toggle.setAttribute('aria-expanded',String(!closed));
+        entry.toggle.setAttribute('aria-label',`${closed?'Expand':'Collapse'} ${name}`);entry.toggle.title=`${closed?'Expand':'Collapse'} ${name}`;
+        entry.head.setAttribute('aria-label',`Move ${name} panel`);
+      }
+    }
+    function move(entry,destination){
+      const current=order(),from=current.indexOf(entry.panel),to=Math.max(0,Math.min(current.length-1,destination));
+      if(from===to)return;
+      const others=current.filter(panel=>panel!==entry.panel);column.insertBefore(entry.panel,others[to]||null);
+      changed('reorder');entry.head.focus({preventScroll:true});announce(`${title(entry)} moved to position ${to+1} of ${current.length}.`);
+    }
+    function attach(panel,key){
+      const heading=panel.querySelector(':scope > .domain-cap h2'),head=panel.querySelector(':scope > .domain-cap'),body=panel.querySelector(':scope > .domain-content');
+      if(!heading||!head||!body)return;
+      if(!body.id)body.id=`${panel.id||key+'-panel'}-body`;
+      const controls=document.createElement('div');controls.className='panel-actions';
+      const toggle=document.createElement('button');toggle.type='button';toggle.className='panel-toggle';toggle.setAttribute('aria-controls',body.id);
+      const toggleIcon=document.createElement('span'),toggleLabel=document.createElement('span');toggleIcon.className='panel-toggle-icon';toggleIcon.setAttribute('aria-hidden','true');toggleLabel.className='panel-toggle-label';toggle.append(toggleIcon,toggleLabel);
+      const entry={panel,heading,head,body,toggle,toggleIcon,toggleLabel};entries.set(key,entry);
+      body.hidden=typeof restore?.collapsed?.[key]==='boolean'?restore.collapsed[key]:panel.dataset.collapsed==='true';
+      toggle.addEventListener('click',()=>{body.hidden=!body.hidden;changed('collapse');announce(`${title(entry)} ${body.hidden?'collapsed':'expanded'}.`);});
+      controls.append(toggle);
+      head.classList.add('panel-movable-header');head.tabIndex=0;head.setAttribute('role','group');head.title='Drag the title bar to reorder, or focus it and use Arrow Up / Down, Home, or End.';
+      const help=document.createElement('span');help.className='sr-only';help.id=`${panel.id}-move-help`;help.textContent='Drag this title bar to reorder the panel. With the title bar focused, Arrow Up and Arrow Down move one position. Home and End move to the first or last position. Escape cancels a drag.';head.setAttribute('aria-describedby',help.id);entry.suppressClick=false;
+      head.addEventListener('keydown',event=>{
+        if(event.target!==head)return;
+        const current=order(),index=current.indexOf(panel),destinations={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:current.length-1};
+        if(Object.hasOwn(destinations,event.key)){event.preventDefault();move(entry,destinations[event.key]);}
+      });
+      head.addEventListener('pointerdown',event=>{
+        if(event.button!==0||active)return;
+        const interactive=event.target.closest('button,input,select,textarea,option,label,a,summary,[contenteditable],[tabindex],[role="button"],[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[role="combobox"],[role="menuitem"],[role="link"],[data-no-panel-drag]');
+        if(interactive&&interactive!==head)return;
+        active={entry,id:event.pointerId,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,moving:false,target:null,after:false};
+        head.setPointerCapture(event.pointerId);
+      });
+      head.addEventListener('pointermove',event=>{
+        if(active?.id!==event.pointerId)return;
+        active.x=event.clientX;active.y=event.clientY;
+        if(!active.moving&&Math.hypot(active.x-active.startX,active.y-active.startY)<6)return;
+        if(!active.moving){active.moving=true;entry.panel.classList.add('panel-dragging');document.body.classList.add('panel-drag-active');autoFrame=requestAnimationFrame(autoScroll);}
+        event.preventDefault();updateDrop();
+      });
+      head.addEventListener('pointerup',event=>{if(active?.id===event.pointerId)finishDrag(true);});
+      head.addEventListener('pointercancel',event=>{if(active?.id===event.pointerId)finishDrag(false);});
+      head.addEventListener('lostpointercapture',event=>{if(active?.entry===entry&&active.id===event.pointerId)finishDrag(false);});
+      head.addEventListener('click',event=>{if(entry.suppressClick){event.preventDefault();event.stopPropagation();entry.suppressClick=false;}},true);
+      controls.append(help);
+      head.append(controls);
+      new MutationObserver(refresh).observe(heading,{childList:true,subtree:true,characterData:true});
+    }
+    const indicator=document.createElement('div');indicator.className='panel-drop-indicator';indicator.hidden=true;indicator.setAttribute('aria-hidden','true');document.body.append(indicator);
+    function updateDrop(){
+      if(!active?.moving)return;
+      let target=null,distance=Infinity;
+      for(const panel of order()){
+        if(panel===active.entry.panel)continue;
+        const rect=panel.getBoundingClientRect(),dx=Math.max(rect.left-active.x,0,active.x-rect.right),dy=Math.max(rect.top-active.y,0,active.y-rect.bottom),score=dx*dx+dy*dy;
+        if(score<distance){distance=score;target={panel,rect};}
+      }
+      if(!target)return;
+      const {panel,rect}=target,after=active.y>rect.top+rect.height/2;
+      active.target=panel;active.after=after;
+      indicator.hidden=false;indicator.style.left=`${rect.left}px`;indicator.style.width=`${rect.width}px`;indicator.style.top=`${after?rect.bottom:rect.top}px`;
+    }
+    function autoScroll(){
+      if(!active?.moving)return;
+      const margin=65,rate=active.y<margin?-Math.min(18,(margin-active.y)/3):active.y>innerHeight-margin?Math.min(18,(active.y-innerHeight+margin)/3):0;
+      if(rate){window.scrollBy(0,rate);updateDrop();}
+      autoFrame=requestAnimationFrame(autoScroll);
+    }
+    function finishDrag(commit){
+      const dragState=active;if(!dragState)return;active=null;cancelAnimationFrame(autoFrame);autoFrame=0;
+      const {entry,moving,target,after,id}=dragState;entry.panel.classList.remove('panel-dragging');document.body.classList.remove('panel-drag-active');indicator.hidden=true;
+      if(entry.head.hasPointerCapture(id))entry.head.releasePointerCapture(id);
+      if(moving){
+        entry.suppressClick=true;
+        if(commit&&target){
+          const others=order().filter(panel=>panel!==entry.panel),destination=others.indexOf(target)+(after?1:0);move(entry,destination);
+        }else announce('Panel move canceled.');
+        entry.head.focus({preventScroll:true});
+        setTimeout(()=>{entry.suppressClick=false;},0);
+      }
+    }
+    for(const panel of panels)attach(panel,panel.dataset.panel);
+    for(const section of sidebarSections){
+      const key=section.dataset.sidebarSection;section.open=typeof restore?.sidebarSections?.[key]==='boolean'?restore.sidebarSections[key]:true;
+      section.addEventListener('toggle',()=>changed('sidebar-section'));
+    }
+    if(Array.isArray(restore?.order)){
+      const known=new Map(panels.map(panel=>[panel.dataset.panel,panel])),seen=new Set();
+      for(const key of restore.order)if(known.has(key)&&!seen.has(key)){column.append(known.get(key));seen.add(key);}
+      for(const panel of panels)if(!seen.has(panel.dataset.panel))column.append(panel);
+    }
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&active){event.preventDefault();finishDrag(false);}});
+    refresh();document.dispatchEvent(new CustomEvent('filter-panels-change',{detail:{reason:'restore',...getState()}}));
+    return {getState};
+  }
+  root.FilterPanels={create,storageKey};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
   <script>/* Live controls and SVG views. The numerical model uses continuous-time rad/s. */
 (function () {
   'use strict';
@@ -922,11 +1103,11 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
   const M = globalThis.FilterModel;
   const TAU = 2 * Math.PI;
   const families = {
-    butterworth: {name:'Butterworth', color:'#7b1113', dash:'', note:'A flat passband with a smooth, monotonic transition. Increasing the order makes the transition steeper.', equation:'|H(jΩ)|² = 1 / (1 + ε² Ω²ⁿ)'},
-    chebyshev1: {name:'Chebyshev I', color:'#2568ad', dash:'8 3', note:'Equal ripple in the passband buys a sharper transition. The stopband falls monotonically.', equation:'|H(jΩ)|² = 1 / (1 + ε² Tₙ²(Ω))'},
-    chebyshev2: {name:'Chebyshev II', color:'#287a48', dash:'3 3', note:'A smooth passband and equal ripple in the stopband. Transmission zeros create deep rejection notches.', equation:'|H(jΩ)|² = 1 / (1 + 1 / [εₛ² Tₙ²(Ωₛ / Ω)])'},
-    elliptic: {name:'Elliptic', color:'#8053a3', dash:'10 3 2 3', note:'Ripple in both bands gives the sharpest transition for a given order. Inspect the delay and step response to see the tradeoff.', equation:'|H(jΩ)|² = 1 / (1 + ε² Rₙ²(Ω))'},
-    bessel: {name:'Bessel', color:'#986a2f', dash:'12 5', note:'Maximally flat group delay near zero frequency preserves low-pass waveform shape. Rejection develops more gradually.', equation:'H(s) = θₙ(0) / θₙ(s / ω₀)'}
+    butterworth: {name:'Butterworth', color:'#7b1113', dash:'', note:'A maximally flat passband gives a smooth, monotonic response.', equation:'|H(jΩ)|² = 1 / (1 + ε² Ω²ⁿ)'},
+    chebyshev1: {name:'Chebyshev I', color:'#2568ad', dash:'8 3', note:'Passband ripple gives a sharper transition with a monotonic stopband.', equation:'|H(jΩ)|² = 1 / (1 + ε² Tₙ²(Ω))'},
+    chebyshev2: {name:'Chebyshev II', color:'#287a48', dash:'3 3', note:'A smooth passband combines with stopband ripple and deep rejection notches.', equation:'|H(jΩ)|² = 1 / (1 + 1 / [εₛ² Tₙ²(Ωₛ / Ω)])'},
+    elliptic: {name:'Elliptic', color:'#8053a3', dash:'10 3 2 3', note:'Ripple in both bands gives the sharpest transition for a given order.', equation:'|H(jΩ)|² = 1 / (1 + ε² Rₙ²(Ω))'},
+    bessel: {name:'Bessel', color:'#986a2f', dash:'12 5', note:'Flat group delay near DC preserves low-pass waveform shape with a gradual rolloff.', equation:'H(s) = θₙ(0) / θₙ(s / ω₀)'}
   };
   const defaults = {
     lowpass: {fp:1000, fs:2000}, highpass: {fp:2000, fs:1000},
@@ -940,6 +1121,7 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
   const round = (v,n=3) => Number(v.toPrecision(n));
   const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num = (v,n=2) => Number.isFinite(v) ? v.toFixed(n).replace('-', '−') : (v === -Infinity ? '−∞' : '—');
+  const plotVisible = id => !$(id).closest('[hidden]') && $(id).getClientRects().length > 0;
   function freq(v, unit=true, digits=4) {
     const scale = v >= 1e6 ? 1e6 : v >= 1e3 ? 1e3 : 1;
     return `${round(v/scale,digits)}${unit?' ':''}${scale===1e6?'M':scale===1e3?'k':''}${unit?'Hz':''}`;
@@ -954,10 +1136,10 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     return match ? Number(match[1]) * ({'':1,k:1e3,K:1e3,M:1e6,m:.001}[match[2]]) : NaN;
   }
   function edges() {
-    if (state.type==='lowpass') return [{key:'fp',label:'Passband edge · fₚ',symbol:'fₚ',pass:true},{key:'fs',label:'Stopband edge · fₛ',symbol:'fₛ',pass:false}];
-    if (state.type==='highpass') return [{key:'fs',label:'Stopband edge · fₛ',symbol:'fₛ',pass:false},{key:'fp',label:'Passband edge · fₚ',symbol:'fₚ',pass:true}];
+    if (state.type==='lowpass') return [{key:'fp',label:'Passband edge · fₚ',symbol:'P',pass:true},{key:'fs',label:'Stopband edge · fₛ',symbol:'S',pass:false}];
+    if (state.type==='highpass') return [{key:'fs',label:'Stopband edge · fₛ',symbol:'S',pass:false},{key:'fp',label:'Passband edge · fₚ',symbol:'P',pass:true}];
     const keys = state.type==='bandpass' ? ['fs1','fp1','fp2','fs2'] : ['fp1','fs1','fs2','fp2'];
-    return keys.map(key=>({key,pass:key[1]==='p',label:`${key[1]==='p'?'Passband':'Stopband'} ${key[2]==='1'?'lower':'upper'} · f${key[1]==='p'?'ₚ':'ₛ'}${key[2]==='1'?'₁':'₂'}`,symbol:`f${key[1]==='p'?'ₚ':'ₛ'}${key[2]==='1'?'₁':'₂'}`}));
+    return keys.map(key=>({key,pass:key[1]==='p',label:`${key[1]==='p'?'Passband':'Stopband'} ${key[2]==='1'?'lower':'upper'} · f${key[1]==='p'?'ₚ':'ₛ'}${key[2]==='1'?'₁':'₂'}`,symbol:`${key[1]==='p'?'P':'S'}${key[2]==='1'?'₁':'₂'}`}));
   }
   function error(message, field) {
     $('validation-error').textContent = `${message} Plots retain the last valid design.`;
@@ -995,7 +1177,7 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     }
     $('order-control').hidden=state.mode!=='fixed';
     $('rp-label').textContent=['chebyshev1','elliptic'].includes(state.family)?'Passband ripple · Rₚ':'Maximum passband loss · Rₚ';
-    document.querySelectorAll('#family-buttons [data-family]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.family===state.family)));
+    $('family').value=state.family;
   }
   function update(change, field) {
     const next={...state,...change};
@@ -1053,7 +1235,7 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     $('family-title').textContent=f.name;
     $('family-note').textContent=f.note;
     drawTransfer();
-    $('lower-grid').classList.toggle('comparing',$('compare').checked);
+    $('science-column').classList.toggle('comparing',$('compare').checked);
     $('metric-order').textContent=current.actualOrder;
     $('order-note').textContent=state.type.startsWith('band')?`${current.order}-pole prototype · band transform doubles order`:`${state.mode==='auto'?'Automatic':'Fixed'} continuous-time order`;
     $('metric-pass').textContent=`${num(current.passLoss)} dB`;
@@ -1126,20 +1308,26 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     return [{lo,hi:state.fp1,pass:true},{lo:state.fs1,hi:state.fs2,pass:false},{lo:state.fp2,hi,pass:true}];
   }
   function drawFrequency() {
+    const response=M.response(current,probe);
+    $('probe-exact').value=freq(probe,false,6);
+    $('probe-gain').textContent=`${num(response.db)} dB`;
+    $('probe-phase').textContent=Number.isFinite(response.phase)?`${num(response.phase,1)}°`:'—';
+    $('probe-slope').textContent=Number.isFinite(response.slope)?`${num(response.slope,1)} dB/dec`:'—';
+    $('probe-context').hidden=!$('compare').checked;
+    $('probe-context').textContent=`Probe measurements describe the selected ${families[state.family].name} filter. The probe also sets the shared sinusoidal input frequency.`;
+    if(!plotVisible('magnitude-plot')) {drawWave(response);return;}
     const detail=$('magnitude-view').value==='passband';
-    const g=dimensions('magnitude-plot',310,25), ylo=detail?-Math.max(2,state.rp*1.6):-Math.max(60,state.rs+20), yhi=detail?.25:5;
+    const g=dimensions('magnitude-plot',window.matchMedia('(max-width: 600px)').matches?270:285,25), ylo=detail?-Math.max(2,state.rp*1.6):-Math.max(60,state.rs+20), yhi=detail?.25:5;
     const axes=freqGrid(g,ylo,yhi); const {x,y}=axes;
     geometry['magnitude-plot']={...g,x,y};
     let h=`<defs><clipPath id="mag-clip"><rect x="${g.l}" y="${g.t}" width="${g.w-g.r-g.l}" height="${g.b-g.t}"/></clipPath></defs>`;
-    if($('show-mask').checked) {
-      for(const b of bands()) {
-        const left=clamp(x(b.lo),g.l,g.w-g.r),right=clamp(x(b.hi),g.l,g.w-g.r),limit=b.pass?state.rp:state.rs;
-        if(right<=left) continue;
-        const boundary=clamp(y(-limit),g.t,g.b);
-        h+=`<rect x="${left}" y="${b.pass?boundary:g.t}" width="${right-left}" height="${b.pass?g.b-boundary:boundary-g.t}" fill="#fcf0f0"/>`;
-        if(y(-limit)>=g.t&&y(-limit)<=g.b)h+=line(left,y(-limit),right,y(-limit),b.pass?'pass-limit':'stop-limit');
-        if(right-left>65) h+=text((left+right)/2,g.t-8,b.pass?'Passband':'Stopband','middle',`class="band-label"`);
-      }
+    for(const b of bands()) {
+      const left=clamp(x(b.lo),g.l,g.w-g.r),right=clamp(x(b.hi),g.l,g.w-g.r),limit=b.pass?state.rp:state.rs;
+      if(right<=left) continue;
+      const boundary=clamp(y(-limit),g.t,g.b);
+      h+=`<rect class="specification-mask" data-band="${b.pass?'passband':'stopband'}" x="${left}" y="${g.t}" width="${right-left}" height="${(b.pass?g.b:boundary)-g.t}" fill="${b.pass?'#e6f2e980':'#fcf0f0'}"/>`;
+      if(y(-limit)>=g.t&&y(-limit)<=g.b)h+=line(left,y(-limit),right,y(-limit),b.pass?'pass-limit':'stop-limit');
+      if(right-left>65) h+=text((left+right)/2,g.t-8,b.pass?'Passband':'Stopband','middle',`class="band-label"`);
     }
     h+=axes.html;
     const drawOrder=samples.slice().sort((a,b)=>(a.design.specs.family===state.family)-(b.design.specs.family===state.family));
@@ -1148,24 +1336,20 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
       const f=families[s.design.specs.family];
       h+=`<path d="${path(s.values,x,y,'db')}" class="response-curve" stroke="${f.color}" stroke-width="${s.design===current?2.8:1.7}" ${s.design===current?'':`stroke-dasharray="${f.dash}" opacity=".8"`}/>`;
     }
-    const response=M.response(current,probe);
     h+=line(x(probe),g.t,x(probe),g.b,'probe-line');
     if(Number.isFinite(response.db)) h+=`<circle cx="${x(probe)}" cy="${y(response.db)}" r="4.5" class="probe-dot"/>`;
     h+='</g>';
-    for(const [i,e] of edges().entries()) {
-      const xx=x(state[e.key]),yy=g.t+13+(e.pass?0:27),color=e.pass?'#287a48':'#986a2f';
-      h+=`<g class="edge-marker" data-edge="${e.key}" role="slider" tabindex="0" aria-label="${e.label}" aria-valuemin="1" aria-valuemax="1000000" aria-valuenow="${state[e.key]}" aria-valuetext="${freq(state[e.key])}"><title>${e.label}: ${freq(state[e.key])}. Drag or use arrow keys.</title>${line(xx,g.t,xx,g.b,'edge-guide',`stroke="${color}"`)}<rect class="edge-hit" x="${xx-15}" y="${yy-12}" width="30" height="25" rx="5" fill="white" stroke="${color}"/>${text(xx,yy+5,e.symbol,'middle',`style="fill:${color};font-weight:650"`)}</g>`;
+    for(const e of edges()) {
+      const xx=x(state[e.key]),yy=g.t+12+(e.pass?0:25),color=e.pass?'#287a48':'#7b1113',half=state.type.startsWith('band')?14:10;
+      h+=`<g class="edge-marker" data-edge="${e.key}" role="slider" tabindex="0" aria-label="${e.symbol}: ${e.label}" aria-valuemin="1" aria-valuemax="1000000" aria-valuenow="${state[e.key]}" aria-valuetext="${freq(state[e.key])}"><title>${e.symbol}: ${e.label} at ${freq(state[e.key])}. Drag or use arrow keys.</title>${line(xx,g.t,xx,g.b,'edge-guide',`stroke="${color}"`)}<rect class="edge-hit" x="${xx-half}" y="${yy-11}" width="${half*2}" height="22" rx="2" fill="${color}" stroke="${color}"/>${text(xx,yy+4,e.symbol,'middle','style="fill:white;font-weight:650"')}</g>`;
     }
     $('magnitude-plot').innerHTML=h;
-    $('magnitude-readout').textContent=`${num(response.db)} dB · slope ${num(response.slope,1)} dB/dec`;
-    $('probe-exact').value=freq(probe,false,6);
-    $('probe-range').value=clamp((Math.log10(probe)-view.lo)/(view.hi-view.lo)*1000,0,1000);
     drawSecondary(response);
     drawWave(response);
   }
   function drawSecondary(response) {
     const delay=$('secondary-view').value==='groupdelay';
-    const g=dimensions('secondary-plot',195),key=delay?'groupDelay':'phase';
+    const g=dimensions('secondary-plot',185),key=delay?'groupDelay':'phase';
     const selected=samples.find(s=>s.design===current);
     const values=( $('compare').checked?samples:[selected]).flatMap(s=>s.values.map(v=>v[key])).filter(Number.isFinite);
     let lo,hi,scale=1,unit='°';
@@ -1177,7 +1361,6 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     } else {lo=Math.min(-45,Math.floor(Math.min(...values)/45)*45);hi=Math.max(0,Math.ceil(Math.max(...values)/45)*45);}
     const a=freqGrid(g,lo,hi),y=v=>a.y(v*scale);geometry['secondary-plot']={...g,x:a.x,y};
     let h=`<defs><clipPath id="secondary-clip"><rect x="${g.l}" y="${g.t}" width="${g.w-g.l-g.r}" height="${g.b-g.t}"/></clipPath></defs>${a.html}`;
-    h+=text(g.l,g.t-8,delay?`Group delay (${unit})`:'Phase (degrees)','start');
     h+='<g clip-path="url(#secondary-clip)">';
     for(const s of samples) {
       const f=families[s.design.specs.family];
@@ -1186,12 +1369,17 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     h+=line(a.x(probe),g.t,a.x(probe),g.b,'probe-line');
     if(Number.isFinite(response[key])) h+=`<circle cx="${a.x(probe)}" cy="${y(response[key])}" r="4" class="probe-dot"/>`;
     h+='</g>';$('secondary-plot').innerHTML=h;
-    $('secondary-readout').textContent=delay?time(response.groupDelay):`${num(response.phase,1)}°`;
+    $('secondary-title').innerHTML=delay?`Group delay <span>${unit}</span>`:'Phase <span>degrees</span>';
+    const reading=Number.isFinite(response[key])?(delay?`group delay ${time(response.groupDelay)}`:`phase ${num(response.phase,1)}°`):`${delay?'group delay':'phase'} is undefined at this frequency`;
+    $('secondary-note').textContent=`${families[state.family].name} at ${freq(probe)}: ${reading}. ${delay?'Group delay is −dφ/dω, expressed in time units.':'Unwrapped phase can include full cycles; gaps separate jumps at response zeros.'}`;
+    $('secondary-plot').setAttribute('aria-label',`${delay?'Group delay':'Phase'} response with a shared frequency probe. Left and right arrow keys move the probe.`);
   }
   function drawWave(response=M.response(current,probe)) {
     // The scheduled design render supplies a consistent comparison set.
     if(needsDesign)return;
     const compare=$('compare').checked;
+    $('wave-family').textContent=compare?'All five families':families[state.family].name;
+    if(!plotVisible('wave-plot'))return;
     const waveDesigns=compare?designs:[current];
     const outputs=waveDesigns.map(design=>{
       const r=design===current?response:M.response(design,probe);
@@ -1219,7 +1407,6 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
       const info=families[o.design.specs.family],selected=o.design===current;
       return `<span${selected?' class="selected-wave-key"':''}>${key(info.color,selected?'':info.dash,selected?2.8:2)}${compare?info.name:'Output y(t)'}</span>`;
     }).join('');
-    $('wave-family').textContent=compare?'All five families':families[state.family].name;
     $('wave-title').textContent=compare?'One input, five filter outputs':'A sinusoid through the filter';
     $('wave-readout').textContent=compare?`Shared input: ${volts(amplitude)} peak at ${freq(probe)}`:`Output ${volts(signal.outputAmplitude)} peak · ${signal.phaseDefined?`phase ${num(signal.phaseDegrees,1)}°`:'phase undefined at a transmission zero'}`;
     const phase=signal.phaseRadians,term=phase<0?'−':'+';
@@ -1239,6 +1426,7 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     if(document.activeElement!==$('wave-amplitude-exact')&&!$('wave-amplitude-exact').hasAttribute('aria-invalid'))$('wave-amplitude-exact').value=amplitude;
   }
   function drawPoles() {
+    if(!plotVisible('poles-plot'))return;
     const g=dimensions('poles-plot',255,25), roots=current.poles.concat(current.zeros);
     const ref=state.type==='lowpass'||state.type==='highpass'?state.fp:Math.sqrt(state.fp1*state.fp2),unit=TAU*ref;
     const maxX=Math.max(...roots.map(p=>Math.abs(p.re/unit)),.5)*1.18;
@@ -1294,9 +1482,11 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     $('transfer-scale').textContent=`Angular frequencies use ω₀ = 2πf₀ and are shown in rad/s.${origin?` Origin factors use s / ${FilterTransfer.numberText(transfer.referenceAngularFrequency)}; the gain includes this normalization.`:''}`;
   }
   function drawStep() {
-    const compare=$('compare').checked, g=dimensions('step-plot',compare?300:255,25);
+    const compare=$('compare').checked;
     $('step-comparison-wrap').hidden=!compare;
     $('step-family').textContent=compare?'All five families · unit input':`${families[state.family].name} · unit input`;
+    if(!plotVisible('step-plot'))return;
+    const g=dimensions('step-plot',compare?300:255,25);
     if(!stepData?.series.length||stepData.series.some(s=>s.samples.some(v=>!Number.isFinite(v.y)))) {
       $('step-plot').innerHTML=text(g.w/2,100,'Step response unavailable for this design.');
       $('step-legend').innerHTML='';$('step-comparison-body').innerHTML='';
@@ -1373,8 +1563,7 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
       else setProbe(probe*factor);
     });
   }
-  $('family-buttons').addEventListener('click',event=>{const b=event.target.closest('[data-family]');if(b)update({family:b.dataset.family});});
-  document.querySelector('.banner-link').addEventListener('click',()=>{$('guide').open=true;});
+  $('family').addEventListener('change',event=>{if(!update({family:event.target.value},event.target))event.target.value=state.family;});
   $('response-type').addEventListener('change',event=>{
     customView=false;
     state={...state,type:event.target.value,...defaults[event.target.value]};
@@ -1389,7 +1578,6 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     });
   }
   $('compare').addEventListener('change',()=>schedule(true));
-  $('show-mask').addEventListener('change',drawFrequency);
   $('magnitude-view').addEventListener('change',drawFrequency);
   $('secondary-view').addEventListener('change',drawFrequency);
   const commitProbe=event=>{
@@ -1400,7 +1588,6 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
   $('probe-exact').addEventListener('change',commitProbe);
   $('probe-exact').addEventListener('blur',commitProbe);
   $('probe-exact').addEventListener('keydown',event=>{if(event.key==='Enter')event.target.blur();});
-  $('probe-range').addEventListener('input',event=>setProbe(10**(view.lo+Number(event.target.value)/1000*(view.hi-view.lo))));
   function waveError(message,field) {
     $('wave-error').hidden=false;$('wave-error').textContent=message;field.setAttribute('aria-invalid','true');
   }
@@ -1423,11 +1610,21 @@ input{accent-color:var(--accent);min-width:0}input[type=range]{width:100%;height
     clearWaveError(input);amplitude=Number(input.value);drawWave();
   });
   $('wave-amplitude').addEventListener('input',event=>{clearWaveError($('wave-amplitude-exact'));amplitude=Number(event.target.value);$('wave-amplitude-exact').value=amplitude;drawWave();});
-  let resizeFrame=0;
-  const observer=new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(current)render(false);});});
-  observer.observe($('magnitude-plot').parentElement);
+  document.addEventListener('filter-panels-change',()=>{if(current)schedule();});
+  const widths=new WeakMap();
+  const observer=new ResizeObserver(entries=>{
+    let changed=false;
+    for(const entry of entries){
+      const width=entry.contentRect.width,previous=widths.get(entry.target);
+      widths.set(entry.target,width);
+      if(width>0&&(previous===undefined||Math.abs(width-previous)>.5))changed=true;
+    }
+    if(changed&&current)schedule();
+  });
+  document.querySelectorAll('.science-column > [data-panel] > .domain-content').forEach(body=>observer.observe(body));
   edgeControls();update({});
 })();
 </script>
+  <script>FilterPanels.create();</script>
 </body>
 </html>
