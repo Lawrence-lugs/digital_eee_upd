@@ -4,6 +4,8 @@ project:
     - "*.qmd"
     - pages/**/*.qmd  
   post-render:
+    - cp static_apps/madeline_datapath_explorer.html _site/
+    - cp static_apps/madeline-simulator.html _site/
     - cp static_apps/transistor_fabrication.html _site/
     - cp static_apps/transistor_fabrication_v2.html _site/
     - cp static_apps/bjt_characterization.html _site/
@@ -126,6 +128,11 @@ website:
             text: Timer Peripheral Simulator
           - href: serial_communications_protocol_simulator.html
             text: Serial Communications Protocol Simulator
+          - text: ADEL Processor Extension
+          - href: madeline_datapath_explorer.html
+            text: MADELINE Datapath Explorer
+          - href: madeline-simulator.html
+            text: MADELINE Processor Simulator
           - text: Hardware for Machine Learning
           - href: systolic_array_simulator.html
             text: Systolic Array Simulator

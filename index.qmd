@@ -658,6 +658,36 @@ include-in-header:
       </div>
     </section>
 
+    <section class="tool-group" data-topic="advanced" aria-labelledby="adel-processor-extension">
+      <h3 id="adel-processor-extension" class="text-xl font-bold text-gray-800 mb-5">ADEL Processor Extension</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+        <a href="madeline_datapath_explorer.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
+                  hover:shadow-md hover:border-red-300 transition-all group">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/madeline_datapath_explorer.png" alt="" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">MADELINE Datapath Explorer</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Compare the ADEL and MADELINE datapaths and trace arithmetic, register comparisons, memory access, and function calls.</p>
+          </div>
+        </a>
+
+        <a href="madeline-simulator.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
+                  hover:shadow-md hover:border-red-300 transition-all group">
+          <div class="simulator-preview">
+            <img src="static_apps/snapshots/madeline-simulator.png" alt="" width="1280" height="720"
+                 loading="lazy" decoding="async">
+          </div>
+          <div class="p-6">
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">MADELINE Processor Simulator</h4>
+            <p class="text-sm text-gray-500 leading-relaxed">Write and run MADELINE assembly programs and explore how 16-bit instructions operate on 8-bit data, registers, and memory.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
     <section class="tool-group" data-topic="advanced" aria-labelledby="advanced-computer-architecture">
       <h3 id="advanced-computer-architecture" class="text-xl font-bold text-gray-800 mb-5">Advanced Computer Architecture</h3>
       <img class="tool-category-banner" src="static_apps/snapshots/197va.gif" alt="Advanced Computer Architecture" width="1582" height="822" loading="lazy" decoding="async">
