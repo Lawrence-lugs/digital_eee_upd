@@ -843,27 +843,27 @@ include-in-header:
           </div>
         </a>
 
-        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <a href="lenet_simulator.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md hover:border-red-300 transition-all group">
           <div class="simulator-preview">
-            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+            <img src="static_apps/snapshots/lenet_simulator.png" alt="" width="1280" height="720"
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2">End-to-end CNN Inference Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">End-to-end CNN Inference Simulator</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Follow an image through convolution, activation, pooling, and classification to see how a CNN produces a prediction.</p>
           </div>
-        </article>
+        </a>
 
-        <article class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <a href="cnn_training_simulator.html" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-md hover:border-red-300 transition-all group">
           <div class="simulator-preview">
-            <img src="static_apps/snapshots/under-construction.svg" alt="Under Construction" width="1280" height="720"
+            <img src="static_apps/snapshots/cnn_training_simulator.png" alt="" width="1280" height="720"
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2">Browser-based CNN Training</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Browser-based CNN Training</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Train a small CNN in the browser and explore how learning rate, batch size, and training epochs affect loss and accuracy.</p>
           </div>
-        </article>
+        </a>
       </div>
     </section>
     </div>

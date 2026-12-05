@@ -4,6 +4,8 @@ project:
     - "*.qmd"
     - pages/**/*.qmd  
   post-render:
+    - cp static_apps/lenet_simulator.html _site/
+    - cp static_apps/cnn_training_simulator.html _site/
     - cp static_apps/madeline_datapath_explorer.html _site/
     - cp static_apps/madeline-simulator.html _site/
     - cp static_apps/transistor_fabrication.html _site/
@@ -138,6 +140,10 @@ website:
             text: Systolic Array Simulator
           - href: convolution_simulator.html
             text: Convolution Simulator
+          - href: lenet_simulator.html
+            text: End-to-end CNN Inference Simulator
+          - href: cnn_training_simulator.html
+            text: Browser-based CNN Training
           - text: Semiconductor Fundamentals
           - href: diode_characterization.html
             text: Diode Characterization
