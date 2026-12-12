@@ -1,0 +1,263 @@
+---
+title: "8. From a Processor to a Computer System"
+description: "Follow a button press through a running program, turn bytes into text, pictures and sound, and use a sensor to control a fan."
+---
+
+Return to the [ADEL workspace in Chapter 7](07-programs-and-algorithms.qmd#practice). Load **Pushbuttons**, choose **Run** and hold down `PB3`. ADEL reads **8** from `R2`, writes **4** to `R3`, and the display shows **04**. Which part of the system decided that the fourth button should give you those two digits?
+
+Pause the program. On the line that starts with `button3:`, change the last number from 4 to 24. Keep the label so the branch can still find it. What will the two-digit hexadecimal display show when you run the program and press `PB3` again?
+
+::: {.callout-note title="Check your prediction" collapse="true"}
+The pushbuttons still put `0000 1000` in `R2`. The program still finds a 1 in bit 3. Your new instruction puts decimal 24 in `R3`, which is `0001 1000` in binary.
+
+The display reads each group of four bits as a hexadecimal digit. It draws **1** on the left and **8** on the right. The LED bank would light the two center LEDs for exactly the same byte.
+:::
+
+That small change lets you see three distinct jobs. The **input interface** gives each button a bit position. The **program** decides which value to write. The **output interface** gives those bits a visible effect.
+
+Your phone also turns a touch into a choice. Tap a photo and the screen fills with color. Tap a voice message and you hear a friend. How far can we get in explaining both effects with the circuits we already know?
+
+## Where does the processor fit?
+
+Consider what happens when you type a letter into a document. You can see it on the screen almost immediately. Yet if you close the editor before saving, you might lose that letter. Where was it?
+
+The keyboard detects a key press. A controller receives the keyboard's report and makes the event available to software. The operating system and the editor use the keyboard layout and modifier keys to interpret the event. Holding Shift can turn an `a` into an `A`.
+
+The processor executes the instructions that update your document. As in ADEL, its registers hold the values used in a calculation. A larger computer can also **load** values from main memory and **store** results back there. An address selects a location, much as a register number selected a register in Chapter 5.
+
+| Where the information lives | What you might find there while typing |
+|:--|:--|
+| Processor registers | The current character code and a position in the document |
+| Main memory (RAM) | The editor's instructions and your working copy of the document |
+| Persistent storage, such as an SSD | The last saved copy of the file |
+
+A computer can already draw the new letter from the working copy. Saving the document also records the change in persistent storage. Ordinary registers and RAM need power to retain their contents. The saved file survives a power cycle.
+
+Our ADEL design keeps its program in instruction memory and its working values in four eight-bit registers. Those four bytes were enough to generate Fibonacci numbers. Let's see how far they would take us in a text editor.
+
+<!-- Adapt lecture 8, slides 4–10 and 35, into a system diagram. Trace a keystroke through a controller to working memory, registers and the display. Use a second arrow to show saving the file. -->
+
+## How many bytes does it take to write 12?
+
+If you wrote `ADDI R3, R0, 12` with `R0` cleared, the register would hold `0000 1100`. We can use that value in a calculation. An editor needs the characters `1` and `2` in sequence.
+
+A **character encoding** gives us a way to represent text as numbers. ASCII assigns codes to 128 characters, including letters, digits and control characters. The table shows the seven-bit codes in eight-bit bytes with a leading zero.
+
+| Character | Decimal code | Hexadecimal code | Bits |
+|:--:|:--:|:--:|:--:|
+| `A` | 65 | `0x41` | `0100 0001` |
+| `B` | 66 | `0x42` | `0100 0010` |
+| `0` | 48 | `0x30` | `0011 0000` |
+| `1` | 49 | `0x31` | `0011 0001` |
+| `2` | 50 | `0x32` | `0011 0010` |
+| `9` | 57 | `0x39` | `0011 1001` |
+
+The digit codes follow one another. That gives us a useful trick for displaying a calculation. Divide 12 by 10, using the method from Chapter 7. The quotient is 1 and the remainder is 2. Add the code for `0` to each digit.
+
+- The tens digit gives $48 + 1 = 49$, or `0x31`.
+- The units digit gives $48 + 2 = 50$, or `0x32`.
+
+The text `12` therefore takes two bytes. You just used a division algorithm and two additions to do part of the work behind a print statement.
+
+How would you type `ñ` or an emoji? **Unicode** assigns numbers called *code points* to characters from many writing systems and to symbols. **UTF-8** encodes each code point in one to four bytes. It preserves the one-byte ASCII codes for `1` and `2`.
+
+### Turn an A into a B
+
+Select `A` and find its byte in the table above. Can you turn it into `B`? Count how many bits you have to change. Then select 🙂 and compare its storage requirement with ADEL's entire register file.
+
+```{=html}
+<iframe class="computing-interactive" src="files/text-bytes.html" title="Inspect and edit UTF-8 bytes" loading="lazy"></iframe>
+```
+
+[Open the text experiment in a new tab](files/text-bytes.html){target="_blank" rel="noopener"}
+
+::: {.callout-note title="Check your bit changes" collapse="true"}
+Change the last two bits of `0100 0001` from `01` to `10` to make `B`. Even a change of one in the code can flip several bits. The single emoji 🙂 uses four UTF-8 bytes, as many bytes as all four ADEL registers combined.
+:::
+
+## How does a character become a picture?
+
+Choose a different font in an editor. The shape of the letter changes while its code stays the same. A font supplies the shapes, and drawing software turns them into a grid of colored dots called **pixels**.
+
+A photograph uses pixels too. In one common format, each pixel has three bytes, one each for red, green and blue light. Each **RGB** component ranges from 0 to 255.
+
+| Red | Green | Blue | Bytes in hexadecimal | Color |
+|:--:|:--:|:--:|:--:|:--|
+| 0 | 0 | 0 | `00 00 00` | Black |
+| 255 | 0 | 0 | `FF 00 00` | Red |
+| 0 | 255 | 0 | `00 FF 00` | Green |
+| 0 | 0 | 255 | `00 00 FF` | Blue |
+| 255 | 255 | 0 | `FF FF 00` | Yellow |
+| 255 | 255 | 255 | `FF FF FF` | White |
+
+### Make a color out of bits
+
+Start with black. Turn on the bit with weight 128 in red. Predict the color when you set the same bit in green. Compare your result with the first target, `#808000`.
+
+```{=html}
+<iframe class="computing-interactive" src="files/rgb-color.html" title="Mix RGB colors and match a target" loading="lazy"></iframe>
+```
+
+[Open the color mixer in a new tab](files/rgb-color.html){target="_blank" rel="noopener"}
+
+### Paint directly into pixel memory
+
+With three bytes per pixel, ADEL's registers can hold one complete pixel and one extra byte. Even a tiny $4 \times 4$ picture needs $16 \times 3 = 48$ bytes.
+
+Imagine storing each row from left to right, starting at byte 0. The first row uses bytes 0 through 11. The next row begins at byte 12. Where would you find the green component of the **first pixel on the second row**?
+
+```{=html}
+<iframe class="computing-interactive" src="files/pixel-memory.html" title="Paint pixels and edit individual bytes in memory" loading="lazy"></iframe>
+```
+
+[Open the pixel editor in a new tab](files/pixel-memory.html){target="_blank" rel="noopener"}
+
+Select byte 13. Flip its most significant bit and watch the pixel change. Now restore the example and halve all the values. The top-left pixel changes from `(200, 100, 40)` to `(100, 50, 20)`. Your eyes may perceive a different change in brightness from the numerical factor of two.
+
+For a $100 \times 100$ picture, the raw pixel data takes **30,000 bytes**. A processor can load a few bytes, change them, store them back and repeat. That is the same loop structure you programmed in Chapter 7.
+
+Each pixel in this example can change independently. What if many arithmetic circuits worked on different pixels at once? A **graphics processing unit** (GPU) can run many such calculations in parallel. That makes it useful when a game has to draw a new picture many times each second.
+
+## What would a voice message look like in memory?
+
+A picture has a color for each position. A recording has a value for each **instant we measure**. Both can live in the same memory. What changes is how the system interprets their bytes.
+
+Sound changes the air pressure at the microphone. The microphone converts those changes into an electrical signal. An **analog-to-digital converter** (ADC) measures the signal at regular intervals. Each measurement produces a *sample*.
+
+Two design choices shape the recording.
+
+- The **sampling rate** tells us how often to measure. At 8,000 samples per second, the time between measurements is $1/8000$ second, or 0.125 milliseconds.
+- The **bit depth** tells us how many bits we have for each sample. With three bits, we can choose among eight levels. Choosing a level for each measurement is called *quantization*.
+
+Suppose we use three-bit two's complement. Our values range from $-4$ to $+3$. We could store four consecutive samples like this.
+
+| Time (ms) | Signed value | Bits |
+|:--:|:--:|:--:|
+| 0.000 | $-2$ | `110` |
+| 0.125 | $0$ | `000` |
+| 0.250 | $3$ | `011` |
+| 0.375 | $1$ | `001` |
+
+On playback, the system supplies each value at the correct time. A **digital-to-analog converter** (DAC) and its associated circuitry produce an electrical signal. An amplifier and speaker turn that signal back into sound.
+
+### Hear the samples
+
+Play the sine wave at eight bits. Keep the frequency and sampling rate fixed. Change the bit depth to two and listen again. Can you hear what happened to the smooth curve? Draw your own wave to find out how its shape affects the sound.
+
+```{=html}
+<iframe class="computing-interactive" src="files/waveform-sound.html" title="Draw a waveform and hear its quantized samples" loading="lazy" allow="autoplay"></iframe>
+```
+
+[Open the sound experiment in a new tab](files/waveform-sound.html){target="_blank" rel="noopener"}
+
+A wave that repeats 440 times per second has a frequency of 440 Hz. The sampling rate tells us how often the converter measures that wave. At 8,000 samples per second, we get about 18 samples per cycle. Doubling the sampling rate gives us about 36 samples per cycle at the same pitch.
+
+How much space would a ten-second message take? Suppose we use eight bits per sample, one channel, and 8,000 samples per second.
+
+$$
+8{,}000\ \frac{\text{samples}}{\text{second}} \times
+1\ \frac{\text{byte}}{\text{sample}} \times
+10\ \text{seconds} = 80{,}000\ \text{bytes}.
+$$
+
+That total covers the uncompressed samples. An audio file also needs information such as its sampling rate and number of channels. A compressed recording uses a different encoding to reduce the storage and transmission requirements.
+
+## How do the bytes reach a friend?
+
+Press Send. Your phone now has to deliver those bytes to another computer. The receiving phone needs to know where each message starts, how to interpret its fields and how to handle errors.
+
+A **communication protocol** sets the rules for that exchange. For example, a Wi-Fi interface encodes data in a radio signal. A receiver recovers the transmitted bits. Controllers handle timing and signaling, while software uses the protocols to get the data to the right application.
+
+The keyboard we started with also follows a protocol. A USB keyboard reports key actions to a USB controller. The computer can use the same USB connection for a microphone because the controller can handle different kinds of transfers. The keyboard sends reports about keys, while the microphone sends a sequence of audio samples.
+
+<!-- Adapt lecture 8, slides 29–35, into a diagram that follows a voice message from a microphone through the ADC, memory and network to the receiving phone's DAC and speaker. -->
+
+## Can a program cool a room?
+
+A display gives you something to see. A speaker gives you something to hear. Can software also make something **move**?
+
+Imagine replacing ADEL's pushbuttons with a temperature sensor and its display with a fan controller. We'll use a simple interface that rounds the temperature to whole degrees Celsius. Each degree corresponds to one count. The program reads the count and writes a single control bit. A driver circuit supplies power to the motor when that bit is 1.
+
+Suppose the room reaches 29 °C. The sensor reports `0001 1101`. Our program should run the fan above 28 °C, so it subtracts `0001 1100`. The positive result, `0000 0001`, tells us to turn the fan on. Which branch instruction from Chapter 6 would select that path?
+
+::: {.callout-note title="Follow the decision through ADEL" collapse="true"}
+Assume the sensor supplies the count in `R2` and the driver reads bit 0 of `R3`. This sketch describes the connections we would build for this example.
+
+```text
+ANDI R0, R0, 0
+poll:
+SUBI R1, R2, 28
+BGT  R1, on
+ADDI R3, R0, 0
+BEQ  R0, poll
+on:
+ADDI R3, R0, 1
+BEQ  R0, poll
+```
+
+`BGT` takes the branch when the signed difference in `R1` is positive. Our sensor readings range from 15 through 40, so every difference fits in eight signed bits. If the reading equals 28, the program writes zero.
+:::
+
+### Give the fan a memory
+
+A sensor near the threshold might report 29, 28, 29, 28 in quick succession. With our first program the fan keeps switching on and off.
+
+Try a second rule. Turn on above 28 °C and turn off below 26 °C. Between those limits, including both endpoints, keep the previous command. Engineers call this behavior **hysteresis**.
+
+Select **Remember the last command**. Run one pass at 29 °C, then another at 27 °C. Reset the fan and run a pass at 27 °C again. How can two identical readings produce different results?
+
+```{=html}
+<iframe class="computing-interactive" src="files/sensor-controller.html" title="Read a temperature and test two fan control programs" loading="lazy"></iframe>
+```
+
+[Open the fan controller in a new tab](files/sensor-controller.html){target="_blank" rel="noopener"}
+
+At 27 °C, the output depends on the **state** you learned about in Chapter 5. With the fan already running, the stored command stays at 1. After a reset, it stays at 0. You saw the same idea in the pushbutton program when you let the display keep its last selection.
+
+## Check your knowledge {#practice}
+
+Choose **Follow a keystroke**. At each stop, predict where the information goes next. Which component reports the key press? Where does the computer keep the picture that the display reads?
+
+Then select **Open the tower**. Find the processor, memory and a controller. Explain how the three work together when you type a letter.
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="Computer System Explorer">
+  <div class="lab-tools">
+    <strong>Computer System Explorer</strong>
+    <a href="../../computer-system-explorer.html" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../computer-system-explorer.html" title="Computer System Explorer" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+## From one bit to a computer system
+
+Look at the fan again. You can now explain what happens between a change in temperature and the first turn of a blade.
+
+Chapter 1 gave us a way to write 29 in binary. Chapter 2 gave us gates to test conditions. In Chapter 3, we built the arithmetic to subtract 28. The selectors from Chapter 4 direct the result, and the registers from Chapter 5 remember it.
+
+In Chapter 6 you connected those circuits into a processor. In Chapter 7 you gave it a program. Connect that processor to a sensor, a motor driver and a power source, and your program can act on the world around you.
+
+**You can now design both sides of that connection.** What would you have the processor sense? Which bits would you give the program, and what should happen when it writes its answer?
+
+::: {.callout-note title="Epilogue · Where could we take our processor next?" collapse="true"}
+Think back to the image editor. To change a million pixels, would you build more arithmetic units or make it faster to fetch the pixels? The answer depends on where the processor spends its time.
+
+One approach uses parallel units to process several pixels at once. Another overlaps the stages of successive instructions in a *pipeline*. Both can improve **throughput**, the amount of work a system finishes per second. Keeping data close to the units that use it can also save energy.
+
+Architects can even add instructions for operations that programs use often. [Arm's introduction to matrix operations](https://newsroom.arm.com/blog/scalable-matrix-extension) shows how this idea applies to grids of numbers in image processing and machine learning.
+
+These choices bring us back to the question you faced when you built ADEL. Which jobs should the hardware perform directly, and which should a programmer express as a sequence of simpler instructions?
+:::
+
+::: {.vcc-nextprev}
+
+[← 7. Programs, Algorithms, and I/O](07-programs-and-algorithms.qmd){.vcc-prev}
+[Return to the course overview →](index.qmd){.vcc-next}
+
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```

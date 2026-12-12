@@ -1,0 +1,389 @@
+---
+title: "3. Binary Arithmetic: Building an Adder"
+description: "Add and subtract fixed-width binary values, interpret two's complement, and derive an arithmetic circuit from logic gates."
+---
+
+Can two switches add? Put a 1 on both inputs of an OR gate and its output is 1. Put the same inputs into a calculator and you get 2. In binary, that answer is `10`.
+
+Look again at those two digits. The rightmost 0 belongs in the current column. The 1 is a **carry** into the next column. If we give the circuit a wire for each digit, we have room for the answer.
+
+In Chapter 2 we turned a truth table into gates. We can do that twice, once for each output. By the end of this chapter, you will be able to trace `92 + 21` through a circuit and make that same circuit subtract.
+
+## Addition still works one column at a time
+
+Start at the rightmost column, just as you would on paper. Here `+` means arithmetic addition. The first column has only four possible input combinations.
+
+| Addition | Binary result | Bit written in this column | Carry into the next column |
+|:--|:--:|:--:|:--:|
+| $0+0$ | `0` | 0 | 0 |
+| $0+1$ | `1` | 1 | 0 |
+| $1+0$ | `1` | 1 | 0 |
+| $1+1$ | `10` | 0 | 1 |
+
+Read the bottom row aloud as “write zero, carry one.” Now move left. The next column has room for two more bits **and** the carry you just produced.
+
+If all three inputs are 1, the total is three, or `11` in binary. Write 1 in that column and carry 1 to the next.
+
+### Worked example: 92 + 21
+
+Return to the calculation from Chapter 1. Line up the two eight-bit numbers so that bits with the same weight share a column.
+
+```text
+      01011100     92
+    + 00010101     21
+    ----------
+      01110001    113
+```
+
+Number the columns from the right, starting at 0. At bit 2, both operands have a 1. That starts a chain of carries.
+
+| Bit | Two bits plus the incoming carry | Write | Carry left |
+|:--:|:--|:--:|:--:|
+| 2 | $1+1+0=2$ | 0 | 1 |
+| 3 | $1+0+1=2$ | 0 | 1 |
+| 4 | $1+1+1=3$ | 1 | 1 |
+| 5 | $0+0+1=1$ | 1 | 0 |
+
+Look at bit 5. Both numbers have a 0 there. **The carry alone turns that output bit on.** The complete result is `01110001`, the pattern for 113 that we sent with eight lamps in Chapter 1.
+
+Every column did the same job. This means we can design the circuit for one column and use copies for all the others.
+
+## Subtraction needs a way to say “negative”
+
+Before we choose the gates, try a design challenge. Your calculator also has a minus key. Could we use an adder to handle both keys? Recall a familiar rule from arithmetic.
+
+$$
+A-B=A+(-B).
+$$
+
+If we find a bit pattern that behaves like $-B$ when added, we can subtract using addition. **Two's complement** gives us exactly that pattern.
+
+First choose a width. Eight bits give us 256 patterns. As unsigned numbers they cover 0 through 255. To include negatives in the same space, we divide those patterns into two groups.
+
+| First bit | Eight-bit patterns | Signed values |
+|:--:|:--|:--|
+| 0 | `00000000` through `01111111` | 0 through 127 |
+| 1 | `10000000` through `11111111` | −128 through −1 |
+
+### The sign is part of the value
+
+How could a 1 in the leftmost position make a number negative? Give the most significant bit a **negative weight**. In eight bits, that weight becomes $-128$. Every other bit keeps its usual weight. Let $b_i$ stand for the bit at position $i$.
+
+$$
+\text{value}=-128b_7+64b_6+32b_5+16b_4+8b_3+4b_2+2b_1+b_0.
+$$
+
+Take `10001111`. The last four bits contribute 15. The leftmost bit contributes $-128$, giving $-128+15=-113$.
+
+Now read it as unsigned. The leftmost bit contributes $+128$, so the value is $128+15=143$. **The wires carry the same eight bits in both cases.** The program determines which interpretation to use.
+
+## Making a negative number: Invert and add one
+
+To find the opposite of a number, **invert every bit and add 1**. Keep the chosen width. The opposite must fit the signed range for the result to be valid.
+
+Try it on 113. Start with the same pattern you built in Chapter 1.
+
+```text
+       01110001     +113
+       10001110     Invert every bit
+     + 00000001     Add one
+     ----------
+       10001111     -113
+```
+
+Why does this work? Add the original pattern to its inverse. Each column contains exactly one 1, so their sum is `11111111`. Add one more and a carry travels all the way across the byte.
+
+```text
+     11111111
+   + 00000001
+   ----------
+   1 00000000
+```
+
+The eight result bits all read zero. That is exactly what we want when we add a number to its opposite.
+
+For $n$ bits, inversion changes an unsigned value $x$ to $2^n-1-x$. Adding 1 gives $2^n-x$ before we keep the lowest $n$ bits. In this example, $256-113=143$, the pattern we just read as −113.
+
+### Reading a negative pattern
+
+Suppose a program gives you `10001111` in eight-bit two's complement. Its MSB is 1, so the number is negative. To find its magnitude, invert the bits and add 1 again.
+
+```text
+       10001111     Original negative pattern
+       01110000     Invert
+     + 00000001
+     ----------
+       01110001     Magnitude: 113
+```
+
+The original value was therefore −113. Remember the negative sign after finding the magnitude. Alternatively, use the negative MSB weight directly, as we did above.
+
+Positive values already use their ordinary binary patterns, provided they fit with MSB 0. Use the invert-and-add-one operation when you want to negate a value.
+
+## The same addition process handles signed values
+
+Try adding 21 to −113. Both numbers fit in eight-bit two's complement.
+
+```text
+      10001111    -113
+    + 00010101     +21
+    ----------
+      10100100
+```
+
+The result starts with 1, so its signed value is negative. Inverting `10100100` gives `01011011`. Adding 1 gives `01011100`, which is 92. The sum is therefore −92.
+
+Check the place values directly and you get $-128+32+4=-92$.
+
+### Worked example: 119 − 6
+
+Rewrite the subtraction as $119+(-6)$. At eight bits, +119 is `01110111`. To encode −6, invert `00000110` to get `11111001`, then add 1 to get `11111010`.
+
+```text
+       01110111     +119
+     + 11111010       -6
+     -----------
+     1 01110001
+```
+
+An extra 1 appeared on the left. Which bits belong to the answer? Our result has eight positions, so we keep `01110001`, or +113. The extra 1 belongs on a separate **carry out** wire.
+
+## An answer still has to fit
+
+The last calculation had a carry out and gave a correct signed answer. Can you get a wrong signed answer even when the carry out is zero?
+
+First check how much room each representation gives you for a width of $n$ bits.
+
+| Interpretation | Smallest value | Largest value |
+|:--|:--|:--|
+| Unsigned | $0$ | $2^n-1$ |
+| Two's complement | $-2^{n-1}$ | $2^{n-1}-1$ |
+
+Four-bit unsigned values run from 0 through 15. The same four bits in two's complement run from −8 through +7. The sign bit divides the patterns evenly, and zero uses one of the eight slots on the positive side.
+
+Try negating `1000`, which represents −8. Invert to get `0111`. Add one and you're back at `1000`. The opposite, +8, needs a fifth signed bit.
+
+### Overflow is about the intended interpretation
+
+An **overflow** occurs when the mathematical result lies outside the chosen representation's range. To see what happens, add −5 to −5 using four-bit two's complement.
+
+```text
+       1011     -5
+     + 1011     -5
+     -------
+     1 0110
+```
+
+The four result bits, `0110`, mean +6. The exact answer, −10, falls outside the signed range. Adding two negatives and getting a positive is a clue that something went wrong.
+
+For signed addition, **overflow occurs when both operands have the same sign and the result has the opposite sign**. Adding numbers with opposite signs always gives a sum within their shared signed range.
+
+Now try `0111 + 0001`. There is no carry out, yet the result, `1000`, reads as −8. The exact answer is +8. Compare this with $119-6$, where we had a carry out and a valid signed result. The final carry and signed overflow tell us different things.
+
+### Increase the width before the calculation
+
+To represent −10, use at least five signed bits. When widening a two's complement value, copy its sign bit into the new positions. We call this process **sign extension**.
+
+```text
+Four-bit -5:    1011
+Five-bit -5:  11011
+```
+
+The added leading 1 preserves the negative value. A leading 0 would produce `01011`, or +11, which is a different number.
+
+With both operands widened to five bits, add again.
+
+```text
+       11011     -5
+     + 11011     -5
+     --------
+     1 10110
+```
+
+Keeping five bits gives `10110`. Its signed value is $-16+4+2=-10$. The widened range, −16 through +15, contains the answer. To preserve the full result, widen the operands *before* performing the calculation.
+
+::: {.callout-tip title="Same bits, different overflow question"}
+
+Calculate four-bit `0111 + 0011`. Interpret both operands and the retained result first as unsigned values, then as two's complement values. In which interpretation does the mathematical answer fit?
+
+:::
+
+::: {.callout-note collapse="true" title="Check your reasoning"}
+
+The result bits are `1010`. As unsigned values, this is $7+3=10$, which fits the range 0 through 15. As signed values, both inputs still mean +7 and +3, but `1010` means −6. The desired +10 is outside the signed range −8 through +7, so signed overflow occurred.
+
+:::
+
+### Change the interpretation, keep the bits
+
+Start with `0101` and tap the sign bit. What changes in each reading? Select **8 bits** and look at the four bits that appear on the left. Then try **Most negative** and **Use negated bits**. Explain the result using the range below the signed value.
+
+```{=html}
+<iframe class="computing-interactive" src="files/twos-complement.html" title="Change the interpretation, keep the bits" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/twos-complement.html){target="_blank" rel="noopener"}
+
+## We are ready to build the hardware
+
+Suppose we wrote a truth table for every possible pair of eight-bit numbers. Each number has 256 patterns, so we would need $256\times256=65{,}536$ rows.
+
+Now take **one column**. It has just three inputs, $A$, $B$ and the carry $C_{in}$ from its neighbor. That's only eight rows.
+
+For each row, add the three bits. Write the total in binary with two digits. The right digit gives the sum bit $S$ and the left gives the outgoing carry $C_{out}$.
+
+| $A$ | $B$ | $C_{in}$ | Arithmetic total | $C_{out}$ | $S$ |
+|:--:|:--:|:--:|:--:|:--:|:--:|
+| 0 | 0 | 0 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 1 | 0 | 1 |
+| 0 | 1 | 0 | 1 | 0 | 1 |
+| 0 | 1 | 1 | 2 | 1 | 0 |
+| 1 | 0 | 0 | 1 | 0 | 1 |
+| 1 | 0 | 1 | 2 | 1 | 0 |
+| 1 | 1 | 0 | 2 | 1 | 0 |
+| 1 | 1 | 1 | 3 | 1 | 1 |
+
+A **full adder** handles all three inputs. A **half adder** adds just $A$ and $B$. The full adder gives us a circuit we can use in every column.
+
+Think of the two output columns as separate lamps. For $S$, collect the rows `001`, `010`, `100` and `111`. For $C_{out}$, collect `011`, `101`, `110` and `111`. Apply the sum of products method from Chapter 2 to each set.
+
+$$
+S=A'B'C_{in}+A'BC_{in}'+AB'C_{in}'+ABC_{in}
+$$
+
+$$
+C_{out}=A'BC_{in}+AB'C_{in}+ABC_{in}'+ABC_{in}.
+$$
+
+In these two Boolean expressions, `+` means OR. Look for patterns in the table that let us use fewer gates.
+
+### The sum bit is an XOR pattern
+
+The sum bit is 1 whenever an odd number of the three inputs are 1. We can express this using **exclusive OR**, or **XOR**, written $\oplus$.
+
+A two-input XOR gives 1 when its inputs differ.
+
+| $A$ | $B$ | $A\oplus B$ |
+|:--:|:--:|:--:|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+Its Boolean expression is $A'B+AB'$. Connecting two XOR gates gives
+
+$$
+S=(A\oplus B)\oplus C_{in}.
+$$
+
+One way to see why is to call the first XOR's output $P$. When $C_{in}=0$, the sum bit should be $P$. When $C_{in}=1$, the extra unit flips the sum bit, so it should be $P'$. XOR with $C_{in}$ does exactly that.
+
+### The carry bit recognizes a majority
+
+A carry occurs when at least two of the three input bits are 1. Any pair of 1s is enough. Test each pair with AND and combine the three answers with OR.
+
+$$
+C_{out}=AB+AC_{in}+BC_{in}.
+$$
+
+If all three inputs are 1, all three terms are 1. The OR gate sends a single carry to the next column.
+
+Remember how we used the same term twice in Chapter 2? Here we can use $ABC_{in}$ three times, once with each of its neighbors. Factoring each pair gives
+
+$$
+C_{out}=BC_{in}(A'+A)+AC_{in}(B'+B)+AB(C_{in}'+C_{in}),
+$$
+
+which reduces to the three pair terms above. The simplification is the same Boolean algebra we already used for non-arithmetic circuits.
+
+Two XOR gates implement the sum, and three AND operations feeding an OR implement the carry. **We have built one column of addition using logic gates.**
+
+<!-- Illustration idea. Show the full adder at two levels. Adapt lecture 3, slides 37–43. Put the XOR/AND/OR implementation beside a full-adder block with inputs `A`, `B`, `Cin` and outputs `S`, `Cout`. An optional animation should cycle through the eight truth-table rows and illuminate the corresponding outputs. Suggested caption: “The full-adder block hides a small circuit whose behavior we derived from a truth table.” -->
+
+### Explore one full-adder column
+
+Start with $A=B=1$ and $C_{in}=0$. Predict which output changes when you turn on $C_{in}$. Now load the `101` row. Follow the wires through the three AND gates. Which one sends a 1 to the OR gate?
+
+```{=html}
+<iframe class="computing-interactive" src="files/full-adder.html" title="Explore one full-adder column" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/full-adder.html){target="_blank" rel="noopener"}
+
+## Give each column its own adder
+
+Place four full adders side by side. The rightmost one takes $A_0$, $B_0$ and a carry input of 0. Connect its carry output to the next adder's carry input. Repeat for the other columns.
+
+Read the four sum bits as $S_3S_2S_1S_0$. The final carry comes out on a separate wire. Eight copies give us the circuit for `92 + 21`.
+
+This design is called a **ripple-carry adder**. Remember how bit 5 of our answer depended on a carry that started at bit 2? A change in one column may travel through several gates before the last sum bit settles.
+
+All the gates operate together. The longest path through them helps determine how soon we can use the result. Faster adders find ways to shorten that wait.
+
+## One control bit can choose addition or subtraction
+
+The same chain adds unsigned numbers and two's complement numbers. Can we make it subtract on demand?
+
+We need a way to choose between $B$ and its inverse. Look at the two rows of the XOR table where the second input is 0. XOR copies the first input. When the second input is 1, XOR inverts it. That makes XOR a **conditional inverter**.
+
+$$
+B\oplus0=B,\qquad B\oplus1=B'.
+$$
+
+Introduce a mode bit $M$. Before each $B$ bit enters its full adder, XOR it with $M$. Connect $M$ to the carry input of the least significant full adder as well.
+
+| Mode | Bits presented instead of $B$ | Initial carry | Arithmetic performed |
+|:--:|:--|:--:|:--|
+| $M=0$ | Original $B$ | 0 | $A+B$ |
+| $M=1$ | Inverted $B$ | 1 | $A+\text{inverted }B+1$, which implements $A-B$ at the chosen width |
+
+One control wire handles both steps of negation. With $M=1$, the XOR gates supply the inverted bits and the initial carry supplies the extra 1. When we design our processor, a program instruction will make this choice.
+
+<!-- Illustration idea. Show the four-bit adder/subtractor. Adapt lecture 3, slides 44–45. Draw four full adders with carry connections. Add an XOR gate to each B input. Connect a shared mode line `M` to every XOR and the least significant carry input. Label the two modes explicitly. Suggested caption: “A shared control bit turns the same chain of adders into an addition or subtraction circuit.” -->
+
+### Follow a carry across the word
+
+Load **7 + 1** and choose **Trace from bit 0**. Predict each carry before you select **Next bit**. Repeat with **15 + 1**. Which addition produces a final carry? Which one overflows if you treat the operands as signed?
+
+Finally, try **0 − 1**. Check the bits that reach the full adders, labeled FA, and the initial carry on the right.
+
+```{=html}
+<iframe class="computing-interactive" src="files/ripple-adder.html" title="Follow a carry across the word" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/ripple-adder.html){target="_blank" rel="noopener"}
+
+## Check your knowledge {#practice}
+
+Choose **Add**, **Two’s complement**, and **4 bits**. Predict the sign of the mathematical sum before you add. If the result falls outside −8 through 7, what pattern will the four wires carry? Compare your reasoning with the worked answer.
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="Binary Arithmetic Skill Trainer">
+  <div class="lab-tools">
+    <strong>Binary Arithmetic Skill Trainer</strong>
+    <a href="../../binary_arithmetic_simulator.html" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../binary_arithmetic_simulator.html" title="Binary Arithmetic Skill Trainer" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+You can now follow `92 + 21` from two rows of bits through eight copies of a circuit you designed. You also found a way to make the same hardware subtract.
+
+Imagine a program asks for `92 + 21` on one line and `119 − 6` on the next. The adder can do both jobs. **How will the right numbers reach its inputs?**
+
+In [Chapter 4](04-routing-and-logic-blocks.qmd), we will bring back the selector you built with two switches and a lamp. This time, it will direct data through a larger circuit.
+
+---
+
+::: {.vcc-nextprev}
+
+[← 2. Logic Gates and Boolean Algebra](02-logic-and-boolean-algebra.qmd){.vcc-prev}
+
+[4. Routing and Logic Blocks →](04-routing-and-logic-blocks.qmd){.vcc-next}
+
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```

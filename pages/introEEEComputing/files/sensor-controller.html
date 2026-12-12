@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can 27 °C give two different answers?</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#233448;--muted:#53667a;--line:#d4dfe6;--active:#087764;--tint:#e0f5ee;--accent:#811f39;--surface:#f5f8fa;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;color:var(--ink);background:white;font:15px/1.45 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:clamp(12px,3.5vw,26px);display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,3vw,25px);line-height:1.2;letter-spacing:-.035em}
+h2{font-size:16px;letter-spacing:-.01em}
+.lead{margin-top:-8px;color:var(--muted)}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.spread{justify-content:space-between}
+.stack{display:grid;align-content:start;gap:10px;min-width:0}
+.panel{background:var(--surface);padding:clamp(10px,2vw,16px);border:1px solid var(--line);border-radius:12px}
+.grid{background-image:radial-gradient(#ced8e280 .9px,transparent 1px);background-size:12px 12px}
+small,.note{font-size:13px;color:var(--muted)}
+.note:empty{display:none}
+code,output,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+output{font-weight:700}
+button,input,select{font:inherit;accent-color:var(--active)}
+button,select,input[type=text]{padding:8px 12px;border-radius:8px;color:var(--ink);border:1px solid #c2d0dc;background:white;max-width:100%;min-width:0;min-height:40px}
+button,select,input[type=range],input[type=color]{cursor:pointer;touch-action:manipulation}
+button{font-size:14px;line-height:1.25;font-weight:600;transition:border-color .12s}
+button:disabled{cursor:default;opacity:.55}
+button:enabled:hover{border-color:var(--active);box-shadow:0 0 0 1px var(--active)}
+button:enabled:active{transform:translateY(1px)}
+button[aria-pressed=true]{border-color:var(--active);background:var(--tint);color:#035647}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+:focus-visible{outline:3px solid #2066dc;outline-offset:2px}
+input[type=range]{margin:0;width:100%;height:24px}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.8vw,6px)}
+.bits button{padding:3px 0;min-height:38px;font:700 17px/1.25 var(--mono);border-radius:6px}
+.bits button[aria-pressed=true]{background:var(--active);color:white;border-color:var(--active)}
+.bits small{font-size:11px;font-weight:500;color:inherit;display:block}
+.result{background:#edf8f5;border-left:3px solid var(--active);padding:9px 12px;border-radius:0 8px 8px 0}
+@media(max-width:450px){body{font-size:14px}button,select{padding:7px 9px}.row{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.model{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:center;gap:14px;text-align:center}
+#meter{display:block;position:relative;width:100%;height:146px;touch-action:none;cursor:ns-resize;user-select:none}
+#meter svg{height:100%;width:100%}
+#meter input{position:absolute;top:10px;left:0;margin:0;width:100%;height:113px;opacity:0;writing-mode:vertical-lr;direction:rtl;touch-action:none}
+#meter:focus-within{outline:3px solid #2066dc}
+#board{background:#193247;color:white;border:3px solid #486173;border-radius:10px;padding:14px 9px;position:relative;align-content:center}
+#board::before,#board::after{content:"";position:absolute;top:50%;height:3px;width:17px;background:#688499}
+#board::before{right:100%}
+#board::after{left:100%;background:var(--wire,#688499)}
+#board small{color:#d3e4ef}
+#sample{background:#fffeff;border-color:#fff;color:var(--accent);min-height:48px}
+#board .mono{font-size:18px}
+#rotor{transform-origin:60px 60px}
+.on #rotor{animation:spin 1.25s linear infinite}
+.on .blades{fill:var(--active)}
+.on #fan{color:var(--active)}
+#motor svg{width:100%;height:142px}
+#fan,#temperature{font:700 19px var(--mono)}
+#program button{flex:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:515px){.model{gap:8px;grid-template-columns:1fr 1fr}.model #board{grid-row:2;grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:center;gap:4px}#board::before,#board::after{top:auto;bottom:100%;height:12px;width:3px}#board::before{left:24%}#board::after{left:76%}#sample{grid-row:1/4;grid-column:2}#board .mono{font-size:16px}#board{padding:10px 6px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Can 27 °C give two different answers?</h1>
+<p class="lead">Drag the thermometer to change the input. Run one pass of the program to update the fan.</p>
+<div id="program" class="row">
+  <button data-mode="simple">One threshold</button>
+  <button data-mode="hysteresis">Remember the last command</button>
+</div>
+<p id="policy"></p>
+<section class="model panel grid">
+  <div class="stack">
+    <h2>Sensor</h2>
+    <label id="meter">
+      <svg viewBox="0 0 112 150" aria-hidden="true">
+        <rect x="44" y="8" width="20" height="119" fill="#fff" stroke="#38566b" stroke-width="2" rx="10"/>
+        <circle cx="54" cy="130" r="15" fill="#fff" stroke="#38566b" stroke-width="2"/>
+        <circle cx="54" cy="130" r="11" fill="#b63850"/>
+        <path id="mercury" stroke="#b63850" stroke-width="11" stroke-linecap="round"/>
+        <g fill="#354e63" font-size="12">
+          <path stroke="#38566b" d="M65 18h8M65 58h8M65 78h8M65 118h8"/>
+          <text x="77" y="22">40</text><text x="77" y="62">30</text>
+          <text x="77" y="82">25</text><text x="77" y="122">15</text>
+        </g>
+        <path id="arrow" d="M23 -7L40 0L23 7Z" fill="#811f39"/>
+      </svg>
+      <input id="temp" aria-label="Room temperature in degrees Celsius" type="range" min="15" max="40" step="0.1" value="29">
+    </label>
+    <output id="temperature"></output>
+    <code id="binary"></code>
+  </div>
+  <div class="stack" id="board">
+    <small>Last sample</small>
+    <output class="mono" id="stored"></output>
+    <small id="steps"></small>
+    <button id="sample">Run one pass</button>
+  </div>
+  <div class="stack" id="motor">
+    <h2>Fan</h2>
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <rect x="3" y="3" width="114" height="114" rx="16" fill="white" stroke="#8da5b4" stroke-width="3"/>
+      <circle cx="60" cy="60" r="49" fill="#e9f0f3" stroke="#537386" stroke-width="2"/>
+      <g fill="#537386"><circle cx="14" cy="14" r="3"/><circle cx="106" cy="106" r="3"/><circle cx="14" cy="106" r="3"/><circle cx="106" cy="14" r="3"/></g>
+      <g id="rotor" class="blades" fill="#708394">
+        <path id="vane" d="M54 55Q40 30 62 18Q74 13 89 30Q91 37 82 41Q65 44 65 57Z"/>
+        <use href="#vane" transform="rotate(90,60,60)"/><use href="#vane" transform="rotate(180,60,60)"/><use href="#vane" transform="rotate(270,60,60)"/>
+        <circle cx="60" cy="60" r="13" stroke="white" stroke-width="2"/>
+      </g>
+    </svg>
+    <output id="fan"></output>
+    <code id="command"></code>
+  </div>
+</section>
+<div class="row spread"><div class="row" id="presets"><button data-temp="29">29 °C</button><button data-temp="27">27 °C</button><button data-temp="25">25 °C</button></div><button id="reset">Reset fan</button></div>
+<div class="result stack" role="status"><p id="action"></p><code id="difference"></code></div>
+<p class="note">The sensor rounds to whole degrees. Each pass reads the input, compares it with the threshold or thresholds, and sets the output bit. A driver supplies power to the fan.</p>
+<noscript>Enable JavaScript to use this experiment.</noscript>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const bits = (n,w=8) => (n >>> 0).toString(2).padStart(w,'0');
+const hex = (n,w=2) => n.toString(16).toUpperCase().padStart(w,'0');
+// The page works on its own; this message only helps a hosting iframe fit its content.
+const reportSize = () => { if(window.parent!==window) window.parent.postMessage({type:'intro-computing:resize',height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)+2}, location.origin==='null'?'*':location.origin); };
+new ResizeObserver(reportSize).observe(document.querySelector('main'));
+window.addEventListener('load',reportSize);
+let mode='simple',fan=false,last=null,steps=0;
+function decide(measurement,previous,mode){return mode==='simple'?measurement>28:measurement>28?true:measurement<26?false:previous;}
+function display(){
+  const t=+$('temp').value,q=Math.round(t),y=118-4*(t-15);
+  $('mercury').setAttribute('d','M54 130V'+y);
+  $('arrow').setAttribute('transform','translate(0 '+y+')');
+  $('temperature').textContent=t.toFixed(1)+' °C';
+  $('binary').textContent=q+' = '+bits(q);
+  $('policy').textContent=mode==='simple'?'Above 28 °C the fan turns on. At 28 °C or below it turns off.':'Above 28 °C the fan turns on. Below 26 °C it turns off. From 26 to 28 °C it keeps its last command.';
+  for(const button of $('program').children)button.setAttribute('aria-pressed',mode===button.dataset.mode);
+  $('stored').textContent=last===null?'None':last+' °C';
+  $('steps').textContent=steps+' pass'+(steps===1?'':'es');
+  $('motor').classList.toggle('on',fan);
+  $('board').style.setProperty('--wire',fan?'#087764':'#688499');
+  $('fan').textContent=fan?'ON':'OFF';
+  $('command').textContent='Output = '+(+fan);
+}
+function ready(){
+  $('action').textContent='The input and program are ready. The fan still follows the stored command.';
+  $('difference').textContent='';
+  display();
+}
+$('temp').oninput=ready;
+for(const b of $('program').children)b.onclick=()=>{mode=b.dataset.mode;ready();};
+for(const b of $('presets').children)b.onclick=()=>{$('temp').value=b.dataset.temp;ready();};
+$('sample').onclick=()=>{
+  last=Math.round(+$('temp').value);
+  steps++;
+  const old=fan;
+  fan=decide(last,fan,mode);
+  const hold=mode==='hysteresis'&&last>=26&&last<=28;
+  $('action').textContent=hold?'The reading falls inside the hold band. Keep the previous command.':fan?'The reading exceeds 28 °C. Turn the fan on.':mode==='simple'?'The reading is 28 °C or lower. Turn the fan off.':'The reading is below 26 °C. Turn the fan off.';
+  $('difference').textContent=last+' − 28 = '+(last-28)+(mode==='hysteresis'&&last<=28?' · '+last+' − 26 = '+(last-26):'')+' · Output '+(+old)+' → '+(+fan);
+  display();
+};
+$('reset').onclick=()=>{
+  fan=false;last=null;steps=0;
+  $('action').textContent='The fan starts off. Run one pass to sample the sensor.';
+  $('difference').textContent='';
+  display();
+};
+$('reset').click();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+---
+title: "2. Logic Gates and Boolean Algebra"
+description: "Turn binary conditions into truth tables, Boolean expressions, and circuits, then simplify them while preserving their behavior."
+---
+
+In Chapter 1, you could set eight lamps to show 113. Now imagine handing the controls to two friends. They each get a switch, and they share a lamp.
+
+Can you wire the switches so the lamp lights **only when both friends press**? What would you change so **either friend** can light it?
+
+These are two different jobs for the same two input bits. Once you can design a circuit for each job, you have two of the gates we need for an adder.
+
+## From switches to logic
+
+Call the switches $A$ and $B$. A closed switch has value 1 and an open switch has value 0. The lamp gives our output $Y$, with 1 for lit and 0 for dark.
+
+Put the switches **in series** along a single path through the lamp. Both must close to complete the path. This arrangement implements **AND**.
+
+Now put the switches **in parallel**. Each switch controls a separate path. Either friend can light the lamp, and pressing both switches also works. This arrangement implements **OR**.
+
+Electronic circuits called **logic gates** perform these operations on signals. The useful part is that we can connect the output of one gate directly to the input of another.
+
+<!-- Illustration idea. Connect switch arrangements to gates. Use lecture 2, slides 3–6 as a reference for a three-part illustration. Show one switch copying its input. Then show two series switches implementing AND and two parallel switches implementing OR. Put the corresponding gate symbols and Boolean expressions alongside the latter two. Suggested caption: “The arrangement of switches determines the logical condition that lights the lamp.” -->
+
+## Three basic operations
+
+A **Boolean variable** has only two logical values, 0 and 1. We often read these as false and true. The three operations we will begin with are NOT, AND, and OR.
+
+**NOT** inverts one input. When $A=0$, the output $A'=1$. When $A=1$, the output $A'=0$. We read $A'$ as “A prime” or “not A.” An overbar, $\overline{A}$, means the same thing.
+
+| $A$ | $A'$ |
+|:--:|:--:|
+| 0 | 1 |
+| 1 | 0 |
+
+**AND** requires both inputs to be 1. We write $AB$ or $A\cdot B$, and read it as “A and B.” **OR** requires at least one input to be 1. We write $A+B$, and read it as “A or B.”
+
+| $A$ | $B$ | AND: $AB$ | OR: $A+B$ |
+|:--:|:--:|:--:|:--:|
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 1 |
+
+Each **truth table** shows the output for every possible input combination. With two switches, the four rows follow the same counting order we used for two bits. A third switch would double the number of rows to eight. In general, $n$ independent inputs give $2^n$ rows.
+
+::: {.callout-important title="The plus sign means OR in Boolean expressions"}
+
+In this chapter, $A+B$ means logical OR. Boolean $1+1=1$ because “true OR true” is true. Arithmetic $1+1=2$ is a different operation, which we will build in the next chapter.
+
+:::
+
+Both switches light the OR lamp together. This makes OR **inclusive**. A gate that lights the lamp only when exactly one of two switches closes performs **exclusive OR**, or XOR. We will use it in Chapter 3.
+
+### Reading gate diagrams
+
+Follow the wires from left to right. The AND symbol has a flat input side and a rounded output side. OR curves inward at its inputs and comes to a point at its output. A NOT gate looks like a triangle with a small circle at the tip. This circle, called a **bubble**, indicates inversion.
+
+### Put the truth table in motion
+
+Start with $A=1$ and $B=0$. Switch from AND to OR. Why did the output change while both inputs stayed the same?
+
+Tap the input pins to find a case where both gates give 1. Then select NOT and try each truth table row.
+
+```{=html}
+<iframe class="computing-interactive" src="files/logic-gates.html" title="AND, OR, and NOT gate explorer" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/logic-gates.html){target="_blank" rel="noopener"}
+
+## A few gates can make a choice
+
+Imagine a lamp that can show the state of either friend's switch. A third switch, $S$, selects whose switch the lamp follows. We want $Y=A$ when $S=0$, and $Y=B$ when $S=1$.
+
+An AND gate gives us exactly the control we need. One input carries data. Setting its other input to 1 passes the data through. Setting it to 0 forces the output to 0.
+
+We can use two AND gates and enable just one at a time. Here is how to wire them.
+
+1. Invert $S$ to produce $S'$.
+2. AND $S'$ with $A$ to produce $S'A$.
+3. AND $S$ with $B$ to produce $SB$.
+4. OR those two results to produce $Y$.
+
+The resulting expression is
+
+$$
+Y=S'A+SB.
+$$
+
+These steps describe connections. All four gates operate together. After a switch changes, each gate takes a short time to respond. We call that time its **propagation delay**.
+
+To understand this circuit, hold $S$ at one value at a time. When $S=0$, its inverse is 1, so
+
+$$
+Y=(1)A+(0)B=A.
+$$
+
+When $S=1$, its inverse is 0, so
+
+$$
+Y=(0)A+(1)B=B.
+$$
+
+Read the top half of the table against column $A$. Then compare the bottom half with column $B$.
+
+| $S$ | $A$ | $B$ | $Y$ |
+|:--:|:--:|:--:|:--:|
+| 0 | 0 | 0 | 0 |
+| 0 | 0 | 1 | 0 |
+| 0 | 1 | 0 | 1 |
+| 0 | 1 | 1 | 1 |
+| 1 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 1 |
+| 1 | 1 | 0 | 0 |
+| 1 | 1 | 1 | 1 |
+
+This circuit is a **multiplexer**. The select bit controls which input reaches the output. Imagine using eight copies, all sharing the same $S$. Now a single switch can choose between two whole bytes. We will put that idea to work in Chapter 4.
+
+<!-- Illustration idea. Trace the selection circuit. Adapt lecture 2, slides 8–12. Label the internal signals `S'`, `S'A`, and `SB` before the final OR gate. A two-frame animation can highlight the A path for `S=0` and the B path for `S=1`. Suggested caption: “The same fixed circuit selects either input when the select bit changes.” -->
+
+## Start with the behavior, then build the circuit
+
+Reading the selector circuit took us from a set of gates to a truth table. Designing a circuit often begins at the other end. Suppose someone hands you the following table and asks you to wire a lamp for output $Q$. Where would you start?
+
+| $A$ | $B$ | $C$ | Required $Q$ |
+|:--:|:--:|:--:|:--:|
+| 0 | 0 | 0 | 1 |
+| 0 | 0 | 1 | 1 |
+| 0 | 1 | 0 | 0 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 0 |
+| 1 | 0 | 1 | 1 |
+| 1 | 1 | 0 | 0 |
+| 1 | 1 | 1 | 1 |
+
+Pick one row where the lamp lights. In the first row, $A$, $B$ and $C$ must all be 0. Invert each signal so that each zero becomes a 1. Then feed the three inverted signals to an AND gate. The result, $A'B'C'$, recognizes exactly the row `000`.
+
+For `001`, the last input must be 1, so we use $C$ directly. Follow this pattern for the four rows that light the lamp.
+
+| Input combination | Expression that recognizes it |
+|:--:|:--|
+| `000` | $A'B'C'$ |
+| `001` | $A'B'C$ |
+| `101` | $AB'C$ |
+| `111` | $ABC$ |
+
+Any one of those rows should light the lamp. Combine the four terms with OR.
+
+$$
+Q=A'B'C'+A'B'C+AB'C+ABC.
+$$
+
+This form is a **sum of products** (SOP). Each “product” is an AND term and the “sum” is an OR operation. A product that tests every input exactly once is called a **minterm**. Each minterm recognizes one row. The OR collects the rows where we want a 1.
+
+Try tracing `101`. The term $AB'C$ becomes 1. Now change $C$ to 0. All four terms become 0, so the lamp goes dark.
+
+## Same behavior, fewer gates
+
+Look at `000` and `001`. The lamp lights for either value of $C$. Could we build a single circuit for both rows?
+
+**Boolean algebra** gives us rules for combining conditions while keeping the output correct. Each identity below works for both possible values of $A$.
+
+| Idea | AND form | OR form |
+|:--|:--|:--|
+| A neutral input leaves $A$ unchanged | $A\cdot1=A$ | $A+0=A$ |
+| A forcing input fixes the output | $A\cdot0=0$ | $A+1=1$ |
+| Repeating the same condition adds nothing | $AA=A$ | $A+A=A$ |
+| A condition and its opposite | $AA'=0$ | $A+A'=1$ |
+
+Inverting twice also gives the starting value, $(A')'=A$. Test that rule by imagining two NOT gates in a row.
+
+The last row of the table is especially useful. One of $A$ and $A'$ must be 1, so $A+A'=1$. They cannot both be 1, so $AA'=0$.
+
+Within an AND or OR operation, you can swap the inputs or regroup them. For example, $AB=BA$ and $A+B=B+A$. AND also distributes over OR.
+
+$$
+A(B+C)=AB+AC.
+$$
+
+A less familiar rule lets us distribute OR over AND too.
+
+$$
+A+BC=(A+B)(A+C).
+$$
+
+Set $A=1$ and both sides become 1. Now set $A=0$ and both sides become $BC$. That checks both choices for $A$, whatever $B$ and $C$ are.
+
+### Simplifying the circuit we just designed
+
+Return to the two rows `000` and `001`. Their terms share $A'B'$, so we can factor it out. The last two terms share $AC$. Watch what happens to the remaining factors.
+
+$$
+\begin{aligned}
+Q &= A'B'C'+A'B'C+AB'C+ABC \\
+  &= A'B'(C'+C)+AC(B'+B) \\
+  &= A'B'\cdot1+AC\cdot1 \\
+  &= A'B'+AC.
+\end{aligned}
+$$
+
+Both expressions in parentheses equal 1. The first term now recognizes any input that starts with `00`. The second recognizes any input that starts and ends with `1`.
+
+The original design used four three-input AND gates. We now need only two two-input AND gates, the required inverters and one OR gate.
+
+Does $Q=A'B'+AC$ look familiar? Compare it with $Y=S'A+SB$. **Our design is another selector.** Here $A$ acts as the select bit. It picks $B'$ when $A=0$ and $C$ when $A=1$.
+
+### Why repeating a term can help
+
+Try a different lamp rule. This time the rows `000`, `001`, `010`, `011`, `110` and `111` light it. Pair the terms that differ only in $C$.
+
+$$
+\begin{aligned}
+Q &= A'B'C'+A'B'C+A'BC'+A'BC+ABC'+ABC \\
+  &= A'B'(C'+C)+A'B(C'+C)+AB(C'+C) \\
+  &= A'B'+A'B+AB.
+\end{aligned}
+$$
+
+The middle term $A'B$ shares $A'$ with the first term and $B$ with the last. Can we pair it with both? Since $X+X=X$, we can write $A'B$ twice and keep the same output.
+
+$$
+\begin{aligned}
+Q &= A'B'+A'B+A'B+AB \\
+  &= A'(B'+B)+B(A'+A) \\
+  &= A'+B.
+\end{aligned}
+$$
+
+The entire circuit reduces to one inverter and one OR gate. The switch labeled $C$ can go. Every pair of rows differing only in $C$ has the same output. In Chapter 4 you will implement this table with a decoder and a multiplexer.
+
+## De Morgan's laws: Negating a whole condition
+
+Suppose the lamp lights when both friends press their switches. You want a second lamp to light whenever the first one is dark. You could invert the first output, giving $(AB)'$.
+
+Now consider the same condition from the switches. The second lamp should light if $A$ is open **or** $B$ is open. This gives us another expression for the same output.
+
+$$
+(AB)'=A'+B'.
+$$
+
+For the parallel arrangement, the first lamp goes dark only when both switches are open. Inverting OR gives the second rule.
+
+$$
+(A+B)'=A'B'.
+$$
+
+These are **De Morgan's laws**. Moving the inversion through the expression inverts the inputs **and exchanges AND with OR**. Inverting the inputs while keeping the original operation would produce a different condition.
+
+An inverted AND is called **NAND**. An inverted OR is called **NOR**. A bubble on a gate symbol's output shows this inversion.
+
+### Test an algebraic claim
+
+Compare the two outputs for **Invert AND**. Only wires that meet at a dot form a connection. Start at input $A$ and trace its path through both circuits.
+
+Now select **Mystery pair**. Find an input that makes the outputs disagree. Which gate would you change to make them agree for every row?
+
+```{=html}
+<iframe class="computing-interactive" src="files/boolean-equivalence.html" title="Test an algebraic claim" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/boolean-equivalence.html){target="_blank" rel="noopener"}
+
+## Make sure it still does the same job
+
+Two expressions are **logically equivalent** if their outputs agree for every input combination. A single disagreement disproves the claim. To prove it using a truth table, compare every row.
+
+Let's check our first lamp design against its shorter expression, $A'B'+AC$.
+
+| $ABC$ | Original $Q$ | $A'B'+AC$ |
+|:--:|:--:|:--:|
+| `000` | 1 | 1 |
+| `001` | 1 | 1 |
+| `010` | 0 | 0 |
+| `011` | 0 | 0 |
+| `100` | 0 | 0 |
+| `101` | 1 | 1 |
+| `110` | 0 | 0 |
+| `111` | 1 | 1 |
+
+All eight rows match. Your friend looking at the lamp after the signals settle would see the same answer for either design.
+
+If both circuits light the same lamp, why choose one over the other? Count the gates in each. Then trace the longest path from a switch to the lamp. Every gate takes a little time to respond. We call that time its **propagation delay**. Later digital design courses will show you how to compare such paths and simplify circuits with tools like Karnaugh maps.
+
+<!-- Illustration idea. Compare equivalent circuits. Use lecture 2, slide 36 as the reference for side-by-side implementations of the six-term expression and `A' + B`. Show the same A, B, and C values feeding both, with matching output lamps. Suggested caption: “Different amounts of hardware can implement exactly the same truth table.” -->
+
+::: {.callout-tip title="Find the unnecessary condition"}
+
+Simplify $AB+AB'$. Then simplify $A(A+B)$. For each result, explain in words why the output depends only on $A$.
+
+:::
+
+::: {.callout-note collapse="true" title="Check your reasoning"}
+
+$AB+AB'=A(B+B')=A$. If $A=0$, neither term can turn on. If $A=1$, either $B$ or $B'$ will be 1, so the output is 1.
+
+Expand $A(A+B)$ to get $AA+AB$. Since $AA=A$, we can write the result as $A+AB$. Factor out $A$ to get $A(1+B)=A$.
+
+You can also follow the signal. If $A=0$, the outer AND forces 0. If $A=1$, the expression in parentheses is already 1 regardless of $B$.
+
+:::
+
+## Check your knowledge {#practice}
+
+Choose **Truth table → expression** and **Foundation**. Identify the rows where the output is 1. Write an AND term for each of those rows, then combine the terms with OR. Can you simplify the result and still match every row?
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="Boolean Algebra Skill Trainer">
+  <div class="lab-tools">
+    <strong>Boolean Algebra Skill Trainer</strong>
+    <a href="../../boolean_algebra_simulator.html" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../boolean_algebra_simulator.html" title="Boolean Algebra Skill Trainer" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+Turn both switches on. An OR gate gives 1. Your calculator would tell you $1+1=2$, or `10` in binary. Where would that second bit go?
+
+In [Chapter 3](03-binary-arithmetic.qmd), we will give one column of addition **two outputs**. One holds the digit we write down. The other carries information to the next column.
+
+---
+
+::: {.vcc-nextprev}
+
+[← 1. Number Systems](01-number-systems.qmd){.vcc-prev}
+
+[3. Binary Arithmetic →](03-binary-arithmetic.qmd){.vcc-next}
+
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```

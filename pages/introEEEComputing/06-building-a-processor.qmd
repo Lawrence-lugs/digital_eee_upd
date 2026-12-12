@@ -1,0 +1,397 @@
+---
+title: "6. Building a Processor"
+description: "Turn a small assembly language into instruction bits, then connect familiar logic blocks into a working processor."
+---
+
+At the end of Chapter 5, you gave a team three more points. You selected `R1` and `R2`, sent their values to the adder and directed the sum back to `R1`. One clock edge changed the score from 7 to 10.
+
+You did quite a bit of work for one play. Imagine setting those controls by hand for every operation in a game.
+
+**What if the circuit could read its own controls from memory?** We could store one pattern for adding points and another for subtracting them. A third could send the circuit back to an earlier step. We'd have a machine that follows a program.
+
+That's the processor we'll build in this chapter. Its name is **ADEL**, short for *Architecture Design that's Easy to Learn*. Every chapter so far has given us a piece of it.
+
+| What you already know | Where it appears in the processor |
+| --- | --- |
+| Chapter 1: binary and hexadecimal | Bit patterns specify both the data and the instructions. Hex makes the patterns easier to read. |
+| Chapter 2: gates and Boolean logic | Logic performs bitwise operations, interprets instruction fields, and tests branch conditions. |
+| Chapter 3: arithmetic and two's complement | Adders calculate results and instruction addresses. Two's complement lets us specify a backward jump. |
+| Chapter 4: multiplexers and decoders | Selection circuits send the requested operands and results to the right places. |
+| Chapter 5: memory and registers | Registers hold working values and the instruction address, preserving progress from one clock edge to the next. |
+
+We'll begin on the programmer's side. Once we know what an instruction should do, we can work out which wires and gates will make it happen.
+
+<!-- Bring the five chapters together. Use the completed Lecture 6 datapath as a preview. Add five colored labels linking earlier chapters to instruction bits, Boolean control, adders, routing blocks, and storage. Reveal the labels one at a time before animating a single instruction through the whole circuit. Caption: “Every piece has appeared before. Together, they can execute a program.” Keep the detailed signal labels for the later datapath walkthrough. -->
+
+## Give the circuit an instruction
+
+Here is the scoreboard update in **assembly language**.
+
+```text
+ADD R1, R1, R2
+```
+
+Read the destination first. The first `R1` tells the circuit where to store the answer. The next two names tell it where to read the numbers. In familiar programming notation, this means `R1 = R1 + R2`.
+
+How would you award a single point if you wanted to put the 1 directly in the instruction?
+
+Use the **immediate** form, which includes a constant. For example, to give the team one more point, use `ADDI R1, R1, 1`. Now try changing the first source to `R0`.
+
+```text
+ADDI R1, R0, 1
+```
+
+The instruction now means `R1 = R0 + 1`. The short name `ADDI` is a *mnemonic*. It identifies the operation, and the final `I` tells us to use an immediate value.
+
+The register names `R0` through `R3` refer to four groups of eight storage bits. If `R1` holds 37, reading register 1 supplies **37**. Using an immediate of 1 supplies **1**. That distinction will determine which path the data takes through our circuit.
+
+Try reversing the operation with a subtraction that reads two registers.
+
+```text
+SUB R3, R1, R2
+```
+
+Here, `R3 = R1 - R2`. Swapping the sources changes which value we subtract. With `R1 = 10` and `R2 = 3`, the order shown gives 7. Reversing it gives −7.
+
+We can use either form for all four operations below.
+
+| Register form | Immediate form | Operation |
+| --- | --- | --- |
+| `ADD Rd, Ra, Rb` | `ADDI Rd, Ra, k` | Add the two operands. |
+| `SUB Rd, Ra, Rb` | `SUBI Rd, Ra, k` | Subtract the second operand from the first. |
+| `AND Rd, Ra, Rb` | `ANDI Rd, Ra, k` | AND corresponding bits. |
+| `OR Rd, Ra, Rb` | `ORI Rd, Ra, k` | OR corresponding bits. |
+
+Here, `Rd`, `Ra`, and `Rb` stand for actual register names, while `k` stands for a constant. The first source always comes from a register. Each of these eight instructions writes one destination register.
+
+::: {.callout-note title="The starting values are part of the example"}
+
+Our examples begin after reset, with `R0 = R1 = R2 = R3 = 0`. **`R0` is an ordinary writable register.** Like the other registers, it stores the value most recently written to it. `ADDI R1, R0, 1` produces 1 only while `R0` contains 0. To clear a register regardless of its previous value, use an instruction such as `SUB R0, R0, R0`.
+
+:::
+
+### Follow the values through a short program
+
+Remember `92 + 21 = 113`? Let's work backward. Load 113 and 21, then recover the missing 92. Can you predict what remains in `R1` after the fourth instruction?
+
+```text
+ADDI R3, R0, 113
+ADDI R2, R2, 21
+SUB R1, R3, R2
+ANDI R1, R1, 15
+OR R0, R2, R1
+```
+
+Read one line at a time, carrying the updated values into the next line. An instruction reads the current source values and replaces the destination value. Registers not selected as the destination retain their contents.
+
+| Just completed | R0 | R1 | R2 | R3 |
+| --- | ---: | ---: | ---: | ---: |
+| Reset | 0 | 0 | 0 | 0 |
+| `ADDI R3, R0, 113` | 0 | 0 | 0 | 113 |
+| `ADDI R2, R2, 21` | 0 | 0 | 21 | 113 |
+| `SUB R1, R3, R2` | 0 | 92 | 21 | 113 |
+| `ANDI R1, R1, 15` | 0 | 12 | 21 | 113 |
+| `OR R0, R2, R1` | 29 | 12 | 21 | 113 |
+
+Write the two inputs to the fourth instruction in binary.
+
+```text
+     0101 1100    92
+AND  0000 1111    15
+  =  0000 1100    12
+```
+
+AND with `0000 1111` keeps the lower four bits and clears the upper four. We call this pattern a **mask**. In Chapter 7 you'll use the same idea to pick out one pushbutton from a row of eight.
+
+The last instruction combines `0001 0101` and `0000 1100` with OR. The result is `0001 1101`, or 29. Notice which register now holds it. If we ran `ADDI R1, R0, 1` next, we'd get **30**.
+
+## Turn an instruction into sixteen bits
+
+If we could see the wires carrying an instruction, what would we see in place of the letters `A`, `D`, `D`?
+
+We get to decide. As long as the assembler and circuitry agree, we can assign a pattern to each operation. This agreement is part of the **instruction set architecture** (ISA). The ISA defines the operations available to a programmer, the registers they can use and the meaning of each instruction.
+
+ADEL divides each 16-bit instruction into groups called **fields**. Start by finding the register numbers in the middle of the word.
+
+```text
+Bit:     15   14..13   12   11..10   9..8       7..0
+Field:    W     OPC    RS    DEST    SRC1    CONST/SRC2
+Width:    1      2     1      2       2          8
+```
+
+| Field | Meaning for an arithmetic or logic instruction |
+| --- | --- |
+| `W` | A 1 enables a register write. |
+| `OPC` | The operation code selects ADD (`00`), SUB (`01`), AND (`10`) or OR (`11`). |
+| `RS` | Choose a constant with 0 or a register with 1. |
+| `DEST` | Register receiving the result. |
+| `SRC1` | Register supplying the first operand. |
+| `CONST/SRC2` | With `RS = 0`, use the whole byte. With `RS = 1`, put the register number in the lowest two bits and fill the rest with zeros. |
+
+The four register codes are `R0 = 00`, `R1 = 01`, `R2 = 10`, and `R3 = 11`. These two-bit fields identify one of four registers. Each selected register supplies its own eight-bit data.
+
+For `ADDI R1, R0, 1`, we write to `R1` and read `R0`. The 1 at the far right supplies the constant.
+
+```text
+W   OPC  RS  DEST  SRC1  CONST
+1   00   0   01    00    00000001
+
+1000 0100 0000 0001 = 0x8401
+```
+
+Now compare that word with the encoding of `SUB R3, R1, R2`.
+
+```text
+W   OPC  RS  DEST  SRC1  SRC2
+1   01   1   11    01    00000010
+
+1011 1101 0000 0010 = 0xBD02
+```
+
+The second instruction's final byte is `00000010` because it selects `R2`. The circuit reads and subtracts the value currently stored in `R2`. Here, 2 identifies the source register.
+
+### Negative constants bring two's complement back
+
+Remember `0xADE1` from Chapter 1? Let's find out what it asks the hardware to do. Split the bits at the field boundaries.
+
+```text
+W   OPC  RS  DEST  SRC1  CONST
+1   01   0   11    01    11100001
+
+1010 1101 1110 0001 = 0xADE1
+```
+
+The first 1 enables a write. Opcode `01` selects subtraction, and `RS = 0` selects a constant. The destination is `R3`, and the first operand comes from `R1`.
+
+What is `1110 0001`? Its sign bit is 1. Invert all eight bits and add one to get `0001 1111`, or 31. Our original constant is −31, so the instruction reads **`SUBI R3, R1, -31`**. If `R1` holds zero, `R3` receives `0 - (-31) = 31`.
+
+The instruction occupies 16 bits. The values in the registers still occupy eight. We use decimal constants from −128 to 127 and keep the low eight bits of each result.
+
+<!-- color the instruction fields. Use the encoding strip from lecture 6, visible slides 3–5 and 9–12, with one consistent color per field. Align the assembly operands with the relevant fields for `ADDI R1, R0, 1`, `SUB R3, R1, R2`, and `SUBI R3, R1, -31`. An animation can first group bits by field, then regroup the same bits into hexadecimal nibbles.  Caption An instruction is a collection of binary fields that specify the operation, operand sources, and destination. -->
+
+### Assemble an instruction yourself
+
+Select **SUBI** to load `0xADE1`. Tap bit 13 to change the opcode. Which part of the assembly line changes? Tap it again to restore the subtraction.
+
+Now select **ADDI** and tap bit 12. The last two bits still read `01`. Why does the second operand now depend on what's in `R1`? We'll return to **BNE** after we build a loop.
+
+```{=html}
+<iframe class="computing-interactive" src="files/instruction-encoder.html" title="Interactive instruction encoder for the teaching processor" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/instruction-encoder.html){target="_blank" rel="noopener"}
+
+## Follow those bits into the circuit
+
+We have turned `SUBI R3, R1, -31` into `0xADE1`. Now imagine putting those sixteen bits on sixteen input wires. How can that pattern make the circuit subtract −31 from `R1` and save the result in `R3`?
+
+The **datapath** is the collection of circuits that carry, transform and store our data. Follow one instruction through it. The numbered steps describe how to connect the circuit. The signals settle within a single clock cycle.
+
+### 1. Split the instruction into fields
+
+Route bit 15 to the register file's write enable. Route bits 14 and 13 to the operation selector. This is how an abstract field acquires a physical meaning. The wire carrying each bit goes to the part it controls.
+
+### 2. Read the operands from the register file
+
+Reuse the two-read-port register file we built in the previous chapter. The first read mux uses `SRC1`, and the second uses the low two bits of the instruction.
+
+Those two read ports are ready for instructions that need two values at once. Both multiplexers connect to the same four stored registers, just as they did in Chapter 5. We now have instruction fields to control their selectors automatically.
+
+For `SUB R3, R1, R2`, the two outputs supply the current values of `R1` and `R2`. For `ADDI`, the first read path is still useful, but the second operand must come from elsewhere.
+
+### 3. Choose the second operand
+
+Look at the last two bits of `0xADE1`. They happen to select `R1` on the second read port. We need the constant −31 instead. What can we put between the register file and the arithmetic circuit?
+
+A two-to-one **multiplexer** solves the problem. Connect the full constant byte to input 0 and the second read port to input 1. Connect `RS` to the selector. The `I` in `SUBI` now has a consequence you can trace all the way to a wire.
+
+### 4. Form and select the result
+
+Both operands are now available. Feed them into addition, subtraction, bitwise AND, and bitwise OR circuits. A four-to-one mux uses `OPC` to select one of the four results. Together, these circuits form a simple **arithmetic logic unit**, or ALU.
+
+All four circuits can produce values, while the result mux forwards only the selected output. An optimized design can share an adder between addition and subtraction using the two's complement method from Chapter 3. For this first drawing, separate function blocks make the choices easy to follow.
+
+### Choose the ALU path
+
+Choose **Subtract −31**. Find 31 on the SUB path. Select ADD and observe which connections change. Then choose **Mask with 15** and trace the result from the five-line program.
+
+```{=html}
+<iframe class="computing-interactive" src="files/alu-explorer.html" title="Choose the ALU path" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/alu-explorer.html){target="_blank" rel="noopener"}
+
+### 5. Write the selected destination
+
+The answer is ready, but it is still only a value on wires. To remember it, connect the ALU result to the register file's write-data input. Decode `DEST` to identify one register, and combine that selection with `W` to enable its write. This is the decoder/demultiplexer behavior from our register-file construction.
+
+During the clock cycle, the existing register outputs feed the combinational logic, and a candidate result settles at the write input. At the rising clock edge, the selected register captures that result. Until the edge, the register still contains its old value.
+
+For `ADDI R2, R2, 1`, the circuit reads the old `R2`, adds 1 and stores the new value at the edge. The register holds its value between edges, separating one addition and update from the next.
+
+<!-- grow the datapath in stages. Adapt lecture 6, visible slides 14–25. Show five successive additions to one drawing: instruction fields; two register read muxes; register/immediate selection; ALU and result mux; destination write selection. Then animate `0xADE1` with `R1 = 0`. Highlight the selected immediate `1110 0001` and subtract output `0001 1111`. Show the edge that stores 31 in `R3`.  Caption The instruction controls a path from stored operands, through combinational logic, back to one destination register. -->
+
+## Let the processor read its own instructions
+
+We have a circuit that can carry out one instruction. Who supplies the next one?
+
+Store the words in **instruction memory**. We'll load the program before starting and treat the memory as read-only (ROM) while it runs. Each address selects a whole 16-bit instruction.
+
+Now give the processor a register that remembers the current address. This **program counter** (PC) has eight bits, enough for 256 addresses from 0 to 255.
+
+Reset sets the PC to zero. An adder prepares `PC + 1`. At the rising edge, the PC captures that address while the destination register captures the current result. The new address selects the next instruction.
+
+Here is the five-line program as it appears in memory.
+
+| Address | Instruction | Machine word |
+| ---: | --- | --- |
+| 0 | `ADDI R3, R0, 113` | `0x8C71` |
+| 1 | `ADDI R2, R2, 21` | `0x8A15` |
+| 2 | `SUB R1, R3, R2` | `0xB702` |
+| 3 | `ANDI R1, R1, 15` | `0xC50F` |
+| 4 | `OR R0, R2, R1` | `0xF201` |
+
+An **assembler** automates this translation. The supplied [Python assembler](files/assembler.py) maps mnemonics and operands to the fields we just worked out. Its output is the sequence of machine words to place in instruction memory.
+
+::: {.callout-note title="Using the supplied assembler"}
+
+The file includes example instruction lists and selects one near the end using `instructions = ...`. Running the script prints its hexadecimal words and writes an `instructions` file in the current directory. This file includes the `v2.0 raw` header for a Logisim memory image. Use a working copy in an exercise folder if you want to change the selected program.
+
+This small helper accepts individual instructions with numeric branch offsets. Calculate branch offsets before using this helper, and check operands yourself. Use registers `R0`–`R3` and immediates and branch offsets within −128 through 127.
+
+:::
+
+## Let a program choose where to go next
+
+Suppose we want to add one point to the score five times. We could store five copies of the same instruction. What if we wanted to add a point a hundred times?
+
+A **branch** lets us reuse an instruction by changing the next address. Start with a fresh game. After reset, the PC and all four registers hold zero. We'll use `R1` for the score and count down from 5 in `R2`. Follow the PC until it first moves backward.
+
+```text
+ADDI R2, R2, 5
+loop:
+ADDI R1, R1, 1
+SUBI R2, R2, 1
+BNE R2, -2
+BEQ R2, 0
+```
+
+`BNE` means **branch if not equal to zero**. If `R2` is nonzero, it moves the PC back by two instruction locations. Otherwise, it continues to the next instruction. The final `BEQ R2, 0` repeats itself when `R2` is zero, keeping the result available for inspection.
+
+`loop:` names the address of the next instruction. ADEL's built-in assembler accepts `BNE R2, loop` and calculates the offset for you. For the small Python helper, omit the label line and supply the numeric offset `-2`.
+
+| Address | Instruction | Next address |
+| ---: | --- | --- |
+| 0 | `ADDI R2, R2, 5` | 1 |
+| 1 | `ADDI R1, R1, 1` | 2 |
+| 2 | `SUBI R2, R2, 1` | 3 |
+| 3 | `BNE R2, -2` | 1 if `R2 != 0`, otherwise 4 |
+| 4 | `BEQ R2, 0` | 4 when `R2 == 0` |
+
+Measure the offset from the **current branch instruction**. At address 3, adding −2 gives address 1. In general, `offset = target address - branch address`.
+
+### Complete the instruction encoding
+
+Branches write no data register, so set `W = 0`. Reuse `OPC` for the condition, `SRC1` for the register being tested, and the final byte for a signed relative offset. Set the unused `RS` and `DEST` fields to zero.
+
+| OPC | With W = 1 | With W = 0 |
+| --- | --- | --- |
+| `00` | ADD / ADDI | BEQ: register equals zero |
+| `01` | SUB / SUBI | BNE: register differs from zero |
+| `10` | AND / ANDI | BLT: signed register value is less than zero |
+| `11` | OR / ORI | BGT: signed register value is greater than zero |
+
+The complete encoding of `BNE R2, -2` is `0x22FE`.
+
+```text
+W   OPC  RS  DEST  SRC1  OFFSET
+0   01   0   00    10    11111110
+
+0010 0010 1111 1110 = 0x22FE
+```
+
+### Complete the branch hardware
+
+How much hardware do we need to test for zero? OR the eight bits of the selected register. If any bit is 1, the OR output is 1. That gives us the `BNE` test directly. Invert the output for `BEQ`.
+
+The sign bit gives us the `BLT` test. For `BGT`, the sign bit must be clear and at least one other bit must be 1.
+
+When `W = 0`, let `OPC` choose the test. If it passes, a mux sends the offset to the PC adder. All other cases send 1.
+
+$$
+PC_{\text{next}} =
+\begin{cases}
+PC + \text{offset}, & \text{if a branch condition is true},\\
+PC + 1, & \text{otherwise}.
+\end{cases}
+$$
+
+The eight-bit PC keeps the lowest eight result bits. Our short programs stay within their intended addresses. Advancing past address 255 wraps the PC to address 0 within the same 256-location memory.
+
+<!-- instruction memory and branch animation. Adapt lecture 6, visible slides 28–31 and 43–51. Extend the datapath with ROM and PC, then the zero/sign tests, opcode decoder, and PC-input mux. Animate addresses `0, 1, 2, 3, 1, 2, 3, ...`, showing `R1` rising and `R2` falling. Include `BEQ R2, 0` at address 4 in the memory image to define the final self-loop.  Caption A branch changes the instruction address while preserving every data register. The offset is added to the current PC. -->
+
+### Predict the next instruction address
+
+Choose **Loop back**. Only bit 2 of `R2` is set. Predict the next address if you clear it, then tap that bit. Finally, choose **Cross address 0** and explain why the PC becomes 255.
+
+```{=html}
+<iframe class="computing-interactive" src="files/branch-decisions.html" title="Predict the next instruction address" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/branch-decisions.html){target="_blank" rel="noopener"}
+
+## From a register file to a programmable machine
+
+After each iteration of our loop, `(R1, R2)` becomes `(1, 4)`, `(2, 3)`, `(3, 2)`, `(4, 1)`, then `(5, 0)`. The final loop test falls through to the self-loop, which preserves the result. This ISA has no HALT instruction, so we use a self-branch to keep the answer available. The processor continues fetching and executing that branch while its data registers hold their values.
+
+In Chapter 5 you selected registers by hand. Now the **instruction bits** choose those registers, select the calculation and enable the write. The PC keeps track of the next set of choices. In our single-cycle design, each instruction completes in one clock cycle if the signals settle before the edge.
+
+Try the loop in [Chapter 7's ADEL workspace](07-programs-and-algorithms.qmd#practice). Choose **Count to five** and select **Load example**. Press **Step** four times. Why is the PC back at address 1? Choose **Run** and see where the score stops.
+
+Now pause the processor and change the first instruction to `ADDI R2, R2, 7`. Reset and run it again. One stored word changes, and the processor counts to seven. Every gate, register and wire stays in place.
+
+**You have designed a programmable processor.** Its ISA tells a programmer what each instruction means. Its *microarchitecture* is our particular arrangement of circuits that makes those instructions work.
+
+## Check your knowledge {#practice}
+
+Select **Build in 10 steps**. Find the point where the circuit can store a result and the point where it can choose its next instruction. Then select **Trace an instruction**. Predict which register will change before you advance the trace.
+
+For a fresh problem, choose **Practice** and **Foundations**. Try explaining each answer by naming a bit and following its wire.
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="ADEL Datapath Explorer">
+  <div class="lab-tools">
+    <strong>ADEL Datapath Explorer</strong>
+    <a href="../../adel_datapath_explorer.html" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../adel_datapath_explorer.html" title="ADEL Datapath Explorer" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+::: {.callout-tip title="Three predictions to test on paper"}
+
+1. Decode `0x8501`. Which register is both a source and the destination?
+2. A branch at address 12 should go to address 7. What offset belongs in its instruction?
+3. Start at reset and run `ADDI R0, R0, 1`. What value will the next instruction read from `R0`?
+
+:::
+
+::: {.callout-note title="Compare your answers" collapse="true"}
+
+1. `0x8501` is `ADDI R1, R1, 1`. It reads the current `R1`, adds one, and stores the result back in `R1` at the edge.
+2. The offset is `7 - 12 = -5`. Measure from the branch's own address.
+3. The instruction writes 1 to `R0`. The next instruction reads 1. To use `R0` as a source of zero again, clear it first.
+
+:::
+
+Look through ADEL's instruction list. Can you find a multiplication instruction? In [Chapter 7](07-programs-and-algorithms.qmd), you'll make ADEL calculate `15 × 7` with the adder and the loop you just built. Then you'll give those same circuits a row of lights to control.
+
+::: {.vcc-nextprev}
+[← 5. Memory and Registers](05-memory-and-registers.qmd){.vcc-prev}
+[7. Programs, Algorithms, and I/O →](07-programs-and-algorithms.qmd){.vcc-next}
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```

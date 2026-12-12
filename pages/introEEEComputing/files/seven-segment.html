@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw a digit with active-low signals</title>
+<style>
+:root{color-scheme:light;--ink:#233448;--red:#811f39;--high:#087764;--line:#d1dce4;--dim:#51667a;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:white}
+main{max-width:790px;margin:auto;padding:clamp(10px,3vw,24px)}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between}
+small{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.22;margin:3px 0}
+p{margin:7px 0 14px;color:var(--dim)}
+button,summary,[role=button]{cursor:pointer;touch-action:manipulation}
+button,summary{font:600 14px/1.35 system-ui,sans-serif}
+button{border-radius:8px;border:1px solid #bbcbd7;min-height:38px;padding:7px 12px;background:white;color:var(--ink)}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:white}
+button:hover{border-color:var(--red);box-shadow:0 0 0 2px #811f3919}
+button:focus-visible,summary:focus-visible{outline:3px solid #006faf;outline-offset:2px}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.board{background:radial-gradient(circle at 1px 1px,#dce4ed 1px,transparent 1.1px) #f7f9fc;background-size:14px 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg{display:block;width:100%;max-width:565px;margin:auto;user-select:none}
+svg text{font:600 13px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg .mono{font:bold 16px var(--mono)}
+svg .hint{font-size:12px;fill:var(--dim)}
+svg .red{fill:var(--red)}
+svg .high{fill:var(--high)}
+svg .white{fill:white}
+.device{stroke:#51677d;stroke-width:1.65;fill:white;stroke-linejoin:round}
+.link{stroke:#75899c;stroke-linejoin:round;stroke-width:2;stroke-linecap:round;fill:none}
+.link.on{stroke:var(--high);stroke-width:3}
+.link.route{stroke:var(--red);stroke-width:3.5}
+.link.mute{stroke:#b9c9d6;stroke-width:1.5}
+.control{stroke:var(--red);stroke-width:1.6;fill:white}
+.control.on{fill:var(--high);stroke:var(--high)}
+.control.fire{fill:var(--red)}
+[role=button]{outline:none}
+[role=button]:hover .control{stroke:#bd4a36;stroke-width:2.6}
+[role=button]:focus-visible .control{stroke:#0877bf;stroke-width:3.5}
+.readout{padding:12px 14px;border:1px solid #b8dbd6;background:#f0f9f7;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+.readout strong{display:block;font:700 16px/1.5 var(--mono);color:#045a4c;margin-bottom:3px}
+summary{color:var(--red);padding:12px 0 4px}
+details p{margin:8px 0 0}
+code{font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:5px 0}
+@media(max-width:440px){main{padding:10px 5px}body{font-size:14px}.readout{padding:10px}.readout strong{font-size:14px}button{font-size:13px;padding:7px 9px}}
+.screen{fill:#17283a}.segment{fill:none;stroke-width:14;stroke-linecap:round}.lit{stroke:#ff817b}.dark{stroke:#405367}g[role=button]:hover .segment,g[role=button]:focus-visible .segment{stroke:#ffbf89;stroke-width:16}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>04 / Seven segments</small><h1>Draw a digit with active-low signals</h1></div><button data-op="reset">Reset</button></header>
+<p>Tap a bit to change the input. Tap a segment or its signal pin to take control of the display. A 0 lights the segment.</p>
+
+<div class="board"><svg id="diagram" viewBox="0 0 400 320" role="group" aria-label="Draw a digit with active-low signals"></svg></div>
+<div class="readout" role="status"><strong id="value"></strong><span id="note"></span></div>
+
+<noscript>Enable JavaScript to interact with this circuit.</noscript>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const bits = (v,w) => v.toString(2).padStart(w,'0');
+const seq = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const point = (x,y,t,style='') => `<text x="${x}" y="${y}" class="${style}">${t}</text>`;
+const wire = (path,style='') => `<path class="link ${style}" d="${path}"/>`;
+const box = (x,y,w,h,style='device',r=6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${style}"/>`;
+const hot = (op,name,shape,on) =>
+  `<g role="button" tabindex="0" data-op="${op}" aria-label="${name}" ${on===undefined?'':'aria-pressed="'+Boolean(on)+'"'}>${shape}</g>`;
+function pin(op,x,y,v,name,w=34,h=34) {
+  return hot(op,name+' = '+v,box(x-w/2,y-h/2,w,h,v?'control on':'control')+
+    point(x,y,v,v?'mono white':'mono red'),v);
+}
+function key(op,x,y,label,w=70,enabled=false,h=34) {
+  return hot(op,label,box(x-w/2,y-h/2,w,h,enabled?'control fire':'control')+
+    point(x,y,label,enabled?'white':'red'));
+}
+function lamp(x,y,v,r=15) {
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${v?'#087764':'#e4eaf0'}" stroke="${v?'#087764':'#91a4b7'}"/>`+
+    point(x,y,v,v?'mono white':'mono');
+}
+function show(content,value,note) {
+  $('diagram').innerHTML=content;
+  $('value').textContent=value;
+  $('note').textContent=note;
+}
+function operate(event) {
+  const control=event.target.closest('[data-op]');
+  if(!control) return;
+  const preserve=control===document.activeElement;
+  const op=control.dataset.op;
+  change(op);
+  render();
+  if(preserve && !control.isConnected)
+    document.querySelector('[data-op="'+op+'"]')?.focus({preventScroll:true});
+}
+document.addEventListener('click',operate);
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('g[role=button]') && [' ','Enter'].includes(e.key)){
+    e.preventDefault();
+    if(!e.repeat) operate(e);
+  }
+});
+const patterns=['0000001','1001111','0010010','0000110','1001100','0100100','0100000','0001111','0000000','0000100'];
+const segments=['M234 77H333','M345 89V170','M345 194V275','M234 287H333',
+                'M222 194V275','M222 89V170','M234 182H333'];
+let n=8, manual=null;
+const decode=n=>n<10?patterns[n]:'1111111';
+function change(op){
+  if(op==='reset') n=8;
+  else if(op==='prev') n=(n+15)%16;
+  else if(op==='next') n=(n+1)%16;
+  else if(op[0]==='b') n^=1<<+op[1];
+  else if(op[0]==='s'||op[0]==='p'){
+    const i=+op[1], values=(manual??decode(n)).split('');
+    values[i]=values[i]==='1'?'0':'1';
+    manual=values.join('');
+    return;
+  }
+  manual=null;
+}
+function render(){
+  const pattern=manual??decode(n);
+  let s=seq(4,i=>pin('b'+(3-i),24+42*i,27,n>>(3-i)&1,'Input weight '+(8>>i)))+
+    key('prev',202,27,'−1',45)+key('next',255,27,'+1',45)+key('decode',337,27,'Decode '+n,104,manual===null);
+  s+=box(7,58,155,248)+point(59,83,manual===null?'Decoder':'Manual','red')+
+     point(59,110,bits(n,4),'mono')+point(59,136,manual===null?'Input '+n:'Paused','hint')+
+     point(59,215,'0 = lit','red')+point(59,241,'1 = off','hint')+
+     box(194,58,179,248,'screen',12);
+  for(let i=0;i<7;i++){
+    const y=80+i*34, label='abcdefg'[i], bit=Number(pattern[i]);
+    s+=wire(`M132 ${y}H194`,bit?'on':'')+
+      point(103,y,label,'mono')+pin('p'+i,132,y,bit,'Line '+label,32,30)+
+      ' ';
+    const [x,ty]=[[283,101],[319,130],[319,235],[283,262],[248,235],[248,130],[283,206]][i];
+    s+=hot('s'+i,'Segment '+label+(bit?' off':' lit'),
+      `<path d="${segments[i]}" class="segment control ${bit?'dark':'lit'}"/>
+       <path d="${segments[i]}" stroke="transparent" stroke-width="32"/>`+
+      point(x,ty,label,'white'),!bit);
+  }
+  const recognized=patterns.indexOf(pattern);
+  const name=recognized>=0?'digit '+recognized:pattern==='1111111'?'all off':'custom pattern';
+  show(s,'abcdefg = '+pattern+'  ·  '+name,
+    manual!==null?'You control all seven lines. Tap Decode '+n+' to reconnect the decoder.':
+    n>=10?'Input '+n+' falls outside the decimal range. The decoder sets every line to 1 and blanks the display.':
+    'Input '+bits(n,4)+' selects digit '+n+'. The decoder sends 0 to '+[...'abcdefg'].filter((c,i)=>pattern[i]==='0').join(', ')+'.');
+}
+
+render();
+const main=document.querySelector('main');
+if(parent!==window) new ResizeObserver(()=>{
+  parent.postMessage({type:'intro-computing:resize',height:Math.ceil(main.getBoundingClientRect().height)+2},'*');
+}).observe(main);
+</script>
+</body>
+</html>

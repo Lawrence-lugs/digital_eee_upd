@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does one bit change?</title>
+<style>
+
+:root{color-scheme:light;--ink:#233448;--muted:#526377;--accent:#811f39;--low:#7b899a;--high:#087764;--mint:#def5ec;--pale:#f3f6f8;--line:#cfd8df;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:white;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+main{max-width:950px;margin:auto;padding:clamp(11px,3vw,23px)}
+p,h1{margin:0}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{flex-wrap:nowrap}
+.kicker,.tag{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.17;margin-top:5px;letter-spacing:-.02em}
+.task{margin:9px 0 14px;color:var(--muted);font-size:15px}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,input[type=number]{background:white;border:1px solid #aebcc8;border-radius:8px;font-size:14px;font-weight:650;padding:7px 12px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation;transition:background .14s,color .14s}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.board{background-color:#f7f9fb;background-image:radial-gradient(#d6dfe6 .8px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:12px}
+.result{margin-top:14px;padding:13px 16px;border-radius:10px;background:var(--pale);font-size:15px}
+.result.warn{background:#fff0dd;color:#7c4109}
+.mono,.big{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{display:block;font-size:clamp(21px,4.5vw,29px);font-weight:700;line-height:1.4}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:450px){button{padding:6px 9px}.row{gap:6px}.task,.result{font-size:14px}}
+
+[hidden]{display:none!important}
+.board {padding:clamp(8px,2vw,18px);margin-top:13px}
+.board,.register {font-variant-numeric:tabular-nums}
+button.active,button[aria-pressed=true].path{background:var(--mint);color:#075846;border-color:var(--high)}
+button,select,summary {cursor:pointer}
+input[type=number]{width:6em;padding:5px 7px;min-width:0}
+select{font:inherit;min-height:38px;color:var(--ink);border:1px solid #aebcc8;border-radius:8px;background:white;padding:6px}
+select:focus-visible,summary:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
+.register,.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.bit {padding:0;min-width:0;border-radius:6px;font:700 18px var(--mono);min-height:38px}
+.bit:disabled {opacity:1;background:#e7ebef;border-color:#d4dce2;color:#607181}
+.bit[aria-pressed=true] {background:var(--high);color:#fff;border-color:var(--high)}
+.bit small {display:block;font:600 11px system-ui;opacity:.85}
+.output{color:var(--high);font:700 clamp(17px,3vw,21px) var(--mono)}
+input[type=range]{min-height:30px;width:100%;cursor:ew-resize;margin:0}
+.slot {min-width:0;border-radius:10px;background:white;border:1px solid var(--line);padding:10px}
+.result{display:grid;gap:5px}
+details{margin-top:14px}summary{color:var(--accent);font-weight:650}
+@media(max-width:480px){.register,.strip{gap:3px}.bit{font-size:16px}.slot{padding:7px}.row{gap:6px}}
+
+.word {display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.word section {grid-column:span var(--width);text-align:center;font:700 12px system-ui;color:var(--accent)}
+.word .group {display:grid;grid-template-columns:repeat(var(--width),minmax(0,1fr));gap:2px;margin:7px 0}
+.word .bit {min-height:52px}
+.word section:nth-child(even){color:#245779}
+.word small{font-size:11px}
+#form {display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:12px 0}
+#form label {display:grid;font-size:13px;color:var(--muted)}
+#form input,#form select{font:650 16px var(--mono)}
+#assembly {font:700 clamp(16px,3vw,20px) var(--mono)}
+@media(max-width:650px){.word{grid-template-columns:repeat(8,minmax(0,1fr));row-gap:14px}.word .bit{min-height:45px}.word section{font-size:11px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="kicker">06 / Instruction bits</p><h1>What does one bit change?</h1></div>
+  <button id="reset">Reset</button>
+</header>
+<p class="task">Tap the bits to edit an instruction, or change its assembly fields. Gray bits stay at zero in this encoding.</p>
+
+<div class="row" id="examples">
+  <button>ADDI</button><button>SUB</button><button>SUBI</button><button>BNE</button>
+</div>
+<div id="form">
+  <label>Operation<select id="op"></select></label>
+  <label id="destLabel">Write<select id="dest"></select></label>
+  <label>Read<select id="src"></select></label>
+  <label id="secondLabel">Also read<select id="src2"></select></label>
+  <label id="immLabel"><span id="kind"></span><input id="imm" aria-label="the constant or offset" type="number" min="-128" max="127" required></label>
+  <label id="pcLabel">Current PC<input id="pc" aria-label="the current PC" type="number" min="0" max="255" required></label>
+</div>
+<p id="error" class="result warn" role="alert" hidden></p>
+<div id="view">
+  <div class="board">
+    <div id="fields" class="word"></div>
+  </div>
+  <div class="result" role="status">
+    <div class="between"><output id="assembly"></output><output class="output" id="word"></output></div>
+    <code id="binary"></code><p id="meaning"></p><p id="explanation"></p>
+  </div>
+</div>
+
+<noscript>Enable JavaScript to use this experiment.</noscript>
+</main>
+<script>
+
+'use strict';
+const $ = id => document.getElementById(id);
+const bits = (n,w=8) => (n & ((1<<w)-1)).toString(2).padStart(w,'0');
+const hex = (n,w=2) => n.toString(16).toUpperCase().padStart(w,'0');
+const signed = n => (n&128) ? (n&255)-256 : n&255;
+const mod = (n,m) => ((n%m)+m)%m;
+function valid(...inputs){
+  const bad=inputs.map($).find(el=>!el.disabled && !el.validity.valid);
+  $('error').hidden=!bad;
+  $('view').hidden=!!bad;
+  if(bad) $('error').textContent='Enter a whole number from '+bad.min+' to '+bad.max+' for '+bad.getAttribute('aria-label')+'.';
+  return !bad;
+}
+
+const operations={ADD:0,ADDI:0,SUB:1,SUBI:1,AND:2,ANDI:2,OR:3,ORI:3,BEQ:0,BNE:1,BLT:2,BGT:3};
+const names=['ADD','SUB','AND','OR'],branches=['BEQ','BNE','BLT','BGT'];
+function encode(op,dest,src,src2,imm){
+ const branch=op.startsWith('B'),register=!branch&&!op.endsWith('I');
+ return ((branch?0:1)<<15)|(operations[op]<<13)|((register?1:0)<<12)|((branch?0:dest)<<10)|(src<<8)|(register?src2:(imm&255));
+}
+for(const name of Object.keys(operations)) $('op').add(new Option(name,name));
+for(const id of ['dest','src','src2']) for(let i=0;i<4;i++) $(id).add(new Option('R'+i,i));
+let word;
+for(const [name,high,low] of [['W',15,15],['OPC',14,13],['RS',12,12],['DEST',11,10],['SRC1',9,8],['CONST',7,0]]){
+ const field=document.createElement('section');
+ field.style.setProperty('--width',high-low+1);
+ field.innerHTML='<span>'+name+'</span><div class="group"></div><small></small>';
+ $('fields').append(field);
+ for(let i=high;i>=low;i--){
+   const pin=document.createElement('button');
+   pin.className='bit';
+   pin.id='bit'+i;
+   pin.onclick=()=>decode(word^(1<<i));
+   field.querySelector('.group').append(pin);
+ }
+}
+function decode(raw){
+ const opc=(raw>>13)&3,branch=!(raw&32768),reg=!branch&&!!(raw&4096);
+ $('op').value=branch?branches[opc]:names[opc]+(reg?'':'I');
+ $('src').value=(raw>>8)&3;
+ $('dest').value=branch?0:(raw>>10)&3;
+ $('src2').value=raw&3;
+ $('imm').value=signed(raw);
+ update();
+}
+function update(){
+ const op=$('op').value,branch=op.startsWith('B'),reg=!branch&&!op.endsWith('I');
+ $('destLabel').hidden=branch;
+ $('secondLabel').hidden=!reg;
+ $('immLabel').hidden=$('imm').disabled=reg;
+ $('pcLabel').hidden=$('pc').disabled=!branch;
+ $('kind').textContent=branch?'Offset':'Constant';
+ if(!valid('imm','pc')) return;
+ const d=+$('dest').value,s=+$('src').value,t=+$('src2').value,k=+$('imm').value,pc=+$('pc').value;
+ word=encode(op,d,s,t,k);
+ const lowField=branch?'OFFSET':reg?'SRC2':'CONST';
+ const labels=[branch?'test':'write',branch?branches[operations[op]]:names[operations[op]],branch?'–':reg?'reg':'imm',branch?'–':'R'+d,'R'+s,reg?'R'+t:String(k)];
+ $('fields').lastElementChild.firstElementChild.textContent=lowField;
+ [...$('fields').children].forEach((el,i)=>el.lastElementChild.textContent=labels[i]);
+ for(let i=0;i<16;i++){
+   const pin=$('bit'+i),v=(word>>i)&1;
+   pin.disabled=(branch&&i<=12&&i>=10)||(reg&&i<=7&&i>=2);
+   pin.setAttribute('aria-pressed',String(!!v));
+   pin.setAttribute('aria-label',pin.closest('section').firstElementChild.textContent+' bit '+i);
+   pin.innerHTML='<small>'+i+'</small>'+v;
+ }
+ $('assembly').value=branch?op+' R'+s+', '+k:op+' R'+d+', R'+s+', '+(reg?'R'+t:k);
+ $('word').value='0x'+hex(word,4);
+ $('binary').textContent=bits(word,16).match(/.{4}/g).join(' ')+'₂';
+ const opName=['+','−','AND','OR'][operations[op]];
+ $('meaning').textContent=branch?'If R'+s+' '+['=','≠','<','>'][operations[op]]+' 0, jump to '+mod(pc+k,256)+'. Otherwise advance to '+mod(pc+1,256)+'.':
+   'R'+d+' ← R'+s+' '+opName+' '+(reg?'R'+t:k<0?'('+k+')':k);
+ $('explanation').textContent=branch?'W = 0 keeps all four data registers unchanged. The offset counts from address '+pc+'.':
+   reg?'RS = 1 selects the value in R'+t+'. The last two bits give its address.':
+   'RS = 0 sends all eight bits of the constant to the ALU. Bit 7 has weight −128.';
+}
+function example(i){
+ $('pc').value=3;
+ decode([0x8401,0xBD02,0xADE1,0x22FE][i]);
+}
+$('form').oninput=update;
+[...$('examples').children].forEach((b,i)=>b.onclick=()=>example(i));
+$('reset').onclick=()=>example(0);
+example(0);
+
+if(window.parent!==window){
+  new ResizeObserver(()=>parent.postMessage({type:'intro-computing:resize',
+    height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)+2},
+    location.origin)).observe(document.querySelector('main'));
+}
+</script>
+</body>
+</html>

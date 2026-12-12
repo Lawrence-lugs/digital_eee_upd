@@ -1,0 +1,23 @@
+sidebar: intro-computing
+
+# Keep the course out of search during the direct-link review.
+search: false
+
+format:
+  html:
+    include-in-header:
+      text: |
+        <meta name="robots" content="noindex">
+    css:
+      - ../verilogCrashCourse/vcc-v2.css
+      - computing.css
+    page-layout: article
+    toc: true
+    toc-depth: 3
+    grid:
+      body-width: 1000px
+      sidebar-width: 250px
+      margin-width: 250px
+
+execute:
+  enabled: false

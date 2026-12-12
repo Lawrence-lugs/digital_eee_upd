@@ -1,0 +1,261 @@
+---
+title: "1. Number Systems: Giving Bits Meaning"
+description: "Read binary and hexadecimal, convert between representations, and understand what a fixed number of bits can represent."
+---
+
+Imagine you have eight lamps and a friend across the room. You want to send the answer to `92 + 21`. You can set each lamp to **on** or **off** and your friend can look just once.
+
+You could light three lamps to mean 3. That method gets you as far as 8. How could you possibly send 113?
+
+Give each lamp its own value. If the first lamp on the right means 1, the next could mean 2. Light both to send 3. Make the next lamp worth 4, and three lamps can already send any whole number from 0 to 7. How far could you get with eight?
+
+## Follow a number into the hardware {#the-same-computer-viewed-at-different-scales}
+
+A calculator app faces a similar problem. Your screen shows decimal digits. Inside the processor, a group of wires carries the answer to a circuit that can store it. Each wire carries one of two logical states, just like a lamp.
+
+We can describe this calculation at several **levels of abstraction**. In a program, you might write `answer = 92 + 21`. A processor instruction specifies which values to add and where to store the result. Inside the processor, a circuit called an **adder** receives the two patterns of signals and produces a third.
+
+We will build that adder in Chapter 3. For now, let's agree on what the patterns mean.
+
+<!-- Illustration idea. Show the layers of a computer. Adapt the abstraction diagram from lecture 1, slides 2–4. Use generic labels for programs, instructions, processor organization, logic and storage, gates, and electronic devices. Highlight this course's path from bits and logic upward to programs. Suggested caption: “Each layer builds on the one below it; this course follows the connections between them.” Retain attribution if using the original textbook figure. -->
+
+## Start with the number system you already use
+
+Why do the two `1` digits in `113` contribute different amounts? In decimal, each position has its own **weight**. The leftmost `1` counts hundreds, the next counts tens, and the `3` counts ones.
+
+$$
+113_{10} = 1\times10^2 + 1\times10^1 + 3\times10^0
+         = 100 + 10 + 3.
+$$
+
+The subscript 10 gives the **base**. Decimal uses ten digits, `0` through `9`. Each move one position to the left multiplies the weight by ten.
+
+When you count past 9, you start a new position. The next number, `10`, means one ten and zero ones. A lamp has only two states, so we reach that point much sooner.
+
+## Counting with just 0 and 1
+
+**Binary** uses base 2. Its two digits are `0` and `1`, and we call each binary digit a **bit**. Let `1` mean a lit lamp and `0` mean a dark one. Moving one position left now doubles the weight.
+
+| Position | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Weight | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+
+Position zero is the rightmost position. Its weight is $2^0=1$, just as the rightmost decimal digit has weight $10^0=1$.
+
+Suppose the four lamps on the right show `1110`. The lit lamps carry weights 8, 4 and 2.
+
+$$
+1110_2 = 1\times8 + 1\times4 + 1\times2 + 0\times1 = 14_{10}.
+$$
+
+The same digits mean different amounts in different bases. Compare $1110_2$ with $1110_{10}$, which means one thousand one hundred ten. In code, the prefix `0b` often identifies binary. You can read `0b1110` as fourteen.
+
+### Counting without a digit called 2
+
+Count up from `0`. After `1`, both digits have appeared, so the next number is `10`, meaning one pair and zero ones. Then come `11` and `100`. Can you predict which lamp changes every time you add one?
+
+Here are all the patterns available with four bits. The hexadecimal column will become useful shortly.
+
+| Decimal | Binary | Hexadecimal | Decimal | Binary | Hexadecimal |
+|--:|:--:|:--:|--:|:--:|:--:|
+| 0 | `0000` | `0` | 8 | `1000` | `8` |
+| 1 | `0001` | `1` | 9 | `1001` | `9` |
+| 2 | `0010` | `2` | 10 | `1010` | `A` |
+| 3 | `0011` | `3` | 11 | `1011` | `B` |
+| 4 | `0100` | `4` | 12 | `1100` | `C` |
+| 5 | `0101` | `5` | 13 | `1101` | `D` |
+| 6 | `0110` | `6` | 14 | `1110` | `E` |
+| 7 | `0111` | `7` | 15 | `1111` | `F` |
+
+The rightmost bit changes every time. Its neighbor changes every two counts, the next every four, and the leftmost every eight. In Chapter 2 we will use this order to test every input combination of a circuit.
+
+### Why use two states in hardware?
+
+A wire carries a voltage. A digital circuit treats one range of voltages as 0 and another as 1. Small changes within either range leave the bit unchanged. The exact voltage limits depend on the circuit.
+
+So one wire can play the role of one lamp. With eight wires, a circuit can send an entire eight-bit pattern at once.
+
+## Reading binary as decimal
+
+Let's send 113. Suppose your friend sees the seven rightmost lamps showing `1110001`. Write each weight below its bit. Add the weights under the 1s.
+
+```text
+Bits:       1   1   1   0   0   0   1
+Weights:   64  32  16   8   4   2   1
+Included:  64  32  16               1
+```
+
+$$
+1110001_2 = 64+32+16+1 = 113_{10}.
+$$
+
+The **least significant bit**, or LSB, is the bit in the lowest-weight position, normally written on the right. The **most significant bit**, or MSB, is the bit in the highest-weight position, normally written on the left. “Significant” describes place value. Every bit contributes according to its weight.
+
+The eighth lamp, with weight 128, stays dark. We can write the whole pattern as `01110001`. That leading zero preserves the value and tells us how many positions we used. We call eight bits a **byte**.
+
+### Build a number from its bits
+
+The row starts at 113. Can you turn it into 92? Predict which weights you need to change before touching a bit.
+
+Then choose **Load 15**. Which bits will change when you press **+ 1**? Watch what happens to the four rightmost positions.
+
+```{=html}
+<iframe class="computing-interactive" src="files/binary-explorer.html" title="Binary place-value explorer" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/binary-explorer.html){target="_blank" rel="noopener"}
+
+## Writing decimal as binary
+
+You can now decode a message. How would you choose the lamps for a number someone gives you? The two methods below start at opposite ends of the same row.
+
+### Method 1: Repeated division
+
+Start with 14. Divide by 2 and record the whole-number quotient and the remainder. Use the quotient as the next input. Stop when the quotient reaches zero.
+
+| Division | Quotient | Remainder |
+|:--|--:|--:|
+| $14\div2$ | 7 | 0 |
+| $7\div2$ | 3 | 1 |
+| $3\div2$ | 1 | 1 |
+| $1\div2$ | 0 | 1 |
+
+**Read the remainders from bottom to top** to get `1110`.
+
+Why reverse them? The first division groups the 14 units into seven pairs. Its remainder of 0 belongs in the ones position. The seven pairs make three groups of four units, with one pair left over. That remainder of 1 belongs in the twos position.
+
+Each division tells us the next bit to the left. We find the least significant bit first.
+
+### Method 2: Choose powers of two
+
+For 43, start with 32, the largest power of two that fits. Work toward the right. At each position, write 1 if the weight fits and subtract it. Otherwise, write 0 and keep the remaining amount.
+
+| Weight | Amount before decision | Decision | Amount remaining |
+|--:|--:|:--|--:|
+| 32 | 43 | Use it: write 1 | 11 |
+| 16 | 11 | Too large: write 0 | 11 |
+| 8 | 11 | Use it: write 1 | 3 |
+| 4 | 3 | Too large: write 0 | 3 |
+| 2 | 3 | Use it: write 1 | 1 |
+| 1 | 1 | Use it: write 1 | 0 |
+
+Reading downward gives $43_{10}=101011_2$. Check the result by adding $32+8+2+1=43$.
+
+Imagine leaving out the zeros in `101011`. The four 1s would slide together to form `1111`, which means 15. The two zeros keep the lit lamps in the correct positions.
+
+::: {.callout-tip title="Two routes to the same answer"}
+
+Convert decimal 26 to binary using either method. Then convert your answer back to decimal. How would you write it using exactly eight bits?
+
+:::
+
+::: {.callout-note collapse="true" title="Check your reasoning"}
+
+$26=16+8+2$, so its binary representation is `11010`. Using eight bits gives `00011010`. Repeated division gives `0, 1, 0, 1, 1`. Reading them in reverse gives the same `11010`.
+
+:::
+
+## How many bits do we need?
+
+Every pattern of seven lamps can appear twice when we add an eighth lamp, once with it off and once with it on. Each new bit doubles the number of possibilities. In general, **$n$ bits have $2^n$ distinct patterns**.
+
+If we use those patterns for **unsigned integers**, meaning nonnegative whole numbers, the available range is
+
+$$
+0\text{ through }2^n-1.
+$$
+
+Our eight lamps give $2^8=256$ messages. The first is zero, so the largest is **255**. Setting every bit to 1 confirms the answer.
+
+What if we wanted to send 256? Its binary form is `100000000`. On paper we can write a ninth digit. To send all nine bits at once, we would need another lamp or another wire. This physical limit will matter when our adder produces a large result.
+
+## Hexadecimal makes binary easier to read
+
+Compare `1010110111100001` with `1010110111100101`. Can you spot the change? Now compare `0xADE1` with `0xADE5`.
+
+**Hexadecimal**, or **hex**, packs four bits into each written digit. Four bits, sometimes called a **nibble**, give 16 patterns. Base 16 uses `0` through `9` for the first ten and `A` through `F` for ten through fifteen.
+
+The prefix `0x` indicates hex. Counting past `0xF` gives `0x10`, which means one group of sixteen and zero ones.
+
+Group the first pattern into fours. Use the four-bit table above to look up each group.
+
+```text
+Binary:       1010  1101  1110  0001
+Hex digit:       A     D     E     1
+Hex number:   0xADE1
+```
+
+To recover the bits, expand each digit into a group of four. The final `1` contributes `0001`. In Chapter 6 you will see `0xADE1` again, this time as a complete **processor instruction**.
+
+For shorter numbers, group from the **right** and fill the leftmost group with leading zeros. Our earlier `101011` becomes `0010 1011`, or `0x2B`. Adding zeros at the right would move the existing bits to larger weights.
+
+<!-- Illustration idea. Animate grouping bits into hexadecimal. Adapt lecture 1, slides 23–25 into a grouping illustration or short GIF. Reveal `1010 1101 1110 0001` and box the four groups. Then reveal `A D E 1` underneath. Use `1110` consistently for the third group. Suggested caption: “Hexadecimal changes how we write the bits, while preserving the same value.” -->
+
+### Hexadecimal still uses place value
+
+The two digits of `0xAF` count sixteens and ones. Substitute 10 for `A` and 15 for `F`.
+
+$$
+\texttt{0xAF} = 10\times16^1 + 15\times16^0 = 160+15 = 175_{10}.
+$$
+
+Alternatively, expand `0xAF` into `1010 1111`. Adding its binary weights gives $128+32+8+4+2+1=175$. Both routes agree because these are representations of the same quantity.
+
+::: {.callout-tip title="Read the same byte three ways"}
+
+Write `0x71` in binary and decimal. Does changing from hex to binary require the computer to store more information?
+
+:::
+
+::: {.callout-note collapse="true" title="Check your reasoning"}
+
+`0x71` expands to `0111 0001`, and $7\times16+1=113$. All three forms describe the same eight bits.
+
+:::
+
+### Watch the conversion unfold
+
+Divide 113 by two. Choose the remainder for the outlined bit, then repeat with the quotient. Watch the bits fill from right to left. Can you predict the first hex digit that appears?
+
+```{=html}
+<iframe class="computing-interactive" src="files/base-conversion.html" title="Watch the conversion unfold" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/base-conversion.html){target="_blank" rel="noopener"}
+
+## Bits need an interpretation
+
+A pattern only makes sense once the sender and receiver agree on its meaning. Your eight lamps can show a number, a letter or a color component. In Chapter 8, we will see how devices use these different interpretations.
+
+## Check your knowledge {#practice}
+
+Choose **Binary ↔ decimal** and **Starter**. Convert a number, then reverse the conversion on paper to check your answer. Try **Standard** next. How many groups of four bits will you need to write a byte in hex?
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="Number Systems Skill Trainer">
+  <div class="lab-tools">
+    <strong>Number Systems Skill Trainer</strong>
+    <a href="../../number_systems_simulator.html" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../number_systems_simulator.html" title="Number Systems Skill Trainer" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+We can now send `01011100` for 92 and `00010101` for 21. We even know the eight lamps should eventually show `01110001`. **What circuit could turn the first two patterns into the third?**
+
+In [Chapter 2](02-logic-and-boolean-algebra.qmd), we will start with a smaller design challenge. Two switches control a single lamp. You get to decide when it lights.
+
+---
+
+::: {.vcc-nextprev}
+
+[← Course overview](index.qmd){.vcc-prev}
+
+[2. Logic Gates and Boolean Algebra →](02-logic-and-boolean-algebra.qmd){.vcc-next}
+
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```

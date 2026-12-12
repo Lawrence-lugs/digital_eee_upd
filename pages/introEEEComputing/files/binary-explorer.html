@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build a byte</title>
+<style>
+
+:root{color-scheme:light;--ink:#233448;--muted:#526377;--accent:#811f39;--low:#7b899a;--high:#087764;--mint:#def5ec;--pale:#f3f6f8;--line:#cfd8df;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:white;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+main{max-width:960px;margin:auto;padding:clamp(12px,3vw,24px)}
+p,h1{margin:0}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{flex-wrap:nowrap}
+.kicker,.tag{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.17;margin-top:5px;letter-spacing:-.02em}
+.task{margin:9px 0 16px;color:var(--muted);font-size:15px}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,input[type=number]{background:white;border:1px solid #aebcc8;border-radius:8px;font-size:14px;font-weight:650;padding:7px 12px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation;transition:background .14s,color .14s}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.board{background-color:#f7f9fb;background-image:radial-gradient(#d6dfe6 .8px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:12px}
+.result{margin-top:14px;padding:13px 16px;border-radius:10px;background:var(--pale);font-size:15px}
+.result.good{background:var(--mint);color:#075846}
+.result.warn{background:#fff0dd;color:#7c4109}
+.mono,.big{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{display:block;font-size:clamp(21px,4.5vw,29px);font-weight:700;line-height:1.4}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:450px){button{padding:6px 9px}.row{gap:6px}.task,.result{font-size:14px}}
+
+
+.word{display:flex;gap:clamp(5px,2vw,16px)}
+.nibble{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(3px,1vw,8px)}
+.bit{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0;min-width:0;font:700 clamp(20px,4.7vw,28px)/1.55 var(--mono);border-color:#879aad;border-bottom-width:3px}
+.bit[aria-pressed=true]{background:var(--high);border-color:#025342}
+.bit small{font:650 clamp(12px,2.5vw,16px) var(--mono)}
+.bit sup{font-size:.78em}
+.bit-group{grid-column:span 4;text-align:center;padding:4px;border:solid var(--line);border-width:0 1px 1px;border-radius:0 0 9px 9px;font-weight:700;background:#f7f9fb}
+.board{padding:clamp(8px,2.6vw,18px)}
+@media(max-width:390px){.bit{font-size:20px}main{padding:10px}.board{padding:7px}.bit small{font-size:11px}}
+
+#sum{margin-top:8px;color:var(--high);font-weight:bold}
+.result p{flex:1 1 14em}
+@media(max-width:430px){#binary{font-size:17px;line-height:1.7}.big{font-size:19px}.tag{font-size:11px}}
+
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="kicker">01 / Place value</p>
+      <h1>Build a byte</h1>
+    </div>
+    <button id="reset">Reset</button>
+  </header>
+  <p class="task">Tap a bit to add or remove its weight. Watch the two groups of four bits change below.</p>
+  <noscript>Enable JavaScript to experiment with this circuit.</noscript>
+  <section class="board">
+    <div id="bits" class="word"></div>
+    <div class="between" style="margin-top:18px" aria-live="polite">
+      <div><div class="tag">Decimal</div><output id="decimal" class="big"></output></div>
+      <div><div class="tag">Hex</div><output id="hex" class="big"></output></div>
+      <div><div class="tag">Binary</div><output id="binary" class="big"></output></div>
+    </div>
+    <p class="mono" id="sum"></p>
+  </section>
+  <div class="between" style="margin-top:14px">
+    <div class="row"><button id="clear">All zeros</button><button id="all">All ones</button><button id="fifteen">Load 15</button></div>
+    <div class="row"><button id="down" aria-label="Subtract one">− 1</button><button id="up" aria-label="Add one">+ 1</button></div>
+  </div>
+  <div class="result between"><p id="feedback" role="status"></p><button id="goal">New target</button></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bits = (n,width=8) => n.toString(2).padStart(width,'0');
+const signed = (n,width) => n < 2**(width-1) ? n : n - 2**width;
+const hex = (n,width=2) => n.toString(16).toUpperCase().padStart(width,'0');
+function bind(id, fn) { $(id).onclick = fn; }
+function setText(id, str) { $(id).textContent = str; }
+function pressed(el, state) { el.setAttribute('aria-pressed', Boolean(state)); }
+// Keep the embedded page as tall as its contents, even when a control changes the layout.
+const main = document.querySelector('main');
+function resize() {
+  if (window.parent !== window) {
+    parent.postMessage({type:'intro-computing:resize', height:Math.ceil(main.getBoundingClientRect().height)+2}, location.origin);
+  }
+}
+new ResizeObserver(resize).observe(main);
+
+function makeBits(width,flip,withHex=false) {
+  $('bits').replaceChildren();
+  let nibble;
+  for (let i=width-1;i>=0;i--) {
+    if (i%4===3) {
+      nibble=document.createElement('div');
+      nibble.className='nibble';
+      $('bits').append(nibble);
+    }
+    const key=document.createElement('button');
+    key.id='bit'+i;
+    key.className='bit';
+    key.innerHTML='<small>2<sup>'+i+'</sup></small><span></span><small>'+2**i+'</small>';
+    key.setAttribute('aria-label','Bit '+i+', weight '+2**i);
+    key.onclick=()=>flip(i);
+    nibble.append(key);
+    if (withHex && i%4===0) {
+      const label=document.createElement('div');
+      label.className='bit-group mono';
+      label.id='group'+i;
+      nibble.append(label);
+    }
+  }
+}
+function paintBits(n,width=8) {
+  for (let i=0;i<width;i++) {
+    const b=(n>>i)&1;
+    pressed($('bit'+i),b);
+    $('bit'+i).querySelector('span').textContent=b;
+  }
+}
+
+const goals=[92,21,113,43,128,170,85,254];
+let value=113, target=0;
+makeBits(8, i=>setValue(value^(1<<i)), true);
+function setValue(n) {
+  value=n;
+  paintBits(value);
+  setText('decimal',n);
+  setText('hex','0x'+hex(n));
+  setText('binary',bits(n));
+  setText('group4',bits(n>>4,4)+' → '+hex(n>>4,1));
+  setText('group0',bits(n&15,4)+' → '+hex(n&15,1));
+  const weights=[128,64,32,16,8,4,2,1].filter(w=>w&n);
+  setText('sum',weights.length>1 ? weights.join(' + ')+' = '+value :
+          n===0 ? 'All eight weights are off.' : 'Only the weight '+n+' is on.');
+  $('up').disabled=n===255;
+  $('down').disabled=n===0;
+  const delta=goals[target]-n;
+  $('feedback').parentElement.classList.toggle('good',delta===0);
+  setText('feedback',delta===0 ? 'You made '+n+' with '+weights.length+' active bit'+(weights.length===1?'.':'s.') :
+    'Make '+goals[target]+'. Your byte is '+Math.abs(delta)+(delta>0?' below':' above')+' the target.');
+}
+bind('goal',()=>{target=(target+1)%goals.length;setValue(value)});
+bind('clear',()=>setValue(0));
+bind('all',()=>setValue(255));
+bind('fifteen',()=>setValue(15));
+bind('up',()=>setValue(value+1));
+bind('down',()=>setValue(value-1));
+bind('reset',()=>{target=0;setValue(113)});
+setValue(value);
+
+</script>
+</body>
+</html>

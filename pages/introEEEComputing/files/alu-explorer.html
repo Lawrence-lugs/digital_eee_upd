@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route a value through the ALU</title>
+<style>
+
+:root{color-scheme:light;--ink:#233448;--muted:#526377;--accent:#811f39;--low:#7b899a;--high:#087764;--mint:#def5ec;--pale:#f3f6f8;--line:#cfd8df;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:white;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+main{max-width:950px;margin:auto;padding:clamp(11px,3vw,23px)}
+p,h1{margin:0}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{flex-wrap:nowrap}
+.kicker,.tag{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.17;margin-top:5px;letter-spacing:-.02em}
+.task{margin:9px 0 14px;color:var(--muted);font-size:15px}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,input[type=number]{background:white;border:1px solid #aebcc8;border-radius:8px;font-size:14px;font-weight:650;padding:7px 12px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation;transition:background .14s,color .14s}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.board{background-color:#f7f9fb;background-image:radial-gradient(#d6dfe6 .8px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:12px}
+.result{margin-top:14px;padding:13px 16px;border-radius:10px;background:var(--pale);font-size:15px}
+.result.warn{background:#fff0dd;color:#7c4109}
+.mono,.big{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{display:block;font-size:clamp(21px,4.5vw,29px);font-weight:700;line-height:1.4}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:450px){button{padding:6px 9px}.row{gap:6px}.task,.result{font-size:14px}}
+
+[hidden]{display:none!important}
+.board {padding:clamp(8px,2vw,18px);margin-top:13px}
+.board,.register {font-variant-numeric:tabular-nums}
+button.active,button[aria-pressed=true].path{background:var(--mint);color:#075846;border-color:var(--high)}
+button,select,summary {cursor:pointer}
+input[type=number]{width:6em;padding:5px 7px;min-width:0}
+select{font:inherit;min-height:38px;color:var(--ink);border:1px solid #aebcc8;border-radius:8px;background:white;padding:6px}
+select:focus-visible,summary:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
+.output{color:var(--high);font:700 clamp(17px,3vw,21px) var(--mono)}
+input[type=range]{min-height:30px;width:100%;cursor:ew-resize;margin:0}
+.slot {min-width:0;border-radius:10px;background:white;border:1px solid var(--line);padding:10px}
+.result{display:grid;gap:5px}
+details{margin-top:14px}summary{color:var(--accent);font-weight:650}
+@media(max-width:480px){.slot{padding:7px}.row{gap:6px}}
+
+.sources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sources label{font-size:14px;justify-content:space-between}
+.sources .path{width:100%;margin-top:8px}
+#circuit{position:relative}
+.op{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:6px;padding:8px 10px;min-height:50px;flex-wrap:wrap}
+.op span{font:700 16px var(--mono)}
+.op small{font-size:12px}
+.routes{display:grid;grid-template-columns:17% 58% 25%;align-items:stretch}
+.bank{display:grid;grid-template-rows:repeat(4,1fr);padding:5px 0;gap:10px}
+.wiring{width:100%;height:100%;min-height:0;contain:size;display:block}
+.wiring path{fill:none;stroke:#93a4b2;stroke-width:2;vector-effect:non-scaling-stroke}
+.wiring .live{stroke:var(--high);stroke-width:3}
+.trace{margin:12px 0 0;display:flex;align-items:center;gap:8px;font:700 14px var(--mono)}
+.trace .mux{margin-left:auto}
+#bwire{position:relative;border-top:2px dashed #93a4b2;width:82%;margin:8px auto 0 9.69%}
+#bwire:after{content:"";position:absolute;bottom:0;right:0;height:9px;border-right:2px dashed #93a4b2}
+#bwire:before{content:"";position:absolute;bottom:0;left:-8.1%;height:13px;border-left:3px solid var(--high)}
+.mux{border:2px solid var(--high);background:#fff;padding:8px;border-radius:6px}
+#out{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#out code{font:700 16px var(--mono)}
+@media(max-width:550px){.sources label{display:grid}.sources input{width:100%}.sources .path{font-size:12px;padding-inline:1px}.sources label{font-size:12px}.sources .slot{min-width:0}.op{display:grid;grid-template-columns:1fr auto}.op span{grid-column:span 2}.trace{font-size:12px}.mux{padding:6px}.routes{grid-template-columns:12% 68% 20%}#bwire{margin-left:6.84%;width:85%}#bwire:before{left:-5.5%}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="kicker">06 / Arithmetic and logic</p><h1>Route a value through the ALU</h1></div>
+  <button id="reset">Reset</button>
+</header>
+<p class="task">Choose the second input on the circuit. Tap any arithmetic or logic block to send its result to the output.</p>
+
+<div class="row">
+  <button id="add">92 + 21</button><button id="mask">Mask with 15</button><button id="neg">Subtract −31</button>
+</div>
+<div class="board">
+  <div class="sources">
+    <div class="slot"><label>A<input type="number" min="0" max="255" required id="a" aria-label="A"></label><input type="range" id="sa" min="0" max="255" aria-label="Adjust A"><b class="small">First input</b></div>
+    <div class="slot"><label>B<input type="number" min="0" max="255" required id="b" aria-label="B"></label><input type="range" id="sb" min="0" max="255" aria-label="Adjust B"><button class="path" id="reg">Use B</button></div>
+    <div class="slot"><label>Constant<input type="number" min="-128" max="127" required id="k" aria-label="the constant"></label><input type="range" id="sk" min="-128" max="127" aria-label="Adjust constant"><button class="path" id="imm">Use constant</button></div>
+  </div>
+  <p class="result warn" id="error" role="alert" hidden></p>
+  <div id="view">
+    <div class="trace"><span id="first"></span><span id="source" class="mux"></span></div>
+    <div id="bwire"></div>
+    <div class="routes">
+      <svg class="wiring" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true">
+        <path class="live" d="M18 0 V337 H100 M18 37 H100 M18 137 H100 M18 237 H100" />
+        <path stroke-dasharray="5 3" d="M57 0 V363 H100 M57 63 H100 M57 163 H100 M57 263 H100" />
+      </svg>
+      <div id="bank" class="bank"></div>
+      <svg class="wiring" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 50 H20 V155 H43 M0 150 H10 V185 H43 M0 250 H10 V215 H43 M0 350 H20 V245 H43" />
+        <path id="picked" class="live"/>
+        <path class="live" style="fill:#def5ec" d="M43 110 L75 150 V250 L43 290 Z"/>
+        <path class="live" d="M75 200 H90 V400"/>
+      </svg>
+    </div>
+    <div id="out" class="slot">
+      <b id="selector"></b><code id="selected"></code>
+    </div>
+  </div>
+</div>
+<p class="result" role="status" id="interpretation"></p>
+
+<noscript>Enable JavaScript to use this experiment.</noscript>
+</main>
+<script>
+
+'use strict';
+const $ = id => document.getElementById(id);
+const bits = (n,w=8) => (n & ((1<<w)-1)).toString(2).padStart(w,'0');
+const hex = (n,w=2) => n.toString(16).toUpperCase().padStart(w,'0');
+const signed = n => (n&128) ? (n&255)-256 : n&255;
+function valid(...inputs){
+  const bad=inputs.map($).find(el=>!el.disabled && !el.validity.valid);
+  $('error').hidden=!bad;
+  $('view').hidden=!!bad;
+  if(bad) $('error').textContent='Enter a whole number from '+bad.min+' to '+bad.max+' for '+bad.getAttribute('aria-label')+'.';
+  return !bad;
+}
+
+const names=['ADD','SUB','AND','OR'];
+let rs,op;
+function alu(a,b){return [(a+b)&255,(a-b)&255,a&b,a|b];}
+const paths=['M0 50 H20 V155 H43','M0 150 H10 V185 H43','M0 250 H10 V215 H43','M0 350 H20 V245 H43'];
+for(const [i,name] of names.entries()){
+  const block=document.createElement('button');
+  block.className='op path';
+  block.onclick=()=>{op=i;update()};
+  block.innerHTML='<b>'+name+'</b><small></small><span></span>';
+  $('bank').append(block);
+}
+function update(){
+  $('reg').setAttribute('aria-pressed',String(!!rs));
+  $('imm').setAttribute('aria-pressed',String(!rs));
+  $('interpretation').hidden=!valid('a','b','k');
+  if($('interpretation').hidden)return;
+  const a=+$('a').value,b=rs?+$('b').value:+$('k').value&255;
+  const all=alu(a,b),value=all[op];
+  $('first').textContent='A · '+bits(a);
+  $('source').textContent='RS '+rs+' → '+bits(b);
+  [...$('bank').children].forEach((el,i)=>{
+    el.setAttribute('aria-pressed',String(i===op));
+    el.querySelector('small').textContent=bits(i,2)+' → '+all[i];
+    el.querySelector('span').textContent=bits(all[i]);
+  });
+  $('picked').setAttribute('d',paths[op]);
+  $('selector').textContent='OPC '+bits(op,2)+' → '+names[op];
+  $('selected').textContent=bits(value)+' = 0x'+hex(value);
+  const operand=rs?b:signed(b);
+  $('interpretation').textContent=a+' '+['+','−','AND','OR'][op]+' '+(operand<0?'('+operand+')':operand)+
+    ' gives '+value+' in the low eight bits. Read that byte as '+signed(value)+' in two’s complement. A register can capture it at the next enabled edge.';
+}
+for(const id of ['a','b','k']){
+  $(id).oninput=()=>{$('s'+id).value=$(id).value;update()};
+  $('s'+id).oninput=()=>{$(id).value=$('s'+id).value;update()};
+}
+$('reg').onclick=()=>{rs=1;update()};
+$('imm').onclick=()=>{rs=0;update()};
+function example(a,k,operation,source){
+  rs=source;op=operation;
+  for(const [id,v] of Object.entries({a,b:21,k})) $(id).value=$('s'+id).value=v;
+  update();
+}
+$('reset').onclick=$('add').onclick=()=>example(92,15,0,1);
+$('mask').onclick=()=>example(92,15,2,0);
+$('neg').onclick=()=>example(0,-31,1,0);
+$('reset').click();
+
+if(window.parent!==window){
+  new ResizeObserver(()=>parent.postMessage({type:'intro-computing:resize',
+    height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)+2},
+    location.origin)).observe(document.querySelector('main'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+---
+title: "4. Routing Data with Logic Blocks"
+description: "Use multiplexers, demultiplexers, and decoders to move bits and turn truth tables into working circuits."
+---
+
+Imagine building a scoreboard for a basketball game. Your team has 7 points. Will the next basket bring the score to 8 with a free throw or to 10 with a three-pointer? How can the same circuit handle both plays?
+
+In Chapter 3 we built an adder. We can connect the current score to one input. The other input needs 1, 2, or 3, depending on the play. We'd also like the scoreboard to update the right team's score.
+
+Both jobs involve a choice. **Which value should reach the adder, and where should the result go?** We can make those choices with bits. By the end of this chapter, we'll even use bits to light up a digit on the scoreboard.
+
+## Choosing what reaches the adder
+
+Let's start with one bit and two possible sources. Remember the selector from Chapter 2? With inputs `A` and `B`, it gives us
+
+$$
+Y=\overline{S}A+SB.
+$$
+
+The bar means NOT, a product means AND, and $+$ means OR. The inputs have two different jobs. `A` and `B` carry **data**, while `S` provides **control**.
+
+Substitute `S = 0` and you get $Y=1A+0B=A$. Substitute `S = 1` and you get $Y=0A+1B=B$. Those two rules cover every possible value of `A` and `B`.
+
+| Select `S` | Output `Y` |
+|:--:|:--|
+| 0 | Copies `A` |
+| 1 | Copies `B` |
+
+We call this circuit a **2-to-1 multiplexer**, or **mux**. Count the two data inputs and the single data output. The selector `S` tells the mux which input to copy.
+
+Try `A = 1`, `B = 0` and `S = 0`. The output is 1. Change `S` to 1, and the output becomes 0. Now change `A` as often as you like. The output follows `B` until you change the selector again.
+
+<!-- Developer note. Adapt Lecture 4, slides 2–4. Place the AND/OR/NOT implementation beside a mux symbol. Label A, B, S and Y on both drawings. -->
+
+## Choosing among four inputs
+
+Our scoreboard needs three possible inputs. One selector bit gives us two choices, so let's use two bits. They give us four choices, enough to include the option of adding zero. Here is how we can label a **4-to-1 mux**.
+
+| Selector `S1 S0` | Selected input |
+|:--:|:--:|
+| `00` | `A` |
+| `01` | `B` |
+| `10` | `C` |
+| `11` | `D` |
+
+With `S1` as the more significant bit, we can write the expression one row at a time.
+
+$$
+Y=\overline{S_1}\,\overline{S_0}A
+ +\overline{S_1}S_0B
+ +S_1\overline{S_0}C
+ +S_1S_0D.
+$$
+
+Look at the third term, $S_1\overline{S_0}C$. For selector `10`, both control factors equal 1. That lets `C` through. The other three terms all contain a factor of 0, so the OR gate simply passes the value of `C`.
+
+That counting pattern from Chapter 1 tells us how large a selector we need. An $n$-bit selector distinguishes $2^n$ choices. Three bits select one of eight inputs, and four bits select one of sixteen.
+
+### Building a larger mux from smaller ones
+
+Three 2-to-1 muxes can make one 4-to-1 mux. First, one mux chooses between `A` and `B`, while another chooses between `C` and `D`. Both use `S0`. A third mux uses `S1` to choose between those two intermediate results.
+
+Trace the case `S1 S0 = 10`. Since `S0 = 0`, the first pair of muxes produces `A` and `C`. Since `S1 = 1`, the last mux chooses the second result, `C`. For `11`, the first pair produces `B` and `D`, and the last mux chooses `D`.
+
+All three muxes operate at the same time. A change in `A` must travel through two muxes to reach the output when `A` is selected. That extra stage adds a little delay before the output settles.
+
+### Selecting a whole number
+
+The scoreboard needs to select a number. We can put eight 2-to-1 muxes side by side and give them the same selector. Each mux handles one bit position.
+
+For example, take `A = 0011 0101` and `B = 1010 0011`. When `S = 0`, the eight outputs together read `0011 0101`. Change `S` to 1, and they read `1010 0011`. Even the bit positions where the two inputs agree now take their values from `B`.
+
+We draw the group as a single **8-bit-wide 2-to-1 mux**. A thick line, or a line marked with an `8`, represents the eight wires traveling together. We call this bundle a **bus**.
+
+For the scoreboard, use eight 4-to-1 muxes with a common pair of select bits. Connect `A` through `D` to the bytes `0x00`, `0x01`, `0x02` and `0x03`. Selector `11` sends `0000 0011` to the adder. With 7 on the other input, out comes `0000 1010`, or 10.
+
+Notice the two numbers in the circuit description. The **width** tells us how many bits travel together. The **number of sources** tells us how many select bits we need.
+
+<!-- Developer note. Use Lecture 4, slide 8, for the three-mux design and slides 9–11 for parallel bit selection. Show the four score increments on the input buses. -->
+
+## A demultiplexer chooses one destination
+
+Suppose we want to send a pulse to one team's scoring light. We can make a single data input feed one of several outputs with a **demultiplexer**, or **demux**. In our circuit, the selected output copies the input. Every other output stays at 0.
+
+For two lights, call the pulse input `X`, the team selector `S`, and the outputs `Y0` and `Y1`. A **1-to-2 demux** implements these equations.
+
+$$
+Y_0=\overline{S}X,\qquad Y_1=SX.
+$$
+
+| `S` | `X` | `Y0` | `Y1` |
+|:--:|:--:|:--:|:--:|
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 0 |
+| 1 | 1 | 0 | 1 |
+
+Can you tell which team the circuit selected by looking at the lights alone? The two rows with `X = 0` give identical outputs. Send a 1 and the selected light reveals the answer.
+
+A **1-to-4 demux** uses two bits to select one of four destinations. Connect a 4-to-1 mux to its input. Now four sources share a single wire to reach four destinations.
+
+The two selectors give us $4\times4=16$ possible routes. With source `00` and destination `10`, input `A` reaches `Y2`. Only one source crosses the shared wire at a time.
+
+### Send a zero along a selected path
+
+Start with `A` connected to `Y2`. Tap `B` and watch the shared bit. Then tap `A` to send a zero. Can you switch the route to `D` and send its value to `Y1`?
+
+```{=html}
+<iframe class="computing-interactive" src="files/mux-routing.html" title="Route a bit from source to destination" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/mux-routing.html){target="_blank" rel="noopener"}
+
+The pale band shows the route even when all four outputs are zero. To send `D` to `Y1`, set the left selector to `11` and the right selector to `01`.
+
+## A decoder turns a binary address into a selected line
+
+Imagine a tournament scoreboard showing the scores of two games. Number the four teams from 0 to 3. The binary address `10` identifies team 2. How do we tell just that team's score to update? A **2-to-4 decoder** gives us one line per team. An **enable** input `En` tells it when to activate a line.
+
+| `En` | Address | `Y0` | `Y1` | `Y2` | `Y3` |
+|:--:|:--:|:--:|:--:|:--:|:--:|
+| 0 | Any | 0 | 0 | 0 | 0 |
+| 1 | `00` | 1 | 0 | 0 | 0 |
+| 1 | `01` | 0 | 1 | 0 | 0 |
+| 1 | `10` | 0 | 0 | 1 | 0 |
+| 1 | `11` | 0 | 0 | 0 | 1 |
+
+Read across the `10` row with `En = 1`. Only `Y2` is high. We call this pattern **one-hot** because exactly one line has a 1. With `En = 0`, all four outputs are low.
+
+Look back at the demux experiment. Set the shared bit to 1 and cycle through the four destination addresses. You've just tested an enabled decoder. The same gates can route a changing input or identify a particular address, depending on what we connect to them.
+
+We can build this decoder from two enabled 1-to-2 decoders. Let `S0` select a line within each pair. Enable the first pair with $\overline{S_1}$ and the second with $S_1$. To add a global enable, AND `En` into both signals. The high bit selects the pair, and the low bit selects the line.
+
+## Turning a truth table into hardware
+
+A decoder identifies one input pattern at a time. A truth table has one row per pattern. **What if each decoder output represented a row in the table?**
+
+Here's the function we simplified in Chapter 2.
+
+| `A B C` | `Q` |
+|:--:|:--:|
+| `000` | 1 |
+| `001` | 1 |
+| `010` | 1 |
+| `011` | 1 |
+| `100` | 0 |
+| `101` | 0 |
+| `110` | 1 |
+| `111` | 1 |
+
+Connect `A B C` to an enabled 3-to-8 decoder. Call its outputs `D0` through `D7`. Input `000` activates `D0`, and `110` activates `D6`. For every row with `Q = 1`, connect the matching decoder output to an OR gate.
+
+$$
+Q=D_0+D_1+D_2+D_3+D_6+D_7.
+$$
+
+For input `101`, only `D5` is active. The OR receives only inactive inputs in this case, so `Q = 0`. For input `110`, `D6` is active and connected, so `Q = 1`.
+
+In Chapter 2 we simplified this function to $Q=\overline{A}+B$. That circuit uses fewer gates. Here, the decoder gives us a direct way to build a circuit for **any** three-input truth table.
+
+A mux gives us a second way. Use `A B C` as the selector of an 8-to-1 mux. Connect its data inputs, in order, to `1, 1, 1, 1, 0, 0, 1, 1`. Each input holds the answer for one row. Selecting `101` picks input 5, which supplies 0.
+
+### Change just one row
+
+Select `101` and change its `Q` from 0 to 1. Look for the switch that closes on the decoder side. Which mux input changed? Try `100` next. Can the original expression $\overline{A}+B$ still describe the edited table?
+
+```{=html}
+<iframe class="computing-interactive" src="files/truth-table-builder.html" title="Specify your own Boolean function" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/truth-table-builder.html){target="_blank" rel="noopener"}
+
+Before the edit, `100` and `101` both produced 0. Now `C` makes a difference when `A = 1` and `B = 0`. The new function is $Q=\overline{A}+B+C$. Tap **Reset** to compare the two versions.
+
+## Make a binary number light up a digit
+
+Our scoreboard can now calculate `7 + 1 = 8`. The adder gives us the bits `0000 1000`. How do we turn them into an 8 that everyone in the gym can read?
+
+A **seven-segment display** draws each digit with seven independently controlled lights. Starting at the top, label the outside segments clockwise from `a` to `f`. Label the middle segment `g`.
+
+In this display, the lines are **active-low**. A 0 turns a light on and a 1 turns it off. To draw an 8, light all seven segments. To turn that 8 into a 0, switch off only the middle segment. In `abcdefg` order, the control bits change from `0000000` to `0000001`.
+
+Each output column below describes one Boolean function of the four input bits.
+
+| Digit | Binary input | `a b c d e f g` |
+|:--:|:--:|:--:|
+| 0 | `0000` | `0 0 0 0 0 0 1` |
+| 1 | `0001` | `1 0 0 1 1 1 1` |
+| 2 | `0010` | `0 0 1 0 0 1 0` |
+| 3 | `0011` | `0 0 0 0 1 1 0` |
+| 4 | `0100` | `1 0 0 1 1 0 0` |
+| 5 | `0101` | `0 1 0 0 1 0 0` |
+| 6 | `0110` | `0 1 0 0 0 0 0` |
+| 7 | `0111` | `0 0 0 1 1 1 1` |
+| 8 | `1000` | `0 0 0 0 0 0 0` |
+| 9 | `1001` | `0 0 0 0 1 0 0` |
+
+How could we build the circuit for segment `a`? Follow its column down the table. The electrical output is 1 only for digits 1 and 4, when the top light is off. An enabled 4-to-16 decoder gives us a line for each input. For decimal digits, $a=D_1+D_4$.
+
+Try the same method for segment `b`. Its light is off for 5 and 6, so $b=D_5+D_6$. Repeat for the other five columns.
+
+Here the decoder output goes high to identify a row. The display line goes low to light a segment. Both rules apply in the same circuit.
+
+What happens after a three-pointer takes the score from 7 to 10? The input `1010` falls outside our table. A single decimal digit can only show 0 through 9. We choose to blank the display for inputs `1010` through `1111`. To implement that choice, include `D10` through `D15` in every segment's OR expression. All seven lines then go high.
+
+To display the score 10, we need two digits. A conversion step separates the tens and ones. We send `0001` to the tens display and `0000` to the ones display.
+
+<!-- Developer note. Lecture 4, slides 26–29, show the active-low display. A two-digit diagram could contrast the score byte 00001010 with the digit inputs 0001 and 0000. -->
+
+### Turn an 8 into a 0 with one tap
+
+Tap the middle segment. Which signal went high? Reconnect the decoder with **Decode 8**. Step up twice to check what our circuit does with `1010`.
+
+```{=html}
+<iframe class="computing-interactive" src="files/seven-segment.html" title="Drive a seven-segment display" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/seven-segment.html){target="_blank" rel="noopener"}
+
+## Check your knowledge
+
+1. An 8-bit-wide 4-to-1 mux receives `0x12`, `0x34`, `0x56` and `0x78` in that order. What appears at its output for selector `10`?
+2. How many select bits would we need for eight such sources?
+3. Which decoder outputs should we OR together to form `g` for valid decimal inputs?
+
+::: {.callout-tip title="Work through the answers" collapse="true"}
+Selector `10` chooses the third byte, **`0x56`**. Eight sources require **three selector bits**, regardless of the data width. The middle segment is off for 0, 1, and 7, so **$g=D_0+D_1+D_7$** for valid decimal inputs.
+:::
+
+### Practice with a new circuit {#practice}
+
+Try **Mux → truth table** at the **Foundation** level. Follow each selector value to its input. Then choose **Truth table → decoder**. Which decoder lines must reach the OR gate?
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="Multiplexers and Decoders Skill Trainer">
+  <div class="lab-tools">
+    <strong>Multiplexers and Decoders Skill Trainer</strong>
+    <a href="../../mux_decoder_simulator.html" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../mux_decoder_simulator.html" title="Multiplexers and Decoders Skill Trainer" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+We've taken the score from its binary inputs all the way to the display. Now imagine releasing the button that selected a one-point play. The adder goes back to computing `7 + 0`. Where did our 8 go?
+
+A scoreboard must remember 8 until the next play. In [Chapter 5](05-memory-and-registers.qmd), we'll build a circuit that **keeps a result and controls when to replace it**.
+
+::: {.vcc-nextprev}
+
+[← 3. Binary Arithmetic](03-binary-arithmetic.qmd){.vcc-prev}
+[5. Memory and Registers →](05-memory-and-registers.qmd){.vcc-next}
+
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```

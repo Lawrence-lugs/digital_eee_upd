@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Draw a wave and hear it</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#233448;--muted:#53667a;--line:#d4dfe6;--active:#087764;--tint:#e0f5ee;--accent:#811f39;--surface:#f5f8fa;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;color:var(--ink);background:white;font:15px/1.45 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:clamp(12px,3.5vw,26px);display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,3vw,25px);line-height:1.2;letter-spacing:-.035em}
+h2{font-size:16px;letter-spacing:-.01em}
+.lead{margin-top:-8px;color:var(--muted)}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.spread{justify-content:space-between}
+.stack{display:grid;align-content:start;gap:10px;min-width:0}
+.panel{background:var(--surface);padding:clamp(10px,2vw,16px);border:1px solid var(--line);border-radius:12px}
+.grid{background-image:radial-gradient(#ced8e280 .9px,transparent 1px);background-size:12px 12px}
+small,.note{font-size:13px;color:var(--muted)}
+.note:empty{display:none}
+code,output,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+output{font-weight:700}
+button,input,select{font:inherit;accent-color:var(--active)}
+button,select,input[type=text]{padding:8px 12px;border-radius:8px;color:var(--ink);border:1px solid #c2d0dc;background:white;max-width:100%;min-width:0;min-height:40px}
+button,select,input[type=range],input[type=color]{cursor:pointer;touch-action:manipulation}
+button{font-size:14px;line-height:1.25;font-weight:600;transition:border-color .12s}
+button:disabled{cursor:default;opacity:.55}
+button:enabled:hover{border-color:var(--active);box-shadow:0 0 0 1px var(--active)}
+button:enabled:active{transform:translateY(1px)}
+button[aria-pressed=true]{border-color:var(--active);background:var(--tint);color:#035647}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+:focus-visible{outline:3px solid #2066dc;outline-offset:2px}
+input[type=range]{margin:0;width:100%;height:24px}
+.bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(3px,.8vw,6px)}
+.bits button{padding:3px 0;min-height:38px;font:700 17px/1.25 var(--mono);border-radius:6px}
+.bits button[aria-pressed=true]{background:var(--active);color:white;border-color:var(--active)}
+.bits small{font-size:11px;font-weight:500;color:inherit;display:block}
+.result{background:#edf8f5;border-left:3px solid var(--active);padding:9px 12px;border-radius:0 8px 8px 0}
+@media(max-width:450px){body{font-size:14px}button,select{padding:7px 9px}.row{gap:6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#plot{display:block;width:100%;height:clamp(150px,25vw,210px);background:#15273b;border-radius:10px;touch-action:none;cursor:crosshair;user-select:none}
+#plot:focus-visible{outline-color:var(--accent)}
+#shape button{flex:1;display:flex;gap:6px;align-items:center;justify-content:center}
+#shape svg{width:30px;height:20px}
+#shape path{stroke:currentColor;fill:none;stroke-width:1.8}
+.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.settings label{display:grid;gap:4px;font-size:14px;min-width:0}
+#point{font-size:14px}
+#point code{font-weight:bold;white-space:nowrap}
+#summary{font-size:13px}
+#samples{border-collapse:collapse;width:100%;font:14px var(--mono)}
+#samples td,#samples th{padding:4px;border-bottom:1px solid var(--line);text-align:center}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+@media(max-width:620px){.settings{grid-template-columns:repeat(2,minmax(0,1fr))}#shape{display:grid;grid-template-columns:repeat(2,1fr)}#shape button:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<h1>Draw a wave and hear it</h1>
+<p class="lead">Drag across one cycle to change the sound. The player repeats your curve at the selected frequency.</p>
+<div id="shape" class="row" aria-label="Wave shape"></div>
+<section class="stack">
+  <div class="row spread"><h2>One cycle</h2><small id="period"></small></div>
+  <svg id="plot" viewBox="0 0 660 200" preserveAspectRatio="none" tabindex="0" role="slider" aria-label="Wave editor. Left and right select a point. Up and down change its height." aria-valuemin="-100" aria-valuemax="100"></svg>
+  <div class="row spread"><small>Gray curve · Green sampled signal</small><small id="cursor"></small></div>
+  <div id="point" class="result"></div>
+</section>
+<section class="settings panel">
+  <label>Bit depth<select id="depth"><option value="2">2 bits</option><option value="3">3 bits</option><option value="4">4 bits</option><option value="8" selected>8 bits</option></select></label>
+  <label>Samples per second<select id="rate"><option>8000</option><option>16000</option></select></label>
+  <label>Frequency <output id="freq-value"></output><input type="range" id="freq" min="100" max="1600" step="10" value="440"></label>
+  <label>Amplitude <output id="amp-value"></output><input type="range" id="amp" min="0" max="90" step="5" value="70"></label>
+  <label>Playback level <output id="volume-value"></output><input type="range" id="volume" min="0" max="20" value="5"></label>
+  <div class="row"><button class="primary" id="play">▶ Play 2 s</button><button id="stop" disabled>Stop</button></div>
+</section>
+<div class="row spread"><span id="status" role="status">Press Play to hear the samples.</span><code id="summary"></code></div>
+<details>
+  <summary>Inspect the first eight samples</summary>
+  <p class="note" id="scale"></p>
+  <table id="samples"><thead><tr><th>Index</th><th>Time (ms)</th><th>Value</th><th>Bits</th></tr></thead><tbody></tbody></table>
+</details>
+<p class="note">Drag to draw, or use ← and → to select a point and ↑ and ↓ to edit it. Sharp transitions can cause aliasing. Playback holds each value until the next sample.</p>
+<noscript>Enable JavaScript to use this experiment.</noscript>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const bits = (n,w=8) => (n >>> 0).toString(2).padStart(w,'0');
+const hex = (n,w=2) => n.toString(16).toUpperCase().padStart(w,'0');
+// The page works on its own; this message only helps a hosting iframe fit its content.
+const reportSize = () => { if(window.parent!==window) window.parent.postMessage({type:'intro-computing:resize',height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)+2}, location.origin==='null'?'*':location.origin); };
+new ResizeObserver(reportSize).observe(document.querySelector('main'));
+window.addEventListener('load',reportSize);
+let context=null,source=null,gain=null,playToken=0;
+let shape='sine',custom=[],cursor=0;
+const N=48;
+function settings(){return {shape,depth:+$('depth').value,rate:+$('rate').value,freq:+$('freq').value,amp:+$('amp').value/100};}
+function wave(t,s){const phase=(t*s.freq)%1;return s.amp*(s.shape==='sine'?Math.sin(2*Math.PI*phase):s.shape==='triangle'?1-4*Math.abs(phase-.5):s.shape==='square'?(phase<.5?1:-1):2*phase-1);}
+function quantize(value,depth){const half=2**(depth-1);return Math.max(-half,Math.min(half-1,Math.round(value*half)));}
+function sampleAt(i,s){return quantize(wave(i/s.rate,s),s.depth);}
+
+function curve(t,s){
+  if(s.shape!=='custom')return wave(t,s);
+  const phase=((t*s.freq)%1)*N;
+  const i=Math.floor(phase),k=phase-i;
+  return s.amp*(custom[i]*(1-k)+custom[(i+1)%N]*k);
+}
+function sampleValue(i,s){
+  return s.shape==='custom'?quantize(curve(i/s.rate,s),s.depth):sampleAt(i,s);
+}
+function prepare(){
+  if(shape!=='custom')custom=Array.from({length:N},(_,i)=>wave(i/N,{shape,amp:1,freq:1}));
+  shape='custom';
+}
+const presets=[
+  ['sine','Sine','M0 10Q7 -6 14 10T28 10'],
+  ['triangle','Triangle','M0 18L14 2L28 18'],
+  ['square','Square','M0 18V2H14V18H28'],
+  ['saw','Sawtooth','M0 18L27 2V18'],
+  ['custom','Draw','M1 15Q5 0 12 8T22 10L28 3']
+];
+presets.forEach(([name,title,d])=>{
+  const key=document.createElement('button');
+  key.dataset.name=name;
+  key.innerHTML='<svg viewBox="0 0 28 20" aria-hidden="true"><path d="'+d+'"/></svg>'+title;
+  key.onclick=()=>{
+    if(name==='custom')prepare();else shape=name;
+    changed();
+  };
+  $('shape').append(key);
+});
+function update(){
+  const s=settings(),half=2**(s.depth-1),per=s.rate/s.freq;
+  const x=k=>12+636*k,y=a=>100-85*a;
+  const binary=v=>bits(v&(2**s.depth-1),s.depth);
+  $('freq-value').textContent=s.freq+' Hz';
+  $('amp-value').textContent=Math.round(s.amp*100)+'%';
+  $('volume-value').textContent=$('volume').value+'%';
+  $('period').textContent=(1000/s.freq).toFixed(2)+' ms · '+(2**s.depth)+' levels';
+  $('summary').textContent=s.rate+' × '+s.depth+' = '+s.rate*s.depth+' bits/s';
+  $('scale').textContent='Divide each signed value by '+half+' to get the plotted amplitude. The graph shows the first cycle.';
+  for(const key of $('shape').children)key.setAttribute('aria-pressed',key.dataset.name===shape);
+  let original='',held='',points='';
+  for(let i=0;i<=480;i++)original+=(i?'L':'M')+x(i/480)+' '+y(curve(i/(480*s.freq),s));
+  for(let i=0;i<per;i++){
+    const px=x(i/per),py=y(sampleValue(i,s)/half);
+    held+=(i?'V':'M'+px+' ')+py+'H'+x(Math.min(1,(i+1)/per));
+    points+='<circle cx="'+px+'" cy="'+py+'" r="2.8" fill="#69f3c9"/>';
+  }
+  const focus=Math.min(Math.ceil(per)-1,Math.round(cursor*per/N));
+  const value=sampleValue(focus,s);
+  const height=shape==='custom'?custom[cursor]:wave(cursor/N,{shape,amp:1,freq:1});
+  $('cursor').textContent='Point '+(cursor+1)+' / '+N;
+  $('plot').setAttribute('aria-valuenow',Math.round(height*100));
+  $('plot').setAttribute('aria-valuetext','Point '+(cursor+1)+', height '+Math.round(height*100)+' percent');
+  $('plot').innerHTML='<path d="M12 15H648M12 57.5H648M12 100H648M12 142.5H648M12 185H648M171 15V185M330 15V185M489 15V185" stroke="#3b5267"/>'+
+    '<path d="'+original+'" fill="none" stroke="#c4ccda" stroke-width="2"/>'+
+    '<path d="'+held+'" fill="none" stroke="#69f3c9" stroke-width="2"/>'+points+
+    '<path d="M'+x(cursor/N)+' 5V195" stroke="#ffd091" stroke-width="2" stroke-dasharray="4 4"/>'+
+    '<circle cx="'+x(focus/per)+'" cy="'+y(value/half)+'" r="6" stroke="#ffd091" fill="#16283a" stroke-width="3"/>';
+  $('point').innerHTML='Nearest sample in view · '+(focus*1000/s.rate).toFixed(3)+' ms · <code>'+value+' → '+binary(value)+'</code>';
+  $('samples').tBodies[0].innerHTML=Array.from({length:8},(_,i)=>{
+    const q=sampleValue(i,s);
+    return '<tr><td>'+i+'</td><td>'+(1000*i/s.rate).toFixed(3)+'</td><td>'+q+'</td><td>'+binary(q)+'</td></tr>';
+  }).join('');
+}
+function stop(message='Stopped.'){
+ playToken++;
+ if(source){source.onended=null;try{source.stop();}catch{}source.disconnect();source=null;}
+ if(gain){gain.disconnect();gain=null;}
+ $('play').disabled=false;$('stop').disabled=true;$('status').textContent=message;
+}
+$('play').onclick=async()=>{
+ stop('Preparing sound…');const token=playToken;
+ $('play').disabled=true;$('stop').disabled=false;
+ try{
+  const Audio=context?null:(window.AudioContext||window.webkitAudioContext);
+  if(!context){if(!Audio)throw new Error('Web Audio is unavailable in this browser.');context=new Audio();}
+  await context.resume();if(token!==playToken)return;
+  if(context.state!=='running')throw new Error('Audio could not start. Check the browser’s sound permission.');
+  const s=settings(),half=2**(s.depth-1),buffer=context.createBuffer(1,Math.round(context.sampleRate*2),context.sampleRate),data=buffer.getChannelData(0);
+  // Reconstruct the low-rate sample stream with a zero-order hold at the audio device rate.
+  for(let i=0;i<data.length;i++)data[i]=sampleValue(Math.floor(i*s.rate/context.sampleRate),s)/half;
+  source=context.createBufferSource();source.buffer=buffer;gain=context.createGain();
+  const now=context.currentTime,volume=+$('volume').value/100;
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(volume,now+.015);gain.gain.setValueAtTime(volume,now+1.97);gain.gain.linearRampToValueAtTime(0,now+2);
+  source.connect(gain);gain.connect(context.destination);source.onended=()=>stop('Finished. Change a setting and listen again.');
+  source.start();$('status').textContent='Playing your samples for 2 seconds…';
+ }catch(error){if(token===playToken)stop('Playback unavailable. '+error.message);}
+};
+$('stop').onclick=()=>stop();
+
+function changed(){
+  stop('Press Play to hear the new samples.');
+  update();
+}
+let pointer=null,previous=null;
+function draw(e){
+  if(e.pointerId!==pointer)return;
+  const rect=$('plot').getBoundingClientRect();
+  const index=Math.max(0,Math.min(N-1,Math.round((((e.clientX-rect.left)/rect.width)*660-12)*N/636)));
+  const amplitude=+$('amp').value/100||1;
+  const value=Math.max(-1,Math.min(1,(100-200*(e.clientY-rect.top)/rect.height)/(85*amplitude)));
+  if(previous!==null&&index!==cursor){
+    for(let j=Math.min(cursor,index)+1;j<Math.max(cursor,index);j++){
+      custom[j]=previous+(value-previous)*(j-cursor)/(index-cursor);
+    }
+  }
+  custom[cursor=index]=previous=value;
+  changed();
+}
+$('plot').onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  prepare();
+  previous=null;
+  pointer=e.pointerId;
+  $('plot').setPointerCapture(pointer);
+  draw(e);
+};
+$('plot').onpointermove=draw;
+$('plot').onlostpointercapture=()=>{pointer=null;};
+$('plot').onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    cursor=(cursor+(e.key==='ArrowLeft'?-1:1)+N)%N;
+    update();
+  }else{
+    prepare();
+    custom[cursor]=Math.min(1,Math.max(-1,custom[cursor]+(e.key==='ArrowUp'?.1:-.1)));
+    changed();
+  }
+};
+for(const id of ['depth','rate','freq','amp','volume'])$(id).oninput=changed;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop('Playback stopped while the page is hidden.');});
+window.addEventListener('pagehide',()=>{stop();if(context)context.close();context=null;});
+update();
+
+</script>
+</body>
+</html>

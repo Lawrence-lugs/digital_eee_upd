@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace a carry from right to left</title>
+<style>
+
+:root{color-scheme:light;--ink:#233448;--muted:#526377;--accent:#811f39;--low:#7b899a;--high:#087764;--mint:#def5ec;--pale:#f3f6f8;--line:#cfd8df;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:white;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+main{max-width:960px;margin:auto;padding:clamp(12px,3vw,24px)}
+p,h1{margin:0}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{flex-wrap:nowrap}
+.kicker,.tag{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.17;margin-top:5px;letter-spacing:-.02em}
+.task{margin:9px 0 16px;color:var(--muted);font-size:15px}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,input[type=number]{background:white;border:1px solid #aebcc8;border-radius:8px;font-size:14px;font-weight:650;padding:7px 12px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation;transition:background .14s,color .14s}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.board{background-color:#f7f9fb;background-image:radial-gradient(#d6dfe6 .8px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:12px}
+.result{margin-top:14px;padding:13px 16px;border-radius:10px;background:var(--pale);font-size:15px}
+.result.good{background:var(--mint);color:#075846}
+.result.warn{background:#fff0dd;color:#7c4109}
+.mono,.big{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{display:block;font-size:clamp(21px,4.5vw,29px);font-weight:700;line-height:1.4}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:450px){button{padding:6px 9px}.row{gap:6px}.task,.result{font-size:14px}}
+
+
+.board{padding:14px 12px;margin:14px 0}
+#stages{display:grid;grid-template-columns:repeat(4,1fr);margin-left:3%}
+.stage{text-align:center;position:relative;border-radius:12px;padding:4px 0;--wire:var(--low)}
+.stage.here{background:#841e3914;outline:2px solid var(--accent)}
+.index,#routing{font-size:14px;font-weight:700}
+.pins{display:grid;grid-template-columns:1fr 1fr;margin:6px auto 0;width:min(88%,120px)}
+.pins button{font:700 19px var(--mono);padding:4px 0;width:94%;border-color:var(--ink);border-bottom-width:3px}
+.pins button[aria-pressed=true]{background:var(--high);border-color:#045045}
+.pins small{display:block;font:650 13px system-ui}
+.lead{display:block;margin:auto;width:3px;height:10px;background:var(--wire)}
+.pins>div:first-child .lead{height:42px}
+.high{--wire:var(--high)}.pending{--wire:#c0c7cf}
+.xor{display:block;font:700 15px/22px var(--mono);height:22px;background:white;border-radius:4px;color:var(--ink);width:90%;margin:auto}
+.xor.high{color:var(--high)}
+.bus{position:relative;display:flex;align-items:center;justify-content:center;height:42px}
+.fa{background:white;border:2px solid var(--ink);padding:9px 0;width:68%;max-width:118px;border-radius:6px;font-size:15px;font-weight:750;z-index:1}
+.carry{position:absolute;left:0;transform:translateX(-50%);width:100%;color:var(--ink);font:700 14px var(--mono)}
+.carry:before{content:"";position:absolute;z-index:-1;top:50%;left:0;right:0;height:3px;background:var(--wire)}
+.carry:after{content:"";position:absolute;z-index:-1;inset:-2px 0;margin:auto;width:20px;border-radius:50%;background:white;border:1px solid var(--wire)}
+.carry.high{color:var(--high)}
+#c3:before{left:45%}
+.stage:last-child .bus:after{content:"";position:absolute;right:0;width:20%;height:3px;background:var(--initial)}
+output{display:grid;place-items:center;margin:auto;width:36px;height:36px;background:#e3e8ef;font:700 19px var(--mono);border:2px solid var(--wire);border-radius:50%}
+output.high{background:var(--high);color:white}
+#routing{margin-top:8px}
+#setup{text-align:center;font-weight:700;margin-top:10px;color:var(--accent)}
+#readings{margin-top:8px}.small{margin-top:10px}
+@media(max-width:530px){.board{padding:8px 6px}.fa{width:62%}.pins{width:100%}.pins button{padding:3px 0}.xor{font-size:12px}.index,#routing{font-size:12px}.carry:after{width:16px}#setup{font-size:14px}}
+
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="kicker">03 / Four-bit adder</p>
+      <h1>Trace a carry from right to left</h1>
+    </div>
+    <button id="reset">Reset</button>
+  </header>
+  <p class="task">Tap the A and B pins to change either number. Choose Subtract to invert each B bit and set the initial carry to 1.</p>
+  <noscript>Enable JavaScript to experiment with this circuit.</noscript>
+  <div class="between">
+    <div class="row"><button id="add">Add</button><button id="sub">Subtract</button></div>
+    <div class="row"><button id="seven">7 + 1</button><button id="max">15 + 1</button><button id="borrow">0 − 1</button></div>
+  </div>
+  <section class="board">
+    <div id="stages"></div>
+    <div id="routing" class="between"><b id="output"></b><b id="mode"></b></div>
+    <p id="setup" class="mono"></p>
+  </section>
+  <div class="between">
+    <div class="row"><button id="trace">Trace from bit 0</button><button id="step">Next bit</button><button id="all">Show all</button></div>
+    <b id="word" class="mono"></b>
+  </div>
+  <div id="result" class="result" role="status">
+    <p id="detail"></p>
+    <div id="readings"><p id="unsigned"></p><p id="signed"></p><b id="flags"></b></div>
+  </div>
+  <p class="small">The trace reveals one column at a time. The gates operate together as signals travel along the wires.</p>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bits = (n,width=8) => n.toString(2).padStart(width,'0');
+const signed = (n,width) => n < 2**(width-1) ? n : n - 2**width;
+const hex = (n,width=2) => n.toString(16).toUpperCase().padStart(width,'0');
+function bind(id, fn) { $(id).onclick = fn; }
+function setText(id, str) { $(id).textContent = str; }
+function pressed(el, state) { el.setAttribute('aria-pressed', Boolean(state)); }
+// Keep the embedded page as tall as its contents, even when a control changes the layout.
+const main = document.querySelector('main');
+function resize() {
+  if (window.parent !== window) {
+    parent.postMessage({type:'intro-computing:resize', height:Math.ceil(main.getBoundingClientRect().height)+2}, location.origin);
+  }
+}
+new ResizeObserver(resize).observe(main);
+
+let a=7,b=1,sub=false,revealed=4,tracing=false;
+function calculate(a,b,sub) {
+  let carry=+sub,result=0;
+  const stages=[];
+  for (let i=0;i<4;i++) {
+    const av=(a>>i)&1,bv=((b>>i)&1)^+sub;
+    const total=av+bv+carry,sum=total&1,out=total>>1;
+    stages.push({i,av,bv,cin:carry,sum,out});
+    result|=sum<<i;
+    carry=out;
+  }
+  const exact=signed(a,4)+(sub?-signed(b,4):signed(b,4));
+  return {stages,result,carry,overflow:exact < -8 || exact > 7,exact};
+}
+function connect(id,v) {
+  const el=$(id);
+  el.classList.toggle('high',v===1);
+  el.classList.toggle('pending',v==='?');
+}
+for (let i=3;i>=0;i--) {
+  const node=document.createElement('div');
+  node.className='stage';
+  node.id='stage'+i;
+  node.innerHTML='<div class="index">Bit '+i+'</div>'+
+    '<div class="pins"><div><button id="a'+i+'" aria-label="A bit '+i+'"><small>A</small><b></b></button>'+
+    '<span class="lead" id="alead'+i+'"></span></div>'+
+    '<div><button id="b'+i+'" aria-label="B bit '+i+'"><small>B</small><b></b></button>'+
+    '<span class="lead" id="blead'+i+'"></span><span id="xor'+i+'" class="xor"></span>'+
+    '<span class="lead" id="in'+i+'"></span></div></div>'+
+    '<div class="bus"><span class="carry" id="c'+i+'"></span>'+
+    '<div class="fa">FA</div></div><div class="lead" id="slead'+i+'"></div>'+
+    '<output id="sum'+i+'" aria-label="Sum bit '+i+'"></output>';
+  $('stages').append(node);
+  bind('a'+i,()=>load(a^(1<<i),b,sub));
+  bind('b'+i,()=>load(a,b^(1<<i),sub));
+}
+function update() {
+  const r=calculate(a,b,sub);
+  const done=revealed===4;
+  pressed($('add'),!sub);
+  pressed($('sub'),sub);
+  for (const s of r.stages) {
+    const i=s.i,shown=i<revealed,bitB=(b>>i)&1;
+    for (const [pin,v] of [['a',s.av],['b',bitB]]) {
+      const el=$(pin+i);
+      el.querySelector('b').textContent=v;
+      pressed(el,v);
+      connect(pin+'lead'+i,v);
+    }
+    setText('xor'+i,(sub?'B′ ':'B ')+s.bv);
+    connect('in'+i,s.bv);
+    connect('xor'+i,s.bv);
+    connect('c'+i,shown?s.out:'?');
+    setText('c'+i,shown?s.out:'?');
+    connect('sum'+i,shown?s.sum:'?');
+    connect('slead'+i,shown?s.sum:'?');
+    setText('sum'+i,shown?s.sum:'?');
+    $('stage'+i).classList.toggle('here',tracing && i===revealed-1);
+  }
+  setText('setup',bits(a,4)+' + '+bits(sub?b^15:b,4)+' + '+Number(sub)+' → '+bits(r.result,4).slice(4-revealed).padStart(4,'?'));
+  setText('output','Carry out = '+(done?r.carry:'?'));
+  setText('mode','M = Cin = '+Number(sub));
+  $('stages').style.setProperty('--initial',sub?'var(--high)':'var(--low)');
+  $('step').disabled=done;
+  $('all').disabled=done;
+  const stage=r.stages[revealed-1],op=sub?' − ':' + ';
+  setText('word','Sum '+bits(r.result,4).slice(4-revealed).padStart(4,'?'));
+  setText('detail',tracing?'Bit '+stage.i+' adds '+stage.av+' + '+stage.bv+' + '+stage.cin+
+    '. Its sum bit is '+stage.sum+' and its carry out is '+stage.out+'.':
+    (sub?'The second input of each full adder is the inverse of its B pin.':'The second input of each full adder copies its B pin.'));
+  $('readings').hidden=!done;
+  setText('unsigned','Unsigned '+a+op+b+' = '+(sub?a-b:a+b)+'. The four bits hold '+r.result+'.');
+  setText('signed','Signed '+signed(a,4)+op+(b>=8?'('+signed(b,4)+')':b)+' = '+r.exact+'. The four bits hold '+signed(r.result,4)+'.');
+  setText('flags',(sub?'Borrow = '+Number(a<b):'Carry out = '+r.carry)+' · Signed overflow = '+Number(r.overflow));
+  $('result').classList.toggle('warn',r.overflow&&done);
+}
+function load(x,y,subtract) {
+  a=x;b=y;sub=subtract;tracing=false;revealed=4;
+  update();
+}
+bind('add',()=>load(a,b,false));
+bind('sub',()=>load(a,b,true));
+bind('reset',()=>load(7,1,false));
+bind('seven',()=>load(7,1,false));
+bind('max',()=>load(15,1,false));
+bind('borrow',()=>load(0,1,true));
+bind('trace',()=>{tracing=true;revealed=1;update()});
+bind('step',()=>{revealed++;update()});
+bind('all',()=>{revealed=4;tracing=false;update()});
+update();
+</script>
+</body>
+</html>

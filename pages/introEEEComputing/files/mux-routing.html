@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send a bit along a shared wire</title>
+<style>
+:root{color-scheme:light;--ink:#233448;--red:#811f39;--high:#087764;--line:#d1dce4;--dim:#51667a;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:white}
+main{max-width:790px;margin:auto;padding:clamp(10px,3vw,24px)}
+header{display:flex;gap:10px;align-items:center;justify-content:space-between}
+small{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.22;margin:3px 0}
+p{margin:7px 0 14px;color:var(--dim)}
+button,summary,[role=button]{cursor:pointer;touch-action:manipulation}
+button,summary{font:600 14px/1.35 system-ui,sans-serif}
+button{border-radius:8px;border:1px solid #bbcbd7;min-height:38px;padding:7px 12px;background:white;color:var(--ink)}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:white}
+button:hover{border-color:var(--red);box-shadow:0 0 0 2px #811f3919}
+button:focus-visible,summary:focus-visible{outline:3px solid #006faf;outline-offset:2px}
+.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.board{background:radial-gradient(circle at 1px 1px,#dce4ed 1px,transparent 1.1px) #f7f9fc;background-size:14px 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+svg{display:block;width:100%;max-width:565px;margin:auto;user-select:none}
+svg text{font:600 13px system-ui,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+svg .mono{font:bold 16px var(--mono)}
+svg .hint{font-size:12px;fill:var(--dim)}
+svg .red{fill:var(--red)}
+svg .high{fill:var(--high)}
+svg .white{fill:white}
+.device{stroke:#51677d;stroke-width:1.65;fill:white;stroke-linejoin:round}
+.link{stroke:#75899c;stroke-linejoin:round;stroke-width:2;stroke-linecap:round;fill:none}
+.link.on{stroke:var(--high);stroke-width:3}
+.link.route{stroke:var(--red);stroke-width:3.5}
+.link.mute{stroke:#b9c9d6;stroke-width:1.5}
+.control{stroke:var(--red);stroke-width:1.6;fill:white}
+.control.on{fill:var(--high);stroke:var(--high)}
+.control.fire{fill:var(--red)}
+[role=button]{outline:none}
+[role=button]:hover .control{stroke:#bd4a36;stroke-width:2.6}
+[role=button]:focus-visible .control{stroke:#0877bf;stroke-width:3.5}
+.readout{padding:12px 14px;border:1px solid #b8dbd6;background:#f0f9f7;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+.readout strong{display:block;font:700 16px/1.5 var(--mono);color:#045a4c;margin-bottom:3px}
+summary{color:var(--red);padding:12px 0 4px}
+details p{margin:8px 0 0}
+code{font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:5px 0}
+@media(max-width:440px){main{padding:10px 5px}body{font-size:14px}.readout{padding:10px}.readout strong{font-size:14px}button{font-size:13px;padding:7px 9px}}
+
+</style>
+</head>
+<body>
+<main>
+<header><div><small>04 / Routing</small><h1>Send a bit along a shared wire</h1></div><button data-op="reset">Reset</button></header>
+<p>Tap A through D to change the data. Tap the select bits below each block to move the shaded path.</p>
+
+<div class="board"><svg id="diagram" viewBox="0 0 400 318" role="group" aria-label="Send a bit along a shared wire"></svg></div>
+<div class="readout" role="status"><strong id="value"></strong><span id="note"></span></div>
+
+<noscript>Enable JavaScript to interact with this circuit.</noscript>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const bits = (v,w) => v.toString(2).padStart(w,'0');
+const seq = (n,fn) => Array.from({length:n},(_,i)=>fn(i)).join('');
+const point = (x,y,t,style='') => `<text x="${x}" y="${y}" class="${style}">${t}</text>`;
+const wire = (path,style='') => `<path class="link ${style}" d="${path}"/>`;
+const box = (x,y,w,h,style='device',r=6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${style}"/>`;
+const hot = (op,name,shape,on) =>
+  `<g role="button" tabindex="0" data-op="${op}" aria-label="${name}" ${on===undefined?'':'aria-pressed="'+Boolean(on)+'"'}>${shape}</g>`;
+function pin(op,x,y,v,name,w=34,h=34) {
+  return hot(op,name+' = '+v,box(x-w/2,y-h/2,w,h,v?'control on':'control')+
+    point(x,y,v,v?'mono white':'mono red'),v);
+}
+function key(op,x,y,label,w=70,enabled=false,h=34) {
+  return hot(op,label,box(x-w/2,y-h/2,w,h,enabled?'control fire':'control')+
+    point(x,y,label,enabled?'white':'red'));
+}
+function lamp(x,y,v,r=15) {
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${v?'#087764':'#e4eaf0'}" stroke="${v?'#087764':'#91a4b7'}"/>`+
+    point(x,y,v,v?'mono white':'mono');
+}
+function show(content,value,note) {
+  $('diagram').innerHTML=content;
+  $('value').textContent=value;
+  $('note').textContent=note;
+}
+function operate(event) {
+  const control=event.target.closest('[data-op]');
+  if(!control) return;
+  const preserve=control===document.activeElement;
+  const op=control.dataset.op;
+  change(op);
+  render();
+  if(preserve && !control.isConnected)
+    document.querySelector('[data-op="'+op+'"]')?.focus({preventScroll:true});
+}
+document.addEventListener('click',operate);
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('g[role=button]') && [' ','Enter'].includes(e.key)){
+    e.preventDefault();
+    if(!e.repeat) operate(e);
+  }
+});
+let inputs=[1,0,0,1], source=0, destination=2;
+function change(op) {
+  if(op==='reset'){inputs=[1,0,0,1]; source=0; destination=2; return;}
+  const n=Number(op[1]);
+  if(op[0]==='x') inputs[n]^=1;
+  if(op[0]==='s') source^=1<<n;
+  if(op[0]==='d') destination^=1<<n;
+}
+function render() {
+  const v=inputs[source], name='ABCD'[source];
+  const y=i=>57+49*i;
+  let s=point(37,20,'Data')+point(355,20,'Output')+
+    point(111,20,'4:1 MUX')+point(289,20,'1:4 DEMUX')+
+    '<path class="device" d="M77 33L146 67V194L77 228Z M323 33L254 67V194L323 228Z"/>';
+  // Pale band marks the chosen route even while the data bit is low.
+  const route=`M54 ${y(source)}H104L136 130H264L296 ${y(destination)}H348`;
+  s+=`<path stroke="#f6d9e0" stroke-width="12" stroke-linejoin="round" fill="none" d="${route}"/>`;
+  s+=seq(4,i=>{
+    const data=inputs[i], out=i===destination?v:0;
+    return wire(`M52 ${y(i)}H77`,data?'on':'')+wire(`M323 ${y(i)}H348`)+
+      point(11,y(i),'ABCD'[i])+point(387,y(i),'Y'+i)+
+      pin('x'+i,37,y(i),data,'Data '+'ABCD'[i])+lamp(363,y(i),out)+
+      point(90,y(i)+(i===0?14:-13),bits(i,2),source===i?'red':'hint')+
+      point(310,y(i)+(i===0?14:-13),bits(i,2),destination===i?'red':'hint');
+  });
+  s+=wire(route,v?'on':'route')+point(200,97,'Shared bit')+lamp(200,130,v,16)
+    +point(200,169,name+' → Y'+destination,'mono red');
+  for(const [x,addr,id,title] of [[111,source,'s','MUX'],[289,destination,'d','DEMUX']]){
+    const left=x===111;
+    s+=wire('M'+(x-22)+' 250V232H'+(x-11)+'V'+(left?217:206),addr>>1?'on':'')+
+      wire('M'+(x+22)+' 250V232H'+(x+11)+'V'+(left?206:217),addr&1?'on':'')+
+      pin(id+'1',x-22,267,addr>>1,title+' select bit 1')+
+      pin(id+'0',x+22,267,addr&1,title+' select bit 0')+
+      point(x-22,299,'S1','hint')+point(x+22,299,'S0','hint');
+  }
+  s+=point(200,232,'Select bits','hint');
+  const outputs=seq(4,i=>i===destination?v:0);
+  show(s,'Y0 Y1 Y2 Y3  =  '+outputs.split('').join('  '),
+    'The mux selects '+name+' ('+bits(source,2)+'). Y'+destination+' ('+bits(destination,2)+') copies '+v+'. '+
+    (v?'All other outputs stay at 0.':'All outputs read 0. The shaded path still shows which output will respond when you change '+name+'.'));
+}
+
+render();
+const main=document.querySelector('main');
+if(parent!==window) new ResizeObserver(()=>{
+  parent.postMessage({type:'intro-computing:resize',height:Math.ceil(main.getBoundingClientRect().height)+2},'*');
+}).observe(main);
+</script>
+</body>
+</html>

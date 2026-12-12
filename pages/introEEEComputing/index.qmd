@@ -1,0 +1,72 @@
+---
+title: "How Computers Work"
+subtitle: "Build a processor and write the programs it runs"
+description: "An eight-chapter introduction to digital design and computer architecture, from binary numbers and logic gates to assembly programs and input and output."
+---
+
+If you can add 92 and 21, you already know how to do something that took computer engineers quite a bit of work to design. **How would you build a circuit that can do that addition?**
+
+Now give your circuit a second job. You want it to subtract 21 from the answer. Then you want it to keep score at a basketball game, or make a row of lights flash. How much of the circuit would you have to change?
+
+Over eight chapters, you'll build a small processor called **ADEL** and write programs for it. You'll start by setting a few bits yourself. By Chapter 6, the processor will read those bits as instructions and operate the controls for you. By Chapter 7, you'll be able to press a button and watch your program respond on a display.
+
+## Where software meets hardware
+
+Consider one line from a scoreboard program.
+
+```python
+score = score + points
+```
+
+Suppose the score is 7 and a player makes a three-point shot. You can predict the new score. Can you point to the part of the computer that holds the 7? Where does the 3 come from? At what instant does the 7 become 10?
+
+Each question asks us to look at the same computer at a different **level of abstraction**. Each level lets us concentrate on the details we need. Here's how the scoreboard looks as we move from the application down to the physical devices.
+
+| Level | What would we look for? |
+| --- | --- |
+| Application software | The rule for adding points to the score. |
+| Operating system | The services an app can use to receive a key press and update the screen. |
+| **Architecture** | The instructions software can use and the registers those instructions can name. |
+| **Microarchitecture** | The paths that carry the score and points into an adder, then carry the sum back to a register. |
+| Logic | The rules for adding bits, selecting a result and remembering it. |
+| Digital circuits | The connections between gates and storage elements. |
+| Analog circuits | The voltages and currents that change when a signal switches. |
+| Devices | The transistors that control the flow of current. |
+| Physics | The movement of electric charge in a semiconductor. |
+
+**Computer architecture gives us a way to connect software and hardware.** A programmer needs to know what an instruction does. A circuit designer needs to decide how to make it happen. We'll take both roles, and you'll get to trace the same operation from a line of code to a change in a register.
+
+<!-- Illustration idea. Adapt lecture 1, slide 2. Credit Harris and Harris, Digital Design and Computer Architecture. Highlight the architecture and microarchitecture rows in the nine-level stack. -->
+
+## Eight chapters, one processor
+
+Start with the first chapter if you're new to digital design. We'll introduce the electronics and programming ideas as we use them. Each chapter includes short experiments and a larger practice workspace.
+
+| Chapter | What you'll make or investigate | Practice |
+| --- | --- | --- |
+| [1. Number systems](01-number-systems.qmd) | Send the number 113 with eight lamps. | [Convert a number](01-number-systems.qmd#practice) |
+| [2. Logic gates and Boolean algebra](02-logic-and-boolean-algebra.qmd) | Turn a table of decisions into a circuit. | [Write a Boolean expression](02-logic-and-boolean-algebra.qmd#practice) |
+| [3. Binary arithmetic](03-binary-arithmetic.qmd) | Build one column of an adder and connect several copies. | [Check a sum](03-binary-arithmetic.qmd#practice) |
+| [4. Routing and logic blocks](04-routing-and-logic-blocks.qmd) | Choose how many points to add and light a digit. | [Route a signal](04-routing-and-logic-blocks.qmd#practice) |
+| [5. Memory and registers](05-memory-and-registers.qmd) | Make the scoreboard remember each play. | [Predict a waveform](05-memory-and-registers.qmd#practice) |
+| [6. Building a processor](06-building-a-processor.qmd) | Put instructions in control of the circuit. | [Build and trace ADEL](06-building-a-processor.qmd#practice) |
+| [7. Programs, algorithms, and I/O](07-programs-and-algorithms.qmd) | Multiply, divide, generate Fibonacci numbers and program a display. | [Run a program](07-programs-and-algorithms.qmd#practice) |
+| [8. Computer systems](08-computer-systems.qmd) | Follow information through a keyboard, memory, a screen and a speaker. | [Explore a computer](08-computer-systems.qmd#practice) |
+
+ADEL has just four registers for data. That makes it small enough to follow every value as a program runs. You'll see how a handful of instructions can multiply two numbers even though the processor's only arithmetic operations are addition and subtraction.
+
+## Try one change at a time
+
+Before you tap a pin or advance a clock, predict what will change. Then follow the signal until you can explain what happened. If a result surprises you, reset the experiment and change just one input.
+
+Use **Expand** in a chapter's practice workspace when you want more room. You can return to the chapter with your work still in place.
+
+Adelson Chua designed the practice activities and developed the ADEL processor architecture, assembler and simulator.
+
+Let's begin with the simplest way to send an answer across a room. You have eight lamps, and the person watching them gets just one look.
+
+::: {.vcc-nextprev}
+
+[Begin with Chapter 1 →](01-number-systems.qmd){.vcc-next}
+
+:::

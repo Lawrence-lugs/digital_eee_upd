@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What lights the output?</title>
+<style>
+
+:root{color-scheme:light;--ink:#233448;--muted:#526377;--accent:#811f39;--low:#7b899a;--high:#087764;--mint:#def5ec;--pale:#f3f6f8;--line:#cfd8df;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:white;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+main{max-width:960px;margin:auto;padding:clamp(12px,3vw,24px)}
+p,h1{margin:0}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{flex-wrap:nowrap}
+.kicker,.tag{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.17;margin-top:5px;letter-spacing:-.02em}
+.task{margin:9px 0 16px;color:var(--muted);font-size:15px}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,input[type=number]{background:white;border:1px solid #aebcc8;border-radius:8px;font-size:14px;font-weight:650;padding:7px 12px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation;transition:background .14s,color .14s}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.board{background-color:#f7f9fb;background-image:radial-gradient(#d6dfe6 .8px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:12px}
+.result{margin-top:14px;padding:13px 16px;border-radius:10px;background:var(--pale);font-size:15px}
+.result.good{background:var(--mint);color:#075846}
+.result.warn{background:#fff0dd;color:#7c4109}
+.mono,.big{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{display:block;font-size:clamp(21px,4.5vw,29px);font-weight:700;line-height:1.4}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:450px){button{padding:6px 9px}.row{gap:6px}.task,.result{font-size:14px}}
+
+
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,30%);gap:12px;align-items:center;margin-top:12px}
+.board{position:relative;align-self:stretch;display:grid;align-items:center}
+.drawing{position:relative;width:100%;container-type:inline-size}
+svg{display:block;width:100%;overflow:visible}
+svg path,svg circle{vector-effect:non-scaling-stroke}
+.wire{stroke:var(--low);stroke-width:2.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.wire.high{stroke:var(--high);stroke-width:3.5}
+.gate{fill:white;stroke:var(--ink);stroke-width:2}
+.logic{font:700 14px system-ui;fill:var(--ink);text-anchor:middle}
+.pin,.lamp{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border:2px solid var(--low);background:white;color:var(--ink);font:700 clamp(17px,5cqw,23px)/1 var(--mono);padding:0;min-height:0}
+.pin{border-color:var(--ink);border-bottom-width:4px;border-radius:8px;box-shadow:0 2px 3px #18253417}
+.lamp{border-radius:50%;background:#e3e8ef}
+.lamp.high,.pin[aria-pressed=true]{background:var(--high);border-color:#045045;color:white}
+.lamp.high{box-shadow:0 0 0 5px #08776425}
+.pin:active:not(:disabled){transform:translate(-50%,-47%)}
+.pin span,.lamp span{position:absolute;bottom:calc(100% + 4px);font:700 clamp(12px,3.7cqw,16px)/1 system-ui;color:var(--ink);white-space:nowrap}
+#truth{display:grid;gap:4px;min-width:0}
+.truthrow{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));align-items:center;text-align:center;font:600 15px var(--mono)}
+div.truthrow{color:var(--muted);font:650 13px system-ui}
+button.truthrow{border:1px solid transparent;background:var(--pale);padding:0;min-height:36px}
+button.truthrow span.out{color:var(--high);font-weight:750}
+button.truthrow[aria-pressed=true]{background:var(--mint);color:var(--ink);border-color:var(--high);box-shadow:inset 3px 0 var(--high)}
+button.truthrow.mismatch{background:#fff1df}
+button.truthrow.mismatch[aria-pressed=true]{border-color:#a05500;box-shadow:inset 3px 0 #a05500}
+.result b{font-size:17px}
+@media(max-width:600px){.bench{display:block}#truth{margin-top:12px}}
+
+.pin[hidden]{display:none}
+#AND,#OR,#NOT{min-width:66px}
+
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="kicker">02 / Logic gates</p>
+      <h1>What lights the output?</h1>
+    </div>
+    <button id="reset">Reset</button>
+  </header>
+  <p class="task">Tap a square input pin or choose a truth table row. Green wires carry a 1.</p>
+  <noscript>Enable JavaScript to experiment with this circuit.</noscript>
+  <div class="row"><button id="AND">AND</button><button id="OR">OR</button><button id="NOT">NOT</button></div>
+  <div class="bench">
+    <div class="board">
+      <div id="drawing" class="drawing">
+        <svg id="wires" viewBox="0 0 360 202" aria-hidden="true"></svg>
+      </div>
+    </div>
+    <div id="truth" aria-label="Select a truth table row"></div>
+  </div>
+  <div id="result" class="result" role="status"><b id="equation" class="mono"></b><p id="explain"></p></div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bits = (n,width=8) => n.toString(2).padStart(width,'0');
+const signed = (n,width) => n < 2**(width-1) ? n : n - 2**width;
+const hex = (n,width=2) => n.toString(16).toUpperCase().padStart(width,'0');
+function bind(id, fn) { $(id).onclick = fn; }
+function setText(id, str) { $(id).textContent = str; }
+function pressed(el, state) { el.setAttribute('aria-pressed', Boolean(state)); }
+// Keep the embedded page as tall as its contents, even when a control changes the layout.
+const main = document.querySelector('main');
+function resize() {
+  if (window.parent !== window) {
+    parent.postMessage({type:'intro-computing:resize', height:Math.ceil(main.getBoundingClientRect().height)+2}, location.origin);
+  }
+}
+new ResizeObserver(resize).observe(main);
+
+const coord=(x,y)=>'left:'+x/W*100+'%;top:'+y/H*100+'%;';
+function endpoint(name,label,x,y,width=44,output=false) {
+  const el=document.createElement(output?'output':'button');
+  el.id=name;
+  el.className=output?'lamp':'pin';
+  el.style.cssText=coord(x,y)+'width:clamp(32px,'+width/W*100+'%,54px);aspect-ratio:1';
+  el.innerHTML='<span>'+label+'</span><b></b>';
+  el.setAttribute('aria-label',(output?'Output ':'Toggle ')+label);
+  if (!output) el.onclick=()=>{values[name]^=1;update()};
+  $('drawing').append(el);
+}
+function paint(name,v) {
+  const el=$(name);
+  if(el.tagName==='BUTTON') pressed(el,v);
+  else el.classList.toggle('high',Boolean(v));
+  el.querySelector('b').textContent=v;
+}
+function wire(value,d) {
+  return '<path class="wire'+(value?' high':'')+'" d="'+d+'"/>';
+}
+function joint(value,x,y) {
+  return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--'+(value?'high':'low')+')"/>';
+}
+function gate(kind,x,y,scale=1) {
+  const paths={
+    AND:'<path d="M0 -25 H32 A25 25 0 0 1 32 25 H0Z"/>',
+    OR:'<path d="M-6 -25 Q38 -26 57 0 Q38 26 -6 25 Q10 0 -6 -25Z"/>',
+    NOT:'<path d="M0 -25 L45 0 L0 25 Z"/><circle cx="51" r="6"/>'
+  };
+  paths.XOR=paths.OR+'<path d="M-13 -25 Q3 0 -13 25" fill="none"/>';
+  return '<g transform="translate('+x+' '+y+') scale('+scale+')"><g class="gate">'+paths[kind]+
+    '</g><text x="'+(kind==='NOT'?14:25)+'" y="5" class="logic"'+(kind==='NOT'?' style="font-size:10px"':'')+'>'+kind+'</text></g>';
+}
+// Every row is a button. Selecting a row sets all pins in one operation.
+function truth(labels,inputs,rows,index,choose) {
+  const host=$('truth');
+  const focus=host.contains(document.activeElement) ? document.activeElement.dataset.row : null;
+  host.style.setProperty('--count',labels.length);
+  host.innerHTML='<div class="truthrow">'+labels.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+  rows.forEach((row,i)=>{
+    const key=document.createElement('button');
+    key.dataset.row=i;
+    key.className='truthrow'+(row.at(-1)==='≠'?' mismatch':'');
+    key.innerHTML=row.map((x,j)=>'<span class="'+(j<inputs?'in':'out')+'">'+x+'</span>').join('');
+    key.setAttribute('aria-label',row.map((x,j)=>labels[j]+' '+x).join(', '));
+    pressed(key,index===i);
+    key.onclick=()=>choose(i);
+    host.append(key);
+    if(String(i)===focus) key.focus({preventScroll:true});
+  });
+}
+
+const W=360,H=202,values={a:1,b:0};
+let kind='AND';
+endpoint('a','A',47,62,48);
+endpoint('b','B',47,155,48);
+endpoint('y','Y',312,108,48,true);
+function gateValue(kind,a,b) {
+  return kind==='AND' ? a&b : kind==='OR' ? a|b : 1-a;
+}
+function update() {
+  const {a,b}=values, invert=kind==='NOT', y=gateValue(kind,a,b);
+  for (const type of ['AND','OR','NOT']) pressed($(type),kind===type);
+  $('a').style.top=(invert?108:62)/H*100+'%';
+  $('b').hidden=invert;
+  paint('a',a);paint('b',b);paint('y',y);
+  $('wires').innerHTML=wire(a,invert?'M47 108 H132':'M47 62 H97 V84 H134')+
+    (invert?'':wire(b,'M47 155 H97 V132 H134'))+
+    wire(y,'M235 108 H312')+gate(kind,132,108,1.82);
+  setText('equation',(invert?'NOT '+a:a+' '+kind+' '+b)+' = '+y);
+  setText('explain',invert?'The small circle at the output inverts A.':kind==='AND'?
+    (y?'Both inputs are 1, so the output is 1.':'AND needs a 1 on both inputs.') :
+    (y?'At least one input is 1, so the output is 1.':'Both inputs are 0, so OR gives 0.'));
+  const rows=invert?[[0,1],[1,0]]:[0,1,2,3].map(i=>[i>>1,i&1,gateValue(kind,i>>1,i&1)]);
+  truth(invert?['A','Y']:['A','B','Y'],invert?1:2,rows,invert?a:a*2+b,i=>{
+    values.a=invert?i:i>>1;
+    if(!invert) values.b=i&1;
+    update();
+  });
+}
+for (const type of ['AND','OR','NOT']) bind(type,()=>{kind=type;update()});
+bind('reset',()=>{kind='AND';values.a=1;values.b=0;update()});
+update();
+
+</script>
+</body>
+</html>

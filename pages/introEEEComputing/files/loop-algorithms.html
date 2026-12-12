@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step through a loop</title>
+<style>
+
+:root{color-scheme:light;--ink:#233448;--muted:#526377;--accent:#811f39;--low:#7b899a;--high:#087764;--mint:#def5ec;--pale:#f3f6f8;--line:#cfd8df;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:white;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+main{max-width:950px;margin:auto;padding:clamp(11px,3vw,23px)}
+p,h1{margin:0}
+header,.row,.between{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.between{justify-content:space-between}
+header{flex-wrap:nowrap}
+.kicker,.tag{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(19px,4vw,22px);line-height:1.17;margin-top:5px;letter-spacing:-.02em}
+.task{margin:9px 0 14px;color:var(--muted);font-size:15px}
+button,input{font:inherit;color:inherit;accent-color:var(--accent)}
+button,input[type=number]{background:white;border:1px solid #aebcc8;border-radius:8px;font-size:14px;font-weight:650;padding:7px 12px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation;transition:background .14s,color .14s}
+button[aria-pressed=true],.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+@media(hover:hover){button:hover:not(:disabled){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.board{background-color:#f7f9fb;background-image:radial-gradient(#d6dfe6 .8px,transparent 1px);background-size:14px 14px;border:1px solid var(--line);border-radius:12px}
+.result{margin-top:14px;padding:13px 16px;border-radius:10px;background:var(--pale);font-size:15px}
+.result.warn{background:#fff0dd;color:#7c4109}
+.mono,.big{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.big{display:block;font-size:clamp(21px,4.5vw,29px);font-weight:700;line-height:1.4}
+.small{font-size:14px;color:var(--muted)}
+@media(max-width:450px){button{padding:6px 9px}.row{gap:6px}.task,.result{font-size:14px}}
+
+[hidden]{display:none!important}
+.board {padding:clamp(8px,2vw,18px);margin-top:13px}
+.board,.register {font-variant-numeric:tabular-nums}
+button.active,button[aria-pressed=true].path{background:var(--mint);color:#075846;border-color:var(--high)}
+button,select,summary {cursor:pointer}
+input[type=number]{width:6em;padding:5px 7px;min-width:0}
+select{font:inherit;min-height:38px;color:var(--ink);border:1px solid #aebcc8;border-radius:8px;background:white;padding:6px}
+select:focus-visible,summary:focus-visible{outline:3px solid #af5c00;outline-offset:2px}
+label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
+.output{color:var(--high);font:700 clamp(17px,3vw,21px) var(--mono)}
+input[type=range]{min-height:30px;width:100%;cursor:ew-resize;margin:0}
+.slot {min-width:0;border-radius:10px;background:white;border:1px solid var(--line);padding:10px}
+.result{display:grid;gap:5px}
+details{margin-top:14px}summary{color:var(--accent);font-weight:650}
+@media(max-width:480px){.slot{padding:7px}.row{gap:6px}}
+
+#config{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#config label{font-size:14px}
+#config input{width:5em}
+#registers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:8px}
+.slot strong,.slot small{display:block}
+.slot small{font:600 12px var(--mono);color:var(--muted)}
+.slot.changed{background:var(--mint);border-color:var(--high)}
+.slot strong{font-size:14px}
+#action{min-height:52px;margin:12px 0;font-weight:550}
+#invariant{font:700 clamp(15px,3vw,18px) var(--mono)}
+#timeline{accent-color:var(--high)}
+#pos{font-weight:700;color:var(--high)}
+#log {max-height:240px;overflow:auto;margin:10px 0}
+#log button {display:block;width:100%;text-align:left;border:0;background:var(--pale);margin:4px 0;color:var(--ink)}
+#log button[aria-pressed=true]{color:#075846;background:var(--mint)}
+#regKey{margin:10px 0;font-size:13px}
+@media(max-width:419px){#registers{grid-template-columns:repeat(2,1fr)}.slot strong{font-size:13px}}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><p class="kicker">07 / Program trace</p><h1>Step through a loop</h1></div>
+  <button id="reset">Reset</button>
+</header>
+<p class="task">Move the timeline to revisit any pass. Each step groups the instructions for one trip through the loop.</p>
+
+<div class="row" id="modes"><button id="multiply">Multiply</button><button id="divide">Divide</button><button id="fibonacci">Fibonacci</button></div>
+<div id="config">
+  <label><span id="la"></span><input id="a" type="number" required min="0" max="127"></label>
+  <label id="second"><span id="lb"></span><input id="b" type="number" required min="0" max="127"></label>
+</div>
+<p id="error" class="result warn" role="alert" hidden></p>
+<div id="view">
+ <div class="board">
+  <div class="between"><span id="pos"></span><span class="small">Green shows a new value</span></div>
+  <input type="range" id="timeline" min="0" max="1" aria-label="Select a loop pass">
+  <div id="registers"></div>
+  <p id="action" role="status"></p>
+  <div class="row"><button id="back">← Back</button><button class="primary" id="step">Next pass →</button><button id="finish">Finish</button></div>
+ </div>
+ <div class="result"><p id="invariant"></p><p id="overflow"></p></div>
+ <details><summary>Compare the register values</summary><div id="log"></div></details>
+</div>
+
+<noscript>Enable JavaScript to use this experiment.</noscript>
+</main>
+<script>
+
+'use strict';
+const $ = id => document.getElementById(id);
+const bits = (n,w=8) => (n & ((1<<w)-1)).toString(2).padStart(w,'0');
+const signed = n => (n&128) ? (n&255)-256 : n&255;
+function valid(...inputs){
+  const bad=inputs.map($).find(el=>!el.disabled && !el.validity.valid);
+  $('error').hidden=!bad;
+  $('view').hidden=!!bad;
+  if(bad) $('error').textContent='Enter a whole number from '+bad.min+' to '+bad.max+' for '+bad.getAttribute('aria-label')+'.';
+  return !bad;
+}
+
+let mode,frames,index;
+const names=['multiply','divide','fibonacci'];
+const keys={
+ multiply:['Value','Remaining','Total','Spare'],
+ divide:['Remainder','Divisor','Quotient','Trial'],
+ fibonacci:['Countdown','Previous','Current','Result']
+};
+function trace(m,a,b){
+  const rows=[];
+  function save(values,action,math,full){
+    rows.push({values,action,math,full});
+  }
+  if(m==='multiply'){
+    let total=0;
+    for(let left=b;left>=0;left--){
+      const old=total;
+      total+=left===b?0:a;
+      const action=b===0?'The first BEQ skips the loop.':left===b?'R2 starts at zero. Predict its value after the first ADD.':
+        'ADD combines '+(old&255)+' and '+a+'. SUBI leaves '+left+' additions.'+(left===0?' BNE falls through.':'');
+      save([a,left,total&255,0],action,total+' + '+left+' × '+a+' = '+a*b,total);
+    }
+  }
+  if(m==='divide'){
+    let rem=a,count=0;
+    const identity=()=>a+' = '+count+' × '+b+' + '+rem;
+    save([rem,b,count,0],'R3 will hold the first trial. Can we take another group of '+b+'?',identity(),rem);
+    while(true){
+      const trial=rem-b;
+      const math=rem+' − '+b+' = '+trial+'. ';
+      if(trial<0){
+        save([rem,b,count,trial],math+'BLT exits. R0 keeps the last valid remainder.',identity(),rem);
+        break;
+      }
+      count++;
+      rem=trial;
+      save([rem,b,count,trial],math+'One group fits. Increment R2 and subtract the divisor from R0.',identity(),rem);
+    }
+  }
+  if(m==='fibonacci'){
+    let prev=0,cur=1;
+    save([a,0,1,1],'R3 starts at 1. The first pass tests whether we already have the requested term.','F1 = 1',1);
+    for(let left=a-1;left>=0;left--){
+      if(left===0){
+        save([0,prev&255,cur&255,cur&255],'The countdown reaches zero. BEQ exits before another addition.','F'+a+' = '+cur,cur);
+        break;
+      }
+      const text='ADD uses '+(prev&255)+' and '+(cur&255)+'. Copy the old R2 into R1, then copy R3 into R2.';
+      [prev,cur]=[cur,prev+cur];
+      save([left,prev&255,cur&255,cur&255],text,'F'+(a-left+1)+' = '+cur,cur);
+    }
+  }
+  return rows;
+}
+function render(i){
+  index=i;
+  const {action,values,math,full}=frames[i],end=frames.length-1;
+  $('timeline').value=i;
+  $('pos').textContent=i===end?'Finished · '+i+' of '+end:i?'Pass '+i+' of '+end:'Start · 0 of '+end;
+  $('registers').innerHTML=values.map((v,j)=>'<div class="slot '+(i&&frames[i-1].values[j]!==v?'changed':'')+'"><strong>R'+j+' · '+keys[mode][j]+'</strong><span class="big">'+v+'</span><small>'+bits(v)+'</small></div>').join('');
+  $('action').textContent=action;
+  $('invariant').textContent=math;
+  const v=full&255;
+  $('overflow').textContent=mode==='divide'?(i?'The trial in R3 is '+values[3]+' in two’s complement.':'Predict the first trial before stepping.'):
+   'The full value is '+full+'. Its low byte reads as '+v+' unsigned or '+signed(v)+' signed.'+
+   (full>255?' The byte has wrapped.':full>127?' The value exceeds the positive signed range.':'');
+  $('back').disabled=i===0;
+  $('step').disabled=$('finish').disabled=i===end;
+  for(const btn of $('log').children)btn.setAttribute('aria-pressed',String(+btn.value===i));
+}
+function init(){
+  if(!valid('a','b'))return;
+  frames=trace(mode,+$('a').value,+$('b').value);
+  $('timeline').max=frames.length-1;
+  $('timeline').disabled=frames.length===1;
+  $('log').replaceChildren(...frames.map(({values},i)=>{
+    const btn=document.createElement('button');
+    btn.value=i;
+    btn.textContent=(i?'Pass '+i:'Start')+' · '+values.map((v,j)=>'R'+j+' = '+v).join('   ');
+    btn.onclick=()=>render(i);
+    return btn;
+  }));
+  render(0);
+}
+function configure(m){
+  mode=m;
+  names.forEach(n=>$(n).setAttribute('aria-pressed',String(n===m)));
+  const fib=m==='fibonacci',div=m==='divide';
+  $('la').textContent=fib?'Term':div?'Dividend':'Multiplicand';
+  $('lb').textContent=div?'Divisor':'Multiplier';
+  $('a').setAttribute('aria-label',$('la').textContent);
+  $('b').setAttribute('aria-label',$('lb').textContent);
+  $('a').min=fib?1:0;$('a').max=fib?14:127;$('a').value=fib?8:div?17:15;
+  $('b').min=div?1:0;$('b').value=div?5:7;
+  $('second').hidden=$('b').disabled=fib;
+  init();
+}
+names.forEach(n=>$(n).onclick=()=>configure(n));
+$('a').oninput=$('b').oninput=init;
+$('back').onclick=()=>render(index-1);
+$('step').onclick=()=>render(index+1);
+$('finish').onclick=()=>render(frames.length-1);
+$('timeline').oninput=()=>render(+$('timeline').value);
+$('reset').onclick=()=>configure(mode);
+const preset=new URLSearchParams(location.search).get('mode');
+configure(names.includes(preset)?preset:'multiply');
+
+if(window.parent!==window){
+  new ResizeObserver(()=>parent.postMessage({type:'intro-computing:resize',
+    height:Math.ceil(document.querySelector('main').getBoundingClientRect().height)+2},
+    location.origin)).observe(document.querySelector('main'));
+}
+</script>
+</body>
+</html>

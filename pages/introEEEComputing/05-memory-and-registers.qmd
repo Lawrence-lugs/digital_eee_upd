@@ -1,0 +1,262 @@
+---
+title: "5. Memory, Registers, and Controlled Updates"
+description: "Discover why a computer needs state, how flip-flops capture bits, and how multiplexers and decoders organize a register file."
+---
+
+Your team has 7 points. The scorer presses a button to add 1. Chapter 4 gave us the mux to select that 1 and the decoder to light up an 8. How do we keep the 8 on the scoreboard when the scorer releases the button?
+
+You already ask a computer to remember a value each time you write a loop. Imagine starting a fresh game and scoring nine free throws. We could track the score in Python.
+
+```python
+s = 0
+for i in range(9):
+    s = s + 1
+```
+
+Read the assignment `s = s + 1` from right to left. The right side uses the **current** score. The left side names the place to save the **next** score. The first time through, we read 0 and save 1. The next time, we read 1 and save 2.
+
+One line of code relies on two distinct moments in time. **How can a circuit tell those moments apart?**
+
+## Why a counting loop needs storage {#why-an-adder-alone-cannot-implement-a-loop}
+
+Imagine connecting one input of the adder to 1. Connect its output straight back to the other input and label that wire `s`. At first glance the drawing seems to match our line of code.
+
+Try to find a value that can stay on that wire. If the input is 7, the output must be 8. That makes the input 8, so now the output must be 9. Even wrapping from 255 to 0 leaves the input and output different. The equation $s=s+1$ has no stable solution in this circuit.
+
+The Python assignment works because the old score stays available throughout the calculation. We need storage to hold the old score and a signal to say when the new one takes its place.
+
+<!-- Developer note. Adapt Lecture 5, slides 3–5 and 11. Place the adder-only feedback path beside the path through a register. Mark the current score Q and the proposed next score D. -->
+
+## One bit that waits for the clock
+
+Start with the smallest piece of storage we'll need. A **D flip-flop** holds one bit. Its `D` input carries the bit we might want to keep. Its `Q` output shows the bit it already holds.
+
+The other input receives the **clock**, a signal that alternates between 0 and 1. Each transition from 0 to 1 is a **rising edge**. Our flip-flop captures the bit at `D` on that edge and holds it until the next rising edge.
+
+Suppose `Q` starts at 0. Set `D` to 1 and raise the clock. Now `Q` is 1. While the clock is still high, set `D` back to 0. When will `Q` follow? Trace the events in order.
+
+| Event | `D` | Stored `Q` afterward |
+|:--|:--:|:--:|
+| Initial condition | 0 | 0 |
+| Change `D` while clock is low | 1 | 0 |
+| First rising edge | 1 | 1 |
+| Change `D` while clock is high | 0 | 1 |
+| Falling edge | 0 | 1 |
+| Second rising edge | 0 | 0 |
+
+Notice how long `Q` stays at 1. The clock can be high or low while the flip-flop holds a bit. The **transition** from low to high triggers the next capture.
+
+How did we get the initial 0? A **reset** can establish a known starting value. Some circuits respond to reset immediately, while others wait for a clock edge. We'll specify the initial state in each example because the value at power-up can be unknown.
+
+::: {.callout-note title="Our timing model"}
+In these experiments, flip-flops sample the inputs present just before the edge and show the new outputs just after it. A physical flip-flop needs stable inputs for a short time around the edge. Its output also takes a little time to change. We assume the circuit meets these timing requirements.
+:::
+
+We can build a flip-flop from gates using carefully controlled feedback. For now, knowing when it captures a bit lets us use it as a building block.
+
+## Two flip-flops, one shared clock
+
+Put two flip-flops in a row and connect them to the same clock. Input `A` feeds the first flip-flop. Its output `B` feeds the second, whose output is `C`. If we set `A` to 1, how many rising edges will it take for that 1 to reach `C`?
+
+Start with both outputs at 0. Just before the first rising edge, the first flip-flop sees `A = 1` and the second sees `B = 0`. **Both capture together.** The first stores 1 while the second stores the old 0.
+
+Keep `A = 1` for one more rising edge. This time `B` is already 1 when the second flip-flop samples it, so `C` becomes 1 too.
+
+| Point in time | `A` before the edge | `B` after the edge | `C` after the edge |
+|:--|:--:|:--:|:--:|
+| Initial state | 1 | 0 | 0 |
+| First rising edge | 1 | 1 | 0 |
+| Second rising edge | 1 | 1 | 1 |
+| Third edge, after `A` becomes 0 | 0 | 0 | 1 |
+| Fourth edge, with `A` still 0 | 0 | 0 | 0 |
+
+Compare each value of `C` with the value of `B` one row above it. For example, `C` after the third edge equals `B` after the second edge. That one-cycle delay comes from the way the two flip-flops share the clock.
+
+<!-- The interactive below combines the sample points and the waveforms from Lecture 5, slides 9–10. -->
+
+### Send a single 1 through the pair
+
+Try a shorter pulse than the one in the table. Set `A` to 1. Raise `CLK` once, then set `A` back to 0 while `CLK` is high. Lower the clock. Which output will hold the 1 when you raise it again?
+
+```{=html}
+<iframe class="computing-interactive" src="files/clocked-flip-flops.html" title="Two flip-flops with simultaneous clocked updates" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/clocked-flip-flops.html){target="_blank" rel="noopener"}
+
+At the second rising edge, `B` returns to 0 just as `C` becomes 1. Follow the high part of each waveform to see the same bit move from one stage to the next.
+
+## From a stored bit to a stored number
+
+Our scoreboard needs to hold a whole number. Place eight flip-flops side by side and connect them to the same clock. Each stores one bit of the score. Together they form an **8-bit register**.
+
+Think about the change from `0000 0111` to `0000 1000`. Four bits change when the score goes from 7 to 8. All eight flip-flops sample on the same rising edge, so the register captures the entire new score in one step.
+
+### Returning to the counting loop
+
+Let's put that register in the feedback path. Feed its output `Q` into the adder alongside the constant 1. Connect the adder's output to the register input `D`. Start the register at 0.
+
+| Current score `Q` | Adder output `D` | New score after the edge |
+|:--:|:--:|:--:|
+| 0 | 1 | 1 |
+| 1 | 2 | 2 |
+| 2 | 3 | 3 |
+| 3 | 4 | 4 |
+| … | … | … |
+| 8 | 9 | 9 |
+
+After the first edge, the register holds 1. The adder responds by preparing 2. Both numbers are available at the same time on different wires. We can wait as long as we want before sending another rising edge in this experiment.
+
+After nine edges, the score reads 9. Our circuit can count. To match the entire Python loop, we still need a way to stop updating after nine steps.
+
+### Choosing whether to count up or down
+
+Suppose the scorer added a point by mistake. We can give the circuit a way to undo it using a mux and the two's complement arithmetic from Chapter 3. Let a control bit `Z` choose what the adder receives on its second input.
+
+| `Z` | Selected byte | Effect on the score |
+|:--:|:--:|:--|
+| 0 | `0x01` | Add 1 |
+| 1 | `0xFF` | Add −1 |
+
+If `s = 5`, selecting `0x01` prepares 6. Selecting `0xFF` prepares the low eight bits of `0x05 + 0xFF = 0x104`, which is `0x04`, or 4. At the next rising edge, the register captures the chosen result.
+
+Change `Z` as often as you like between edges. The adder prepares a different answer each time. The register keeps the current score until the clock rises.
+
+An unsigned eight-bit count wraps from 255 to 0 when we add 1. Subtracting 1 from 0 gives 255. On a real scoreboard we'd need to decide how to handle a request to subtract from zero.
+
+## Now make the counter pause
+
+A clock can tick millions of times between baskets. How do we register exactly one point? Let a control bit called **write enable** (`WE`) decide whether the register accepts a new score on each rising edge.
+
+| At a rising edge | Register action |
+|:--|:--|
+| `WE = 1` | Capture the new data |
+| `WE = 0` | Keep the current value |
+
+Another mux gives us that choice. Connect the current score `Q` to input 0 and the adder result to input 1. Use `WE` as the selector and connect the mux output to `D`.
+
+When `WE = 0`, the register captures its own value again. The adder can keep calculating while the score stays put. When `WE = 1`, the register captures the adder result.
+
+To record one free throw, the controller must set `WE = 1` for exactly one rising edge. A physical push button needs extra circuitry to turn a long press into a single update. Here you'll control `WE` yourself.
+
+### Freeze the score while the clock keeps ticking
+
+Count to 3. Set `WE` to 0 and change `Z` to 1. Look at the adder output, `D` and `Q`. Which number will the next clock pulse store? Try it, then enable writes and send one more pulse.
+
+```{=html}
+<iframe class="computing-interactive" src="files/register-counter.html" title="Pause a counter without stopping its clock" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/register-counter.html){target="_blank" rel="noopener"}
+
+With writes disabled, the adder offers 2 while `D` still carries 3. Enabling writes sends 2 to `D`. Only the next rising edge puts 2 into `Q`.
+
+## Give each stored number an address
+
+A scoreboard needs a place for each team's score. A program might also need to remember an input, a running total and a loop count. Let's make four storage locations. We'll start with the four sample bytes from the end of Chapter 4.
+
+| Register | Two-bit address | Stored value |
+|:--:|:--:|:--:|
+| `R0` | `00` | `0x12` |
+| `R1` | `01` | `0x34` |
+| `R2` | `10` | `0x56` |
+| `R3` | `11` | `0x78` |
+
+Connect the four register outputs to an 8-bit-wide 4-to-1 mux. Its select bits form a **read address**. To read `R2`, send `10` to the mux. Its output, the **read data**, becomes `0x56`. Select `00` and you get `0x12`.
+
+If you've used an array, you know the difference between an index and the value at that index. Here two bits identify a location, while eight bits hold its value. In total, the four entries store **32 bits**.
+
+The read path uses **combinational logic**. As soon as the new address propagates through the mux, the output shows the selected value. All four registers keep their contents. Only a write can change them during normal operation.
+
+With fixed contents, the same selection process illustrates how to read a **read-only memory**. Larger memories can use different storage circuits to save space and energy.
+
+### Writing one selected register
+
+What if all four registers could see the same incoming byte? We could share one **write data** bus. A **write address** would tell us which register should capture it.
+
+The decoder from Chapter 4 does exactly what we need. Connect its four outputs to the individual register enables. Use the two write address bits to select the register. Connect `WE` to the decoder's overall enable.
+
+With write address `10` and `WE = 1`, only `R2` gets an active enable. When `WE = 0`, the decoder drives every enable low, and all four registers keep their values.
+
+Let's replace `0x56` with `0xA5` and watch the same location as we write. Apply these signals before a rising edge.
+
+```text
+Write address = 10
+Write data    = 0xA5
+Write enable  = 1
+Read address  = 10
+```
+
+The read port still shows `0x56`. The clock rises, `R2` captures `0xA5`, and the read port shows `0xA5` once the signals settle. Switch the read address to `01`. You'll still find `0x34` there.
+
+We've built a **register file**, a collection of registers that we can read and write by address. In this design, a read follows the address, and a write waits for an enabled rising edge.
+
+<!-- The register-file experiment below follows Lecture 5, slides 21 and 25. The decoder controls writes. The highlighted read paths show the values selected by the two muxes. -->
+
+### Reading two operands at once
+
+Now imagine that the current score is in `R1` and the number of points to add is in `R2`. How can the adder see both values at once?
+
+Connect a second mux to the same four register outputs. Give it its own selector. One mux can read `R1` while the other reads `R2`. Both can also select the same register.
+
+Each independent connection for reading a value is a **read port**. Our processor will use two read ports and one write port. We still have just four registers.
+
+### Watch two read ports change together
+
+Set both read addresses to `10`. The experiment starts with `R2` selected for writing and `0xA5` on the data bus. Check what both ports show. Tap **CLK ↑** once. Did either address change?
+
+```{=html}
+<iframe class="computing-interactive" src="files/register-file.html" title="Read and write the register file" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/register-file.html){target="_blank" rel="noopener"}
+
+Both ports now read 165, or `0xA5`, because they share the same stored byte. Leave this diagram handy. We'll use it to update a score in a moment.
+
+## A traffic light remembers its place
+
+A register can also remember where a device is in a sequence. Imagine a model traffic light with a two-bit register. Let `00` mean green, `01` yellow and `10` red. A decoder turns the stored code into the corresponding light signal.
+
+An adder prepares the next code by adding one. When the current code is `10`, a mux selects `00`. Each pulse advances the sequence `00 → 01 → 10 → 00`. A real controller needs timing and extra conditions. Our model shows why the stored information matters.
+
+We call this information the **state** of the circuit. The same pulse advances green to yellow or yellow to red, depending on the state. A processor will need to remember its place in a program in much the same way.
+
+## Check your knowledge
+
+Go back to the register file and choose **Load 7 + 3**. This sets `R1 = 7` and `R2 = 3`. The read ports feed an adder, and the adder sends the sum back to the write bus. The write address selects `R1`.
+
+Predict the scores after two rising edges if the controls stay the same. Tap **CLK ↑** twice to check. How could you keep the second pulse from adding another three points?
+
+::: {.callout-tip title="Work through the update" collapse="true"}
+Before the first edge, `R1` holds 7 while the adder prepares 10. The first edge stores **10** in `R1`. The read port immediately supplies this new value to the adder, which prepares $10+3=13$. The second edge stores **13**. To keep the score at 10, set `WE` to 0 before the second edge. `R2` holds 3 throughout.
+:::
+
+### Practice with a new circuit {#practice}
+
+Choose **Foundation** and **D flip-flop + logic**. Mark the rising edges first. Read the input to the flip-flop just before each edge and carry the captured value forward. Try a **Mux-controlled register** next. Which edges leave the stored value unchanged?
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="Flip-Flops and Registers Skill Trainer">
+  <div class="lab-tools">
+    <strong>Flip-Flops and Registers Skill Trainer</strong>
+    <a href="../../flipflops_registers_simulator.html" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../flipflops_registers_simulator.html" title="Flip-Flops and Registers Skill Trainer" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+Look at what you just made the circuit do. Two muxes selected the operands, an adder calculated their sum, and a decoder selected the destination. On a clock edge, the result became available for the next calculation.
+
+You supplied the controls by hand. Now imagine writing `R1 = R1 + R2` and having the hardware select those same paths for you. **Could a bit pattern specify the whole operation?** In [Chapter 6](06-building-a-processor.qmd) we'll turn that pattern into an instruction and build a processor that can follow a program.
+
+::: {.vcc-nextprev}
+
+[← 4. Routing and Logic Blocks](04-routing-and-logic-blocks.qmd){.vcc-prev}
+[6. Building a Processor →](06-building-a-processor.qmd){.vcc-next}
+
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```

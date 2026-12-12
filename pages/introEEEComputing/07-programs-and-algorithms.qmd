@@ -1,0 +1,511 @@
+---
+title: "7. Programs, Algorithms, and I/O"
+description: "Use ADEL to multiply, divide, generate Fibonacci numbers, flash LEDs and respond to a button press."
+resources:
+  - files/loop-algorithms.html
+---
+
+In Chapter 6, you made ADEL count to five. Each trip through the loop added 1 to one register and subtracted 1 from another. What would happen if you added **15** each time and went around **seven** times?
+
+You'd get 105. You've just worked out how to multiply on a processor whose only arithmetic instructions are addition and subtraction.
+
+We'll use those same instructions to divide and generate a sequence of numbers. Then we'll connect the registers to lights and pushbuttons in the [ADEL workspace](#practice). Your program will be able to react to something you do while it runs.
+
+## Give each register a job
+
+Before writing any assembly, sketch a single trip through the loop. What has to survive until the next trip? Give each of those values a register. Which value tells you when to stop? That's the one a branch will need to test.
+
+The following details from Chapter 6 will help you trace each example.
+
+- `R0`–`R3` are four ordinary eight-bit registers. Every example below starts after reset, when all four registers and the PC contain zero.
+- Arithmetic and logic instructions read the current operands and update one destination. Their results keep eight bits.
+- Branches test one register against zero. `BLT` and `BGT` interpret that register as a signed two's complement value.
+- A taken branch adds its signed offset to the current PC. An untaken branch advances to the next instruction.
+
+Why start from reset? If `R2` already held 7, `ADDI R2, R2, 1` would give us 8. When you reuse a loop inside a larger program, set its starting values first.
+
+## Multiply by changing the counting loop
+
+Suppose seven friends each contribute 15 pesos to a shared fund. After the first contribution, you have 15 pesos and six people left to collect from. After the second, you have 30 and five left. Can you see the two registers we'll need?
+
+We call the running total an **accumulator**. Each pass adds another copy of 15 to it. A second register counts how many contributions remain. Here's the algorithm in pseudocode.
+
+```text
+product = 0
+remaining = multiplier
+while remaining != 0:
+    product = product + multiplicand
+    remaining = remaining - 1
+```
+
+Assign the multiplicand to `R0`, the remaining count to `R1`, and the product to `R2`. `R3` is unused. The countdown reduces `R1` from the original multiplier to zero.
+
+### Put the plan into instructions
+
+```text
+ADDI R0, R0, 15    # Multiplicand
+ADDI R1, R1, 7     # Multiplier, used as a countdown
+BEQ R1, 4         # If the multiplier is zero, go to the final instruction
+ADD R2, R2, R0    # Accumulate one more copy of R0
+SUBI R1, R1, 1    # One fewer addition remains
+BNE R1, -2        # Repeat the addition while R1 is nonzero
+BEQ R1, 0         # Hold the result by repeatedly executing this instruction
+```
+
+Why is there a branch before the first addition? Try starting with a multiplier of zero. The accumulator already holds the answer. If we entered the loop, we'd add 15 and decrement zero to `1111 1111`. That would give us 255 more passes to go.
+
+The first `BEQ` skips directly to address 6 when the countdown starts at zero.
+
+The final instruction is an intentional infinite loop. At that point `R1` is zero, so `BEQ R1, 0` always selects its own address. It preserves the result for inspection while the processor continues executing and the clock continues running.
+
+| Address | Instruction | Machine word |
+| ---: | --- | --- |
+| 0 | `ADDI R0, R0, 15` | `0x800F` |
+| 1 | `ADDI R1, R1, 7` | `0x8507` |
+| 2 | `BEQ R1, 4` | `0x0104` |
+| 3 | `ADD R2, R2, R0` | `0x9A00` |
+| 4 | `SUBI R1, R1, 1` | `0xA501` |
+| 5 | `BNE R1, -2` | `0x21FE` |
+| 6 | `BEQ R1, 0` | `0x0100` |
+
+At address 2, `2 + 4 = 6`, which skips to the final instruction. At address 5, `5 - 2 = 3`, which returns to the addition. A branch changes which stored instruction word is selected next. The instructions stay at their original memory addresses.
+
+### Trace the loop
+
+Each row shows the registers after a complete pass. The addition and decrement happen on separate clock edges.
+
+| Additions completed | R0: multiplicand | R1: remaining | R2: product so far |
+| ---: | ---: | ---: | ---: |
+| 0 | 15 | 7 | 0 |
+| 1 | 15 | 6 | 15 |
+| 2 | 15 | 5 | 30 |
+| 3 | 15 | 4 | 45 |
+| 4 | 15 | 3 | 60 |
+| 5 | 15 | 2 | 75 |
+| 6 | 15 | 1 | 90 |
+| 7 | 15 | 0 | 105 |
+
+After the seventh addition, the `BNE` condition is false. The machine enters the final self-loop with `R2 = 105`, or `0110 1001`.
+
+Stop at the third addition. We have 45 pesos and four people left to collect from. Since `45 + 4 × 15 = 105`, we can already account for the whole fund.
+
+Check another row. **`R2 + 15 × R1` stays at 105** at the end of each pass. A relationship that stays true at the same point in each iteration is called a *loop invariant*. It gives us a quick way to check a trace.
+
+What if twenty friends each gave 20 pesos? You'd have 400 pesos, yet the eight-bit accumulator would show only 144. It wrapped around at 256. We need a ninth bit to record the full amount. Even our original 105 is close to the largest positive *signed* value, 127.
+
+<!-- repeated-addition animation. Use lecture 7, visible slides 5–8. Show the seven-word program alongside the four registers and instruction-memory address. Highlight `R2` changing on the ADD edge and `R1` changing on the following SUBI edge. The trace table above groups these updates into one iteration.  Caption Multiplication emerges from repeated addition and a countdown. The hardware executes only the instructions it already supports. -->
+
+### Build a product one addition at a time
+
+Move the timeline to the third pass and check the total. Then try `20 × 20`. Find the first pass where the stored byte wraps around.
+
+```{=html}
+<iframe class="computing-interactive" src="files/loop-algorithms.html?mode=multiply" title="Build a product one addition at a time" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/loop-algorithms.html?mode=multiply){target="_blank" rel="noopener"}
+
+## Divide by counting what fits
+
+We made multiplication by repeatedly adding a contribution. For division, try removing equal-sized groups instead. If you have 17 items and put five in each bag, how many full bags can you make, and how many items are left?
+
+For integer division, this is asking how many complete copies of the divisor fit inside the dividend. Start with 17 and subtract 5 each time a whole bag fits.
+
+```text
+17 - 5 = 12
+12 - 5 = 7
+ 7 - 5 = 2
+```
+
+Three subtractions fit, and 2 remains. The quotient is 3 and the remainder is 2, so `17 = 3 × 5 + 2`.
+
+Use `R0` for the remaining dividend, `R1` for the divisor, `R2` for the quotient, and `R3` for a temporary comparison result. All four registers now have jobs.
+
+```text
+remainder = dividend
+quotient = 0
+while remainder >= divisor:
+    quotient = quotient + 1
+    remainder = remainder - divisor
+```
+
+### Turn a two-value comparison into a zero test
+
+Our branch instructions compare one register against zero. To compare `R0` with `R1`, we first subtract their values. Use a temporary register for the difference.
+
+```text
+SUB R3, R0, R1
+BLT R3, 4
+```
+
+A negative difference means the remainder is smaller than the divisor. Storing this trial in `R3` preserves the remainder in `R0` while we test the condition. If the difference is zero or positive, we can fill another bag. Increment the quotient and update `R0`.
+
+For this version, restrict the initial dividend to **0 through 127** and the divisor to **1 through 127**. The trial difference then lies between −127 and 126, so its sign correctly represents the comparison. These bounds also exclude division by zero.
+
+Using the sign of a subtraction for comparison requires a result within the signed range. If a signed subtraction overflows, the stored sign can be misleading. For instance, the mathematical difference `100 - (-50) = 150` exceeds the signed eight-bit range. Our chosen division inputs keep the relevant differences within range.
+
+### Keep the trial separate from the remainder
+
+```text
+ADDI R0, R0, 17    # R0 starts with the dividend and keeps the remainder
+ADDI R1, R1, 5     # Positive divisor
+SUB R3, R0, R1    # Trial subtraction for the comparison
+BLT R3, 4         # Exit if the remainder is smaller than the divisor
+ADDI R2, R2, 1    # Count one successful subtraction
+SUB R0, R0, R1    # Update the remainder
+BGT R1, -4        # The unchanged divisor is positive, so repeat
+BLT R3, 0         # Hold the result after a negative trial
+```
+
+Why does `BGT R1, -4` always take us back? The divisor in `R1` starts positive and the loop leaves it alone. The branch still tests a condition, and our choice of input guarantees the answer.
+
+| Address | Instruction | Machine word |
+| ---: | --- | --- |
+| 0 | `ADDI R0, R0, 17` | `0x8011` |
+| 1 | `ADDI R1, R1, 5` | `0x8505` |
+| 2 | `SUB R3, R0, R1` | `0xBC01` |
+| 3 | `BLT R3, 4` | `0x4304` |
+| 4 | `ADDI R2, R2, 1` | `0x8A01` |
+| 5 | `SUB R0, R0, R1` | `0xB001` |
+| 6 | `BGT R1, -4` | `0x61FC` |
+| 7 | `BLT R3, 0` | `0x4300` |
+
+### Trace the stopping condition
+
+| R0 before trial | R3 = R0 − 5 | Is R3 negative? | Action | R0 afterward | R2 afterward |
+| ---: | ---: | --- | --- | ---: | ---: |
+| 17 | 12 | No | Count and subtract | 12 | 1 |
+| 12 | 7 | No | Count and subtract | 7 | 2 |
+| 7 | 2 | No | Count and subtract | 2 | 3 |
+| 2 | −3 | Yes | Exit without another subtraction | 2 | 3 |
+
+The final register values are `R0 = 2`, `R1 = 5`, `R2 = 3`, and `R3 = -3`. In raw bits, `R3` contains `1111 1101`, or `0xFD`. A display configured for unsigned numbers would show 253 for that pattern. The signed `BLT` condition treats it as −3.
+
+Try 15 divided by 5. A trial difference of zero means one more subtraction fits exactly, so the algorithm must continue on equality. It exits only when the trial becomes negative, leaving quotient 3 and remainder 0. If the initial dividend is smaller than the divisor, the first trial fails and the untouched quotient correctly remains zero.
+
+<!-- division trace. Adapt lecture 7, visible slides 9–15. Show a number-line or grouping illustration for removing three groups of five from seventeen, aligned with the register trace. Keep the final trial `2 - 5 = -3` visually separate from a committed remainder update: `R3` changes to −3 while `R0` remains 2. Use the Chapter 6 ISA mapping when preparing any runnable demonstration.  Caption The temporary subtraction decides whether another group fits. A failed trial leaves the final remainder intact. -->
+
+### Decide whether one more group fits
+
+Make a trial subtraction before committing the remainder. Try exact division and a dividend smaller than the divisor.
+
+```{=html}
+<iframe class="computing-interactive" src="files/loop-algorithms.html?mode=divide" title="Decide whether one more group fits" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/loop-algorithms.html?mode=divide){target="_blank" rel="noopener"}
+
+## Make a result keep changing
+
+The multiplication and division programs eventually sit in a self-loop so we can inspect their answers. A program can also stay busy indefinitely. Imagine a digit on a display counting upward and rolling from nine back to zero. This short loop prepares the changing digit values in `R3`.
+
+```text
+ADDI R3, R3, 1
+SUBI R2, R3, 9
+BNE R2, -2
+SUB R3, R3, R3
+BEQ R3, -4
+```
+
+Starting at reset, `R3` is 0. The first instruction makes it 1. The trial subtraction checks whether it equals 9. Until it does, the branch returns to the increment. When `R3` reaches 9, the trial becomes zero, the branch falls through, and subtracting `R3` from itself clears it. The last branch returns to the start because that clear operation guarantees `R3 = 0`.
+
+The program's five words are `0x8F01 0xAB09 0x22FE 0xBF03 0x03FC`. Its changing `R3` values are `0, 1, 2, ... , 9, 0, 1, ...`. Each value persists across several instructions. The rollover path takes a different number of cycles from the usual increment path, so the intervals have different lengths.
+
+Try **Rolling digit** in the [ADEL workspace](#practice). Load the example and press **Run**. A decoder like the one in Chapter 4 turns the low four bits of `R3` into a visible digit. Pause at 9 and step forward. Which instruction brings the display back to 00?
+
+So far we've changed a single count each time around a loop. What if the next number depended on the previous two?
+
+## Keep just enough history for Fibonacci
+
+Our programs so far have kept a total or a count. For one more challenge, let's make each answer depend on the two answers before it. The Fibonacci sequence in this example begins with `F1 = 1` and `F2 = 1`. We get each following term by adding the preceding two.
+
+$$1,\;1,\;2,\;3,\;5,\;8,\;13,\;21,\ldots$$
+
+Suppose the last two terms were 5 and 8. We can calculate 13 with one addition. To get 21 next, which old value do we still need? We need to keep 8 and make room for 13.
+
+Use `R1` and `R2` for the pair, starting with 0 and 1. Store each new sum in `R3` so both old values stay available until we finish the addition. That leaves `R0` to count down from the requested term number, `n`.
+
+```text
+remaining = n
+previous = 0
+current = 1
+result = 1
+repeat:
+    remaining = remaining - 1
+    if remaining == 0: finish
+    result = previous + current
+    previous = current
+    current = result
+```
+
+This version assumes `n >= 1`. If `n = 1`, the initialized result is already correct, so the first decrement and zero test finish the program immediately.
+
+### A complete program for the eighth term
+
+```text
+ADDI R0, R0, 8     # Requested index, n = 8
+ADDI R2, R2, 1     # R1 stays at 0 and R2 becomes 1
+ADDI R3, R2, 0     # Copy the initial answer into R3
+SUBI R0, R0, 1    # One fewer term remains
+BEQ R0, 5         # Finish if the requested term is already available
+ADD R3, R1, R2    # Calculate the next term
+ADDI R1, R2, 0    # Move the old current term into R1
+ADDI R2, R3, 0    # Move the new term into R2
+BNE R0, -5        # Return to the countdown
+BEQ R0, 0         # Hold the answer in R3
+```
+
+Adding zero copies a value. For example, `ADDI R1, R2, 0` means `R1 = R2 + 0`. The instruction supplies zero as an immediate constant, so the copy works for any value in `R0`.
+
+The update order matters. Calculate the sum before overwriting either member of the old pair. Then copy the old `R2` to `R1` before replacing `R2` with the new result. If we overwrote `R2` first, the old value needed by the next pair would be lost.
+
+| Address | Instruction | Machine word |
+| ---: | --- | --- |
+| 0 | `ADDI R0, R0, 8` | `0x8008` |
+| 1 | `ADDI R2, R2, 1` | `0x8A01` |
+| 2 | `ADDI R3, R2, 0` | `0x8E00` |
+| 3 | `SUBI R0, R0, 1` | `0xA001` |
+| 4 | `BEQ R0, 5` | `0x0005` |
+| 5 | `ADD R3, R1, R2` | `0x9D02` |
+| 6 | `ADDI R1, R2, 0` | `0x8600` |
+| 7 | `ADDI R2, R3, 0` | `0x8B00` |
+| 8 | `BNE R0, -5` | `0x20FB` |
+| 9 | `BEQ R0, 0` | `0x0000` |
+
+### Follow the pair as it moves
+
+The rows below show initialization and each completed sum-and-copy sequence. The final row shows the terminating zero test.
+
+| Point in the program | R0 | R1 | R2 | R3: result |
+| --- | ---: | ---: | ---: | ---: |
+| Initialization: F1 is available | 8 | 0 | 1 | 1 |
+| F2 is available | 7 | 1 | 1 | 1 |
+| F3 is available | 6 | 1 | 2 | 2 |
+| F4 is available | 5 | 2 | 3 | 3 |
+| F5 is available | 4 | 3 | 5 | 5 |
+| F6 is available | 3 | 5 | 8 | 8 |
+| F7 is available | 2 | 8 | 13 | 13 |
+| F8 is available | 1 | 13 | 21 | 21 |
+| Exit when the countdown reaches zero | 0 | 13 | 21 | 21 |
+
+The result is 21. The program reuses the same three arithmetic and copy instructions to generate each new term. The ALU and register file perform their usual operations.
+
+Finite width still matters. `F11 = 89` fits as a signed positive eight-bit value. `F12 = 144` and `F13 = 233` fit only if we interpret the result as unsigned. `F14 = 377` exceeds even the unsigned range, so the stored answer wraps to 121. The stored result must fit the hardware's available bits, even when the algorithm describes larger mathematical values.
+
+<!-- animate the Fibonacci pair. Use lecture 7, visible slides 23–29. Draw the old pair in `R1` and `R2`, an addition arrow into `R3`, then the two copy arrows on separate instruction steps. Pause before the copies to emphasize that the sum must use the old pair. The program here matches the ten-instruction form on visible slide 28; slide 29's demonstration notes include an extra initialization instruction, which shifts its later addresses.  Caption Storage and update order let a short loop remember just enough history to generate the next Fibonacci number. -->
+
+### Move the Fibonacci pair
+
+Go to the pass where `R1` and `R2` hold 5 and 8. Predict the next pair. Then try term 14 and compare the stored byte with the full value.
+
+```{=html}
+<iframe class="computing-interactive" src="files/loop-algorithms.html?mode=fibonacci" title="Move the Fibonacci pair" loading="lazy"></iframe>
+```
+
+[Open this experiment in a new tab](files/loop-algorithms.html?mode=fibonacci){target="_blank" rel="noopener"}
+
+## Give the program a visible result
+
+At the start of this course we wanted to send 113 with eight lamps. We can finally let the processor set those lamps for us.
+
+An **output interface** can connect the eight bits of `R3` to eight light-emitting diodes (LEDs). A 1 turns the corresponding LED on. The leftmost LED shows bit 7 and the rightmost shows bit 0. We can choose a pattern by writing one number to `R3`.
+
+Which two lights would you expect for 24? Write the number as `0001 1000`. The two 1s are in the middle.
+
+```text
+ANDI R0, R0, 0
+ADDI R3, R0, 24
+hold: BEQ R0, hold
+```
+
+The first instruction clears every bit of `R0`. The second adds 24 to that zero and writes the result to `R3`. The last instruction keeps selecting itself. Since it leaves `R3` alone, the lights stay on.
+
+## Check your knowledge with ADEL {#practice}
+
+Select **Center LEDs** under **Chapter example** and choose **Load example**. Press **Step** twice. Explain the two lights you see before you step a third time. Then try the other three I/O examples below in this same workspace.
+
+To revisit an earlier loop, load **Count to five**, **Multiply**, **Divide**, **Rolling digit** or **Fibonacci**. Compare one press of **Step** with one complete pass in the earlier experiments. How many instructions does your selected loop need per pass?
+
+The chapter keeps a separate browser draft. To keep a copy of an edited program, use **File → Save Assembly** before loading another example.
+
+```{=html}
+<dialog open class="chapter-lab" aria-label="ADEL Processor Simulator">
+  <div class="lab-tools">
+    <strong>ADEL Processor Simulator</strong>
+    <a href="../../adel-simulator.html?course=io" target="_blank" rel="noopener">Open in a new tab</a>
+    <button type="button" hidden>Expand</button>
+  </div>
+  <iframe loading="lazy" src="../../adel-simulator.html?course=io" title="ADEL Processor Simulator" allow="autoplay; fullscreen"></iframe>
+</dialog>
+```
+
+### Make the LEDs change places
+
+Change 24 to 113 in the editor. Use **Reset**, then **Step** twice. Do the lights match the pattern you worked out in Chapter 1? You just sent a number from software to a device.
+
+Now select **Flashing LEDs** and choose **Load example**. The goal is to light the right half of the bank, then the left half. What two numbers should the program write?
+
+| Lights | Bits 7 through 0 | Signed constant |
+| --- | --- | ---: |
+| Four on the right | `0000 1111` | 15 |
+| Four on the left | `1111 0000` | −16 |
+
+The second pattern is `0xF0`. It represents 240 as an unsigned byte. ADEL accepts signed decimal constants, so write `-16` or use the hex pattern `0xF0`. Both give the same eight signals at the LEDs.
+
+```text
+ANDI R0, R0, 0
+again:
+ADDI R3, R0, 15
+ADDI R1, R0, 5
+wait0: SUBI R1, R1, 1
+BNE R1, wait0
+ADDI R3, R0, -16
+ADDI R1, R0, 5
+wait1: SUBI R1, R1, 1
+BNE R1, wait1
+BEQ R0, again
+```
+
+Choose **Run**. While one group stays lit, watch `R1` count down. Each subtraction and branch takes a clock cycle. The five trips through `wait0` keep the processor busy for ten cycles while `R3` holds the pattern. The branch at the bottom sends us back to the first group.
+
+Try changing both counts from 5 to 2, then to 10. Keep the simulation speed fixed. Which change controls the *duration* of a pattern? Which change controls its *shape*?
+
+::: {.callout-tip title="Can you make alternate LEDs flash?" collapse="true"}
+Use `0101 0101` and `1010 1010`. Their signed values are 85 and −86. Change only the two instructions that write to `R3`. To flash every LED together, try −1 and 0.
+:::
+
+### Spell a name with seven segments
+
+Select **Letters** and load the example. ADEL now connects `R3` to one **raw seven-segment digit**. The same output register has a new meaning.
+
+In Chapter 4, a decoder translated a digit into active-low segment signals. Here the program chooses every segment directly, and **1 lights a segment**. Read the bits from left to right as `dp g f e d c b a`, where `dp` is the decimal point.
+
+To draw A, light the top, both sides and the middle. Keep the bottom segment `d` and the decimal point off. The resulting byte is `0111 0111`, or 119.
+
+| Letter | Lit segments | Byte | Write to R3 |
+| --- | --- | --- | ---: |
+| A | a, b, c, e, f, g | `0111 0111` | 119 |
+| d | b, c, d, e, g | `0101 1110` | 94 |
+| E | a, d, e, f, g | `0111 1001` | 121 |
+| L | d, e, f | `0011 1000` | 56 |
+
+The program repeats the same write and delay four times. Press **Run** to read the letters in order. Now change just the first 119 to 127. Which extra segment lights up? Which digit do you see?
+
+### Let someone else choose the digit
+
+So far the sequence has been predictable. Let's give the person at the keyboard a say in what happens next.
+
+Load **Pushbuttons**. The example sets up two devices in **View → I/O configuration → Free play**. Eight momentary pushbuttons supply `R2`, and a two-digit hexadecimal display reads `R3`. Each half of the output byte controls one digit.
+
+We want the first button, `PB0`, to show `01`, the second to show `02`, and so on. A pressed button sets its own input bit. That makes `PB3` worth 8 even though it is the **fourth** button.
+
+| Button held | R2 input | Mask in the program | R3 output | Display |
+| --- | --- | ---: | --- | --- |
+| None | `0000 0000` | | `0000 0000` | 00 |
+| PB0 | `0000 0001` | 1 | `0000 0001` | 01 |
+| PB3 | `0000 1000` | 8 | `0000 0100` | 04 |
+| PB7 | `1000 0000` | −128 | `0000 1000` | 08 |
+
+Find these two lines in the editor.
+
+```text
+ANDI R1, R2, 8
+BNE R1, button3
+```
+
+The mask keeps only bit 3. If `PB3` is down, `R1` becomes 8 and the branch goes to these instructions.
+
+```text
+button3: ADDI R3, R0, 4
+BEQ R0, poll
+```
+
+The first instruction writes 4. The display reads the high four bits as 0 and the low four as 4. Since we keep `R0` at zero, the next instruction always returns to `poll`.
+
+The program tests `PB0` through `PB7` in order and repeats the scan. This repeated check is called **polling**. If you hold two buttons throughout a scan, the lower-numbered one wins because its branch comes first.
+
+Try three experiments in the [ADEL workspace](#practice).
+
+1. With execution paused, hold `PB3`. The input changes immediately. Which instruction must run before the output can change?
+2. Choose **Run** at 60 cycles per second. Hold `PB3` through a scan, then release it. Watch `04` return to `00`.
+3. Find `ADDI R3, R0, 0` just after the last button test. Remove only that line and keep `BEQ R0, poll`. Run again and release the button. Why does the last selection stay on the display?
+
+::: {.callout-note title="Follow the write enable" collapse="true"}
+The pushbuttons supply `R2` even while execution is paused. The display changes when a running instruction writes a new value to `R3`. Removing the write in the no-button path lets `R3` hold its previous value. That's the same storage behavior you explored in Chapter 5.
+:::
+
+You changed how a device responds by deleting a single instruction. The button wiring, display and processor stayed exactly as they were.
+
+
+## How does a line of code reach a circuit?
+
+Count how often the button program tests a bit and branches. Imagine writing those tests by hand every time you wanted to read a keyboard. A higher-level language lets you name values, describe a loop once and reuse it.
+
+Take our multiplication example. You might write the loop like this in Python.
+
+```python
+product = 0
+while multiplier != 0:
+    product = product + multiplicand
+    multiplier = multiplier - 1
+```
+
+Focus on `product = product + multiplicand`. If we assign `product` to `R2` and `multiplicand` to `R0`, which ADEL instruction can do that job?
+
+A **compiler** makes choices like these for a processor it supports. It selects instructions, assigns storage and builds the paths through a program. An assembler can encode the instructions. Some compilers produce machine code directly.
+
+Here is a translation we can work out by hand.
+
+| Level | A piece of our multiplication example | What it expresses |
+| --- | --- | --- |
+| High-level operation | `product = product + multiplicand` | Update a named program value. |
+| Assembly instruction | `ADD R2, R2, R0` | Use specific architectural registers and an available operation. |
+| Machine word | `0x9A00` | Supply the bit fields `1 00 1 10 10 00000000`. |
+| Circuit behavior | Read R2 and R0, select addition, enable R2's write | Form a sum and store it at the clock edge. |
+
+Compare this instruction with the scoreboard's `ADD R1, R1, R2`. Both select the adder. The register fields in `0x9A00` route different values through it and send the answer to `R2`.
+
+ADEL's assembler accepts assembly language. The Python example illustrates what the loop means. Running Python itself requires additional software. A common Python implementation translates source into bytecode, then an interpreter executes that bytecode. The interpreter runs on a processor using that processor's own machine instructions.
+
+### The same program can outlive one circuit design
+
+Suppose we improve the adder from Chapter 3 so that its carries settle faster. Would we need to rewrite the multiplication loop?
+
+As long as `ADD` still reads the specified registers and writes the same eight result bits, the program can use the new adder. That's a benefit of defining the ISA. Hardware designers can improve the circuit while programmers keep using the instructions they know.
+
+<!-- the hardware/software ladder. Adapt lecture 7, visible slides 30–33. Show the multiplication source line, `ADD R2, R2, R0`, `0x9A00`, and the highlighted ADD datapath as four aligned levels. Label the source-to-assembly arrow as a translation worked out by hand for this teaching ISA. A second diagram can place applications above language tools/runtime, the ISA at the interface, and processor/storage/I/O hardware below.  Caption The same computation can be described as an algorithm, an instruction, a bit pattern, and a sequence of circuit events. -->
+
+## More possibilities from the same little machine
+
+For `15 × 7`, we added 15 seven times. If we exchanged the operands, we'd have to add 7 fifteen times. The result stays the same. The work changes.
+
+Would you spend extra gates on a dedicated multiplier? Would you change the program to count down from the smaller operand? Questions like these connect algorithm design to computer architecture.
+
+::: {.callout-tip title="Try a small change"}
+
+1. Trace the multiplication program with a multiplier of zero. Which instruction skips the loop?
+2. Change the division example to 16 divided by 5. Verify both the quotient and the remainder.
+3. Trace the Fibonacci program for `n = 1` and `n = 2`. Why is the initial value in `R3` necessary?
+
+:::
+
+::: {.callout-note title="Compare your answers" collapse="true"}
+
+1. The multiplication's first `BEQ`, at address 2, jumps to the final self-loop at address 6. `R2` stays at its reset value of zero, which is the product we want.
+2. Since `16 = 3 × 5 + 1`, the quotient is 3 and the remainder is 1. The final trial subtraction is `1 - 5 = -4`, so the exit test succeeds.
+3. Both Fibonacci cases give 1. For `n = 1`, the countdown reaches zero before any sum is performed, so the initialized `R3 = 1` supplies the answer. For `n = 2`, one sum of the initial pair, `0 + 1`, produces the same answer before the next countdown reaches zero.
+
+:::
+
+A button press gave us 8, our program wrote 4, and the display showed 04. The input device, the program and the output device each contributed a different part of the result.
+
+In [Chapter 8](08-computer-systems.qmd), we'll follow that chain through a complete computer. What happens between a key press and a letter appearing on a screen?
+
+::: {.vcc-nextprev}
+[← 6. Building a Processor](06-building-a-processor.qmd){.vcc-prev}
+[8. Computer Systems →](08-computer-systems.qmd){.vcc-next}
+:::
+
+```{=html}
+<script src="files/interactive-embeds.js"></script>
+```
