@@ -4138,7 +4138,7 @@ function bindEncodingInteractions(container) {
       <h3>Panel layout</h3>
       <dl class="help-controls">
         <dt>Reorganize panels</dt><dd>Place Assembly and Machine state above Pipeline execution and the timeline. On a wide screen, Assembly and Machine state share the top row. Select the control again to restore the previous arrangement.</dd>
-        <dt>Resize panels</dt><dd>Drag a vertical divider to change panel widths. Drag a horizontal divider to change heights. For keyboard control, focus a divider and use the arrow keys.</dd>
+        <dt>Resize panels</dt><dd>Drag a vertical divider to change panel widths. Drag a horizontal divider to change heights. The lowest divider moves the bottom panel without changing its height. For keyboard control, focus a divider and use the arrow keys.</dd>
       </dl>
     </div>
   </dialog>
@@ -4256,6 +4256,7 @@ function bindEncodingInteractions(container) {
     'execution-panel': 430, 'assembly-panel': 320, 'timeline-panel': 235,
     'state-panel': 225
   };
+  const maxHeight = 5000;
   const storageKey = 'eee153.rv32i.pipeline.panel-sizes.v1';
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -4275,7 +4276,7 @@ function bindEncodingInteractions(container) {
       try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch { /* Keep sizes in memory. */ }
     }
 
-    function separator(orientation, before, after) {
+    function separator(orientation, before, after, fixedBelow = false) {
       const handle = document.createElement('div');
       handle.className = 'panel-divider';
       handle.setAttribute('role', 'separator');
@@ -4285,27 +4286,35 @@ function bindEncodingInteractions(container) {
       const afterName = after.map(id => names[id]).join(' and ');
       const horizontal = orientation === 'horizontal';
       const action = horizontal ? 'heights' : 'widths';
-      const label = 'Resize ' + beforeName + ' and ' + afterName + ' panel ' + action;
+      const label = fixedBelow
+        ? 'Resize ' + beforeName + ' and move ' + afterName
+        : 'Resize ' + beforeName + ' and ' + afterName + ' panel ' + action;
       handle.setAttribute('aria-label', label);
       handle.setAttribute('aria-controls', before.concat(after).join(' '));
       handle.title = label + (horizontal ? ' · Drag or use ↑ and ↓' : ' · Drag or use ← and →');
       return handle;
     }
 
+    function setRowHeight(group, height) {
+      sizes[group.key] = Math.round(height);
+      group.row.style.height = sizes[group.key] + 'px';
+    }
+
     function heightControl(above, below) {
-      const handle = separator('horizontal', above.ids, below.ids);
+      const handle = separator('horizontal', above.ids, below.ids, below.fixedHeight);
       dividers.set(handle, {
         vertical: false,
         measure() {
           const value = above.row.getBoundingClientRect().height;
+          if (below.fixedHeight) return { value, min: above.minimum, max: maxHeight, scale: 1 };
           const total = value + below.row.getBoundingClientRect().height;
-          return { value, min: above.minimum, max: total - below.minimum, total, scale: 1 };
+          const min = Math.max(above.minimum, total - maxHeight);
+          const max = Math.min(maxHeight, total - below.minimum);
+          return { value, min, max, total, scale: 1 };
         },
         apply(value, bounds) {
-          for (const [group, height] of [[above, value], [below, bounds.total - value]]) {
-            sizes[group.key] = Math.round(height);
-            group.row.style.height = sizes[group.key] + 'px';
-          }
+          setRowHeight(above, value);
+          if (!below.fixedHeight) setRowHeight(below, bounds.total - value);
         }
       });
       return handle;
@@ -4351,17 +4360,21 @@ function bindEncodingInteractions(container) {
       }
     }
 
-    function buildRow(ids) {
+    function buildRow(ids, index, rows) {
       const row = document.createElement('div');
+      const fixedHeight = index === rows.length - 1;
       // Reserve room for the scaled schematic even when the legend wraps and
       // the event panel and metrics occupy their taller mobile layout.
       const diagramMinimum = mode === 'datapath' && ids.includes('execution-panel') ? 640 : 0;
-      const group = { ids, row, key: ids.join(' '), minimum: Math.max(diagramMinimum, ...ids.map(id => minHeight[id])) };
+      const group = { ids, row, fixedHeight, key: ids.join(' '), minimum: Math.max(diagramMinimum, ...ids.map(id => minHeight[id])) };
       row.className = 'panel-row';
       row.dataset.panels = group.key;
       row.style.minHeight = group.minimum + 'px';
       const height = sizes[group.key];
-      if (Number.isFinite(height) && height >= group.minimum && height <= 5000) row.style.height = height + 'px';
+      // Let CSS size the last row even if a previous version saved it compressed.
+      if (!fixedHeight && Number.isFinite(height) && height >= group.minimum && height <= maxHeight) {
+        row.style.height = height + 'px';
+      }
       row.append(cards[ids[0]]);
       if (ids.length === 2) {
         row.classList.add('paired-panels');
