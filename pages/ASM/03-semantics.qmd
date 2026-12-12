@@ -4,8 +4,11 @@ format:
   html:
     toc: true
     toc-depth: 3
+    include-in-header: asm-frames.html
 ---
 The proposal has five rules built around one idea: **boxes determine control activity; declarations determine hardware timing.** The active path selects the assignments. Each variable's declaration determines whether its value responds during the current cycle or is stored at the next clock edge.
+
+Each interactive chart runs in [ASM SimulatEEE](asm-simulateee.qmd). Enter a value in **Input Variables** to change an input. Use `0` or `1` for a one-bit input. **Step** advances one clock edge, **Back** restores the previous step, and **Reset** restores the initial state and register values. The inputs keep their current values. Open **LOG** to review the steps.
 
 ## 3.1 Variable declarations {#declarations-and-assignment}
 
@@ -17,7 +20,7 @@ input Flag
 input N[7:0]
 
 // combinational variables with default values
-combinational out_bit default 0
+combinational outBit default 0
 combinational done    default 0
 
 // registered variables with reset values
@@ -28,34 +31,46 @@ register B[7:0] reset 0
 reset_state S0       
 ```
 
-An **input** is a signal supplied from outside the system. The ASM reads it but does not assign to it. It is available to combinational logic as a live value: the user or external circuit may change it during execution, independently of the clock or state transitions. Such a change can affect decisions and combinational outputs while the ASM remains in the same state. It changes a register's stored value only through an assignment captured at a clock edge.
+An **input** is a signal that an external source supplies to the system. The ASM reads its value. The source can change an input at any time, including between clock edges. This change can affect decisions and combinational outputs while the ASM remains in the same state. A register captures a selected input value at the active clock edge.
 
-A **combinational variable** represents logic that responds during the current cycle and has a declared default. An active assignment determines its value after some logic propagation delay. **Without an active assignment, it takes its default value.** A combinational variable *cannot* hold a value since it is not a memory element. It is preferable that the number of bits in a combinational variable be explicitly declared, so that the simulator can check for overflow and the designer can plan the datapath width.  More details about the timing of combinational variables are in [§3.4](03-semantics.qmd#timing-of-combinational-variables).
+A **combinational variable** represents logic that responds during the current cycle. An active assignment determines its value after some logic propagation delay. **Without an active assignment, it takes its declared default value.** Specifying its width helps the simulator check for overflow and the designer plan the datapath. See [§3.4](03-semantics.qmd#timing-of-combinational-variables) for details.
 
 A **registered variable** represents storage and has a declared reset value. An active assignment prepares its next value; the register captures that value at the next active clock edge. **Without an active assignment, it holds its current value.** Just like the combinational variables, it is preferable that the number of bits of registers be explicitly declared for hardware translation purposes. More details about the timing of registered variables are in and [§3.5](03-semantics.qmd#timing-of-registered-variables).
 
-The **reset state is the initial state**. ASM execution always starts there with all registered variables at their reset values, and resetting returns the machine to that same starting point. Combinational variables are then evaluated from the initial state, the register values, and the current inputs. An assignment active in the initial state can therefore override a combinational default after some logic propagation delay. The reset state is also the only state that can be reached from a reset signal. The reset signal is not an input; it is a control signal that forces the machine to return to the reset state and restore all registers to their reset values. The reset functionality is highlighted again in [   §3.3](03-semantics.qmd#assignment-rules) and [§3.5](03-semantics.qmd#timing-of-registered-variables).
+The **reset state is the initial state**. ASM execution starts in this state with all registers at their reset values. The reset control returns the machine to this starting condition. Combinational logic then evaluates the active path using the initial state, register values, and current inputs. An active assignment can override a combinational default after some logic propagation delay. See [§3.3](03-semantics.qmd#assignment-rules) and [§3.5](03-semantics.qmd#timing-of-registered-variables) for examples.
 
 The motivation for explicit declarations is to avoid interpreting hardware timing at the syntax level. Once the destination's type is declared, either of these consistently defined assignment styles can express the same operation:
 
 ```text
 input Flag
 register A[7:0] reset 0
-combinational out_bit default 0
+combinational outBit default 0
 
 // alternative 1
-A ← A + 1       out_bit ← Flag
+A ← A + 1       outBit ← Flag
 // alternative 2
-A = A + 1       out_bit = Flag
+A = A + 1       outBit = Flag
 ```
 
-Both forms prepare a clocked update for `A` and a current-cycle response for `out_bit`, since the former is a registered variable and the latter is combinational. The declaration also applies wherever the assignment appears: a register in a conditional box remains registered, and a combinational variable in a state box remains combinational. Moving an assignment may change when it is active, but does not change its timing class.
+Both forms prepare a clocked update for `A` and a current-cycle response for `outBit`. The declaration of each destination determines its timing wherever the assignment appears. Moving an assignment to a different box can change the conditions that activate it.
 
-![Variable declarations and their timing behavior.](images/3.1_variables.gif){#fig-asm-declarations width=60%}
+::: {#fig-asm-declarations .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/declarations.html" title="Variable declarations in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Set `Flag` to 1 in `S0` and watch `outBit`. Select **Step** to see when `A` changes and why `outBit` returns to 0.
+
+:::
 
 ::: {.callout-note title="Declarations and assignment. Click me for more info." collapse="true"}
 
-`Flag` is an input, `A` is a register, and `out_bit` is combinational. At initial state `S0`, `A` is initialized to 0 (reset value) and `out_bit` reflects what `Flag` is. While in `S0`, changing the value of `Flag` before a clock edge causes `out_bit` to update immediately, while `A` holds its previous value until the next edge. Clicking `Step` creates that clock edge and transitions the ASM into state `S1`; `A` is updated during that same step due to registered behavior. Since `out_bit` is not assigned in `S1`, it takes its default value. More information about the timing of combinational and registered variables is in [§3.4](03-semantics.qmd#timing-of-combinational-variables) and [§3.5](03-semantics.qmd#timing-of-registered-variables).
+In `S0`, register `A` starts at its reset value of 0. The combinational output `outBit` follows `Flag` after some logic propagation delay. Selecting **Step** advances the machine to `S1` and updates `A` on the same edge. In `S1`, `outBit` returns to its default because the assignment is inactive. See [§3.4](03-semantics.qmd#timing-of-combinational-variables) and [§3.5](03-semantics.qmd#timing-of-registered-variables) for details.
 
 :::
 
@@ -71,7 +86,7 @@ An ASM chart uses three kinds of boxes, connected by arrows:
 | **Decision box** | A diamond containing a condition, with branches labelled true/false or 1/0. | Selects the outgoing path according to the condition's current value. It introduces no new state or clock step. |
 | **Conditional box** | A rounded box containing one or more assignments. Also called a conditional-output box. | Groups assignments active when the current path reaches that box, then continues along one outgoing path. Each destination retains its declared timing. The box introduces no new state or clock step. |
 
-**Arrows** show which boxes are connected and which path can be followed. They are flowchart connections, not individual circuit wires. A start/reset marker identifies the initial state. The word *conditional* means that the box is active when its path is selected; it does not require a decision box immediately before it.
+**Arrows** connect boxes and show the paths that execution can follow. A start or reset marker identifies the initial state. A *conditional* box is active whenever the ASM selects its path. It can follow a state box, a decision box, or another conditional box.
 
 ![ASM block types: state box (blue), decision box (yellow), conditional box (purple).](images/3.2_blocks.png){#fig-asm-elements width=30%}
 
@@ -83,7 +98,7 @@ The top rectangle is a state box. The diamond in the middle is a decision box. T
 
 :::
 
-**The timing behavior of the ASM depends on the declared types of the variables, not on the box type.** A state box may contain both registered and combinational assignments. A conditional box may also contain both kinds of assignments. A decision box does not contain assignments, but it can select between paths that lead to different kinds of assignments.
+**The declared type of each variable determines its timing.** State boxes and conditional boxes can both contain registered and combinational assignments. A decision box selects the path that activates those assignments.
 
 ### Following the active path
 
@@ -132,24 +147,48 @@ This equivalence requires the same expressions, activation conditions, and state
 ![Condensing the ASM layout requires careful consideration of activation conditions and state boundaries.](images/3.2_chain_wrong.png){#fig-asm-wrong-grouping width=90%}
 
 ::: {.callout-note title="Conditional box merging on different paths. Click me for more info." collapse="true"}
-The left layout shows two conditional boxes that are reached only if the decision box is true. The middle layout shows them combined into one box, which is still valid since the activation conditions are the same. The right layout attempts to combine them inside the state box, but this is invalid because the assignments in the conditional boxes are dependent on the decision. The combined assignment inside the state box would be active whenever S0 is active, regardless of the decision, which is not the intended behavior.
+In the left layout, the true branch activates both conditional boxes. The middle layout combines their assignments in one box on that branch. The right layout moves the assignments into the state box. This changes the behavior because the assignments now run whenever `S0` is active, including when the decision is false.
 :::
 
 ### The values used by decisions
 
-**Decisions read currently visible values.** For a register, this is its stored output, not the candidate value at its input. For an input or combinational variable, it is the current signal value after some logic propagation delay. If `B` stores 1 and the active path contains `B = B - 1`, a decision testing `B == 1` still sees 1 during that cycle. Preparing 0 for the next edge does not yet change the register output.
+**Decisions read currently visible values.** For a register, the decision reads the stored output `Q`. For an input or combinational variable, it reads the signal after some logic propagation delay. Suppose `B` stores 1 and the active path contains `B = B - 1`. The decision `B == 1` still sees 1 while the decrementer prepares 0 for the next edge.
 
-![Decision boxes see the current value of a register, not what the next value would be.](images/3.2_decision1.gif){#fig-asm-visible-values width=80%}
+::: {#fig-asm-visible-values .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/decision.html" title="Reading the current value of B in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Follow the highlighted branch before stepping. Does the machine enter `S1` or `S2` when the edge changes `B` from 1 to 0?
+
+:::
 
 The active path can change during a cycle if an input to a decision changes. Combinational assignments then respond to the newly selected path, while registered assignments prepare new candidates for capture at the edge. More details regarding the timing intricacies of combinational and registered assignments are discussed in [§3.4](03-semantics.qmd#timing-of-combinational-variables) and [§3.5](03-semantics.qmd#timing-of-registered-variables).
 
-![One conditional box can select both a combinational response and a register update.](images/3.2_decision2.gif){#fig-asm-active-path width=80%}
+::: {#fig-asm-active-path .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/active-path.html" title="An input changes the active path in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Set `Flag` to 1. Compare `outBit` and `B` before and after **Step**. Reset and try the other branch.
+
+:::
 
 ::: {.callout-note title="An input changes the active path. Click me for more info." collapse="true"}
 
-In this example, B is declared as a **register** with a reset value of 5, and out_bit is declared as **combinational.** with a default value of 0. Changing `Flag` can redirect the active path during a clock period. The combinational output responds within the cycle; the register captures its selected next value at the active edge. Two assignments in the same conditional box therefore have different timing because their destinations have different declared types.
+Register `B` has a reset value of 5. The combinational output `outBit` has a default value of 0. Changing `Flag` can redirect the active path during a clock period. The same conditional box selects the current value of `outBit` and the next value of `B`.
 
-When `Flag` changes to 1, the active path selects the true branch, and `out_bit` is set to 1 after some logic propagation delay. The register `B` prepares its next value of 0, but it does not change its stored output until the next clock edge. When the clock edge occurs, the current state becomes `S2`, `B` captures the new value of 0, and `out_bit` goes back to its default value of 0 since it is combinational and is not explicitly assigned in state `S2`.
+When `Flag` changes to 1, the active path selects the true branch, and `outBit` is set to 1 after some logic propagation delay. The register `B` prepares its next value of 0, but it does not change its stored output until the next clock edge. When the clock edge occurs, the current state becomes `S2`, `B` captures the new value of 0, and `outBit` goes back to its default value of 0 since it is combinational and is not explicitly assigned in state `S2`.
 
 More details regarding the timing intricacies of combinational and registered assignments are discussed in [§3.4](03-semantics.qmd#timing-of-combinational-variables) and [§3.5](03-semantics.qmd#timing-of-registered-variables).
 
@@ -167,7 +206,19 @@ More details regarding the timing intricacies of combinational and registered as
 
 **Hold, default, and reset serve different purposes.** Hold preserves storage, a default completes the combinational definition, and reset establishes the stored starting values.
 
-![Highlighting reset, hold, and default behaviors.](images/3.5_last.gif){#fig-asm-hold-default-reset width=60%}
+::: {#fig-asm-hold-default-reset .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/hold.html" title="Hold, default and reset in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Step twice to return to `S0`. Compare the stored `A` with the live `done` signal, then select **Reset**.
+
+:::
 
 ::: {.callout-note title="Hold, default, and reset" collapse="true"}
 
@@ -189,7 +240,7 @@ State S0:
     Next state S1
 ```
 
-Both assignments would select a value for `B` on the same path. Written order does not choose a winner. Express the alternatives through the decision structure instead:
+Both assignments would select a value for `B` on the same path. Use a decision to select one of the two assignments.
 
 ```text
 State S0:
@@ -216,7 +267,7 @@ The figure on the right shows a valid ASM with mutually exclusive assignments to
 
 **This is a common mistake when converting a sequential algorithm into an ASM. This is also common for those just starting out with digital systems design.** 
 
-Always remember that we are describing hardware behavior, not software execution. A register or combinational variable cannot be assigned two different values at the same time. The ASM must be designed to ensure that each destination has at most one assignment on the active path during any given ASM step. 
+Each hardware destination needs a single value on the selected path. Give each destination at most one active assignment per ASM step.
 
 **Ensure that all assignments to a destination are mutually exclusive on the active path.**
 
@@ -239,9 +290,21 @@ State WAIT:
     next state WAIT
 ```
 
-If `ready` and `grant` are **both combinational**, `ready` is always set to 1 since we never leave the `WAIT` state. Even if `ready` has a default value of 0, the explicit assignment to 1 while in the `WAIT` state overrides the default. `grant` will only be set to 1 when `request` is 1, and goes back to its default value of 0 when `request` is 0. The default gives the signal a defined value on the inactive branch; it does not retain the previous 1 as **a combinational variable is not a memory element**.
+With **both outputs declared combinational**, the assignment in `WAIT` keeps `ready` at 1. When `request` is 1, the conditional assignment drives `grant` to 1. When `request` returns to 0, `grant` returns to its default of 0 after some logic propagation delay.
 
-![Example timing assuming all variables are combinational.](images/3.2_combi_vars.gif){#fig-combinational-timing width=70%}
+::: {#fig-combinational-timing .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/combinational.html" title="Combinational grant and ready in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Change `request` from 0 to 1 and back to 0 before stepping. Watch `grant` follow the input while `ready` stays high.
+
+:::
 
 ### Combinational dependencies must be acyclic
 A signal must not feed back into itself through only combinational assignments or decisions. Consider:
@@ -273,9 +336,21 @@ Feedback through a **register** (see the next section) is permitted. In `count =
 
 An active assignment to a registered destination prepares a candidate next value. During ordinary execution, its stored output remains unchanged until the active clock edge, when it captures the selected candidate. Without an active assignment, it holds its current value.
 
-Consider the previous example from [§3.4](03-semantics.qmd#timing-of-combinational-variables) but with both variables declared as **registered** instead of combinational. If `ready` is **registered**, it will initially have its reset value of 0 and be set to 1 at the next clock edge and remain 1 until reset. If `grant` is **registered**, it will also have its initial reset value of 0 and be set to 1 at the next clock edge when `request` is 1, and remain 1 until reset. 
+Consider the chart from [§3.4](03-semantics.qmd#timing-of-combinational-variables) with both outputs declared as **registers**. Both start at 0. The first clock edge sets `ready` to 1. The first edge with `request = 1` sets `grant` to 1. Each register then holds 1 until reset.
 
-![Example timing assuming all variables are registered.](images/3.2_reg_vars.gif){#fig-registered-timing width=70%}
+::: {#fig-registered-timing .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/registered.html" title="Registered grant and ready in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Raise `request`, step once, then lower `request`. Step again and check which values the registers hold.
+
+:::
 
 Consider another example of a registered variable that counts up when enabled:
 
@@ -292,7 +367,19 @@ State RUN:
 
 During `RUN`, an adder forms `count + 1`. When `enable` is 1, the sum is selected as the next value; otherwise the register holds its current value. The visible count changes only after an active edge at which the increment is selected. Changes in `enable` before the edge can change the candidate next value, but do not change the stored output. 
 
-![The register captures an increment only when enable is active at the clock edge.](images/3.4_count.gif){#fig-asm-register-enable width=70%}
+::: {#fig-asm-register-enable .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/enable.html" title="Counting with an enable input in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Step with `enable` high, then step with it low. Try a pulse that ends before the next edge.
+
+:::
 
 ### All register updates within an ASM step occur concurrently
 Expressions read the current register outputs, and every register captures its selected next value together at the edge. For example, with `A` and `B` declared as 8-bit registers, these assignments swap their values:
@@ -315,7 +402,23 @@ State SWAP:
 
 If `A = 3` and `B = 9` before the edge, both versions compute `A_next = 9` and `B_next = 3`. At the edge, both produce `A = 9, B = 3`. Neither assignment overwrites a value needed by the other during the cycle.
 
-![Reversing the assignment order produces the same concurrent register swap.](images/3.4_concurrent.gif){#fig-asm-concurrency width=60%}
+::: {#fig-asm-concurrency .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+  <label>First assignment <select onchange="this.closest('div').nextElementSibling.querySelector('iframe').src=this.value">
+    <option value="files/embeds/swap.html">A = B</option>
+    <option value="files/embeds/swap-reversed.html">B = A</option>
+  </select></label>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/swap.html" title="Concurrent register swap in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
+
+Select **Step**, then change **First assignment** above the chart and step again. Both orders start with `A = 3` and `B = 9`.
+
+:::
 
 This order independence applies to assignments selected in the same ASM step. Putting an assignment in a later state changes which stored values it reads, as shown in [Why Timing Matters](01-timing.qmd).
 

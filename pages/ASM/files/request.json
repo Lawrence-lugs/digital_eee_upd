@@ -4,8 +4,8 @@
     {
       "id": "b162",
       "type": "state",
-      "x": 171.67423083274429,
-      "y": -141.05757530989243,
+      "x": 160,
+      "y": -140,
       "w": 140,
       "h": 70,
       "name": "IDLE",
@@ -14,8 +14,8 @@
     {
       "id": "b163",
       "type": "decision",
-      "x": 177.9025127277883,
-      "y": -46.118999158427926,
+      "x": 166.76352331364825,
+      "y": -18.748994816600998,
       "w": 130,
       "h": 84,
       "name": "D0",
@@ -24,8 +24,8 @@
     {
       "id": "b164",
       "type": "output",
-      "x": 168.4477623431028,
-      "y": 69.79468804094802,
+      "x": 160,
+      "y": 210,
       "w": 140,
       "h": 52,
       "name": "C0",
@@ -34,8 +34,8 @@
     {
       "id": "b165",
       "type": "state",
-      "x": 169.25012906150886,
-      "y": 152.0492750716636,
+      "x": 510,
+      "y": 200,
       "w": 140,
       "h": 70,
       "name": "RUN",
@@ -44,8 +44,8 @@
     {
       "id": "b169",
       "type": "decision",
-      "x": 352.07830523889317,
-      "y": -136.05666686804406,
+      "x": 352,
+      "y": -136,
       "w": 130,
       "h": 84,
       "name": "D1",
@@ -54,8 +54,8 @@
     {
       "id": "b171",
       "type": "decision",
-      "x": 349.75162378918225,
-      "y": 5.788956607946602,
+      "x": 352,
+      "y": -8,
       "w": 130,
       "h": 84,
       "name": "D2",
@@ -64,8 +64,8 @@
     {
       "id": "b172",
       "type": "output",
-      "x": 343.3066086935554,
-      "y": 156.9358082354966,
+      "x": 347,
+      "y": 114,
       "w": 140,
       "h": 52,
       "name": "C1",
@@ -78,150 +78,155 @@
       "from": "b163",
       "to": "b164",
       "label": "true",
-      "mx": 241.52840206839846,
-      "my": 59.269970018288404,
+      "mx": 232.1746363890766,
+      "my": 132.84657408351882,
       "loopOff": null,
-      "startAngle": 1.5812126167258658,
-      "endAngle": -1.4464413322481362
+      "startAngle": null,
+      "endAngle": null
     },
     {
       "id": "c167",
       "from": "b163",
       "to": "b162",
       "label": "false",
-      "mx": 135.98850349533504,
-      "my": -29.57471564234541,
+      "mx": 154.74124777391887,
+      "my": -38.56579900473628,
       "loopOff": null,
-      "startAngle": 3.0944577797762927,
-      "endAngle": 2.8198420991931514
+      "startAngle": 3.14,
+      "endAngle": 2.3
     },
     {
       "id": "c168",
       "from": "b164",
       "to": "b165",
       "label": "",
-      "mx": null,
-      "my": null,
+      "mx": 425,
+      "my": 280,
       "loopOff": null,
-      "startAngle": null,
-      "endAngle": -1.623425110887551
+      "startAngle": 0.2,
+      "endAngle": 2.8
     },
     {
       "id": "c180",
       "from": "b162",
       "to": "b163",
       "label": "",
-      "mx": null,
-      "my": null,
+      "mx": 231.512812554759,
+      "my": -41.21309434200663,
       "loopOff": null,
       "startAngle": null,
-      "endAngle": -1.5983334892719094
+      "endAngle": null
     },
     {
       "id": "c181",
       "from": "b172",
       "to": "b165",
       "label": "",
-      "mx": null,
-      "my": null,
+      "mx": 530,
+      "my": 142,
       "loopOff": null,
       "startAngle": null,
-      "endAngle": -0.013323950164031212
+      "endAngle": null
     },
     {
       "id": "c185",
       "from": "b171",
       "to": "b172",
       "label": "true",
-      "mx": null,
-      "my": null,
+      "mx": 417,
+      "my": 103,
       "loopOff": null,
       "startAngle": null,
-      "endAngle": -1.576875034964987
+      "endAngle": null
     },
     {
       "id": "c186",
       "from": "b171",
       "to": "b165",
       "label": "false",
-      "mx": 354.9967579695788,
-      "my": 125.53697458383382,
+      "mx": 563,
+      "my": 40,
       "loopOff": null,
       "startAngle": null,
-      "endAngle": -0.3550055433547309
+      "endAngle": null
     },
     {
       "id": "c187",
       "from": "b169",
       "to": "b162",
       "label": "true",
-      "mx": 334.67513946141685,
-      "my": -94.87442615853845,
+      "mx": 328,
+      "my": -99,
       "loopOff": null,
-      "startAngle": -3.1410381418336155,
-      "endAngle": 0.1762537998298965
+      "startAngle": null,
+      "endAngle": null
     },
     {
       "id": "c188",
       "from": "b169",
       "to": "b171",
       "label": "false",
-      "mx": null,
-      "my": null,
+      "mx": 417,
+      "my": -24,
       "loopOff": null,
       "startAngle": null,
-      "endAngle": -1.5272869135454517
+      "endAngle": null
     },
     {
       "id": "c189",
       "from": "b165",
       "to": "b169",
       "label": "",
-      "mx": 628.5570071179133,
-      "my": 291.6271258524655,
+      "mx": 648,
+      "my": -95,
       "loopOff": null,
-      "startAngle": 0.5829520638201646,
-      "endAngle": 0.3841625416053672
+      "startAngle": -1.5,
+      "endAngle": 0
     }
   ],
   "startBlockId": "b162",
   "userVars": {
-    "start": 1,
-    "stop": 1,
-    "request": 0
+    "start": 0,
+    "request": 0,
+    "stop": 0
   },
   "combDefaults": {
-    "result": 0,
-    "done": 0,
+    "accepted": 0,
     "ready": 0
   },
   "forcedRegisters": [
     "count"
   ],
   "forcedCombinational": [
-    "ready"
+    "ready",
+    "accepted"
   ],
   "signedVars": [],
   "regInitValues": {
-    "a": 0,
-    "result": 0,
     "count": 0
   },
   "varBits": {
     "start": 1,
     "stop": 1,
-    "request": 1
+    "request": 1,
+    "ready": 1,
+    "accepted": 1
   },
   "varBitDefault": 8,
   "varOrder": [
+    "start",
+    "request",
+    "stop",
     "count",
-    "ready"
+    "ready",
+    "accepted"
   ],
   "simDisplayBase": "dec",
+  "runCycleLimit": 600,
   "idCounter": 190,
   "view": {
-    "x": 7.575247514334315,
-    "y": -170.30025146668825,
-    "scale": 2.558851303064994
+    "x": 25.68560008198937,
+    "y": -284.1024415365611,
+    "scale": 1.5109761059468483
   }
 }

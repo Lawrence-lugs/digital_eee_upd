@@ -7,7 +7,7 @@ format:
     toc: false
 ---
 
-We built **ASM SimulatEEE** around this interpretation so that the rules can be experienced as behavior rather than memorized as prose. The editor uses the familiar state, decision, and conditional-output blocks. A design can then be reset, stepped one clock at a time, or run continuously. The variables panel and execution log expose what the machine is doing as the clock advances.
+We built **ASM SimulatEEE** so students can test each timing rule by changing inputs and stepping through a chart. The editor uses the familiar state, decision, and conditional-output blocks. A design can then be reset, stepped one clock at a time, or run continuously. The variables panel and execution log expose what the machine is doing as the clock advances.
 
 [Open ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html){.btn .btn-primary .btn-lg target="_blank"}
 

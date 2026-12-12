@@ -51,6 +51,7 @@ project:
     - cp static_apps/ac_motor_simulator.html _site/
     - cp -r static_apps/ripes _site/
   resources:
+    - "pages/ASM/files/embeds/*.html"
     - "googleba81d2991a90411e.html"
     - "static_apps/snapshots/*.jpg"
     - "static_apps/snapshots/*.png"
@@ -68,6 +69,8 @@ website:
         text: Home
       - text: Crash Courses
         menu:
+          - href: pages/ASM/index.qmd
+            text: Algorithmic State Machines
           - href: pages/verilogCrashCourse/index.qmd
             text: Verilog Crash Course
       - href: verilog
@@ -201,21 +204,21 @@ website:
         - href: pages/introEEEComputing/index.qmd
           text: Overview
         - href: pages/introEEEComputing/01-number-systems.qmd
-          text: "0: Number Systems"
+          text: "1. Number Systems"
         - href: pages/introEEEComputing/02-logic-and-boolean-algebra.qmd
-          text: "1: Logic and Boolean Algebra"
+          text: "2. Logic and Boolean Algebra"
         - href: pages/introEEEComputing/03-binary-arithmetic.qmd
-          text: "2: Binary Arithmetic"
+          text: "3. Binary Arithmetic"
         - href: pages/introEEEComputing/04-routing-and-logic-blocks.qmd
-          text: "3: Routing and Logic Blocks"
+          text: "4. Routing and Logic Blocks"
         - href: pages/introEEEComputing/05-memory-and-registers.qmd
-          text: "4: Memory and Registers"
+          text: "5. Memory and Registers"
         - href: pages/introEEEComputing/06-building-a-processor.qmd
-          text: "5: Building a Processor"
+          text: "6. Building a Processor"
         - href: pages/introEEEComputing/07-programs-and-algorithms.qmd
-          text: "6: Programs and Algorithms"
+          text: "7. Programs, Algorithms, and I/O"
         - href: pages/introEEEComputing/08-computer-systems.qmd
-          text: "7: Computer Systems"
+          text: "8. Computer Systems"
     - id: digital-design-crash-course
       title: "Digital Design Crash Course"
       style: floating

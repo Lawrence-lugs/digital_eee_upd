@@ -1865,6 +1865,45 @@ body[data-theme="dark"] .protocol-reference-dialog{--protocol-ink:#d6e0ec;--prot
 .io-shift-pin small{font-size:10px;color:#c3d9cb}
 
 </style>
+<style>
+.chapter-programs {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:9px}
+.chapter-programs label {font-weight:650;font-size:14px}
+.chapter-programs select {max-width:100%}
+.chapter-programs button {color:white;background:#811f39}
+.chapter-lab header,.chapter-lab #panelHeightResizer,.chapter-lab .panel-resizer,
+.chapter-lab #about-button,.chapter-lab #statePanel .panel-head {display:none}
+.chapter-lab #app {padding:10px;max-width:1200px}
+.chapter-lab .menu-bar {top:0;margin-bottom:8px;padding:4px;gap:4px}
+.chapter-lab .menu-bar :is(.execution-controls button, .app-menu>summary) {padding:7px;font-size:14px;min-height:36px;min-width:0}
+.chapter-lab .top-panels {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chapter-lab :is(.editor,.editor-syntax) {font-size:14px}
+.chapter-lab .editor {height:190px}
+.chapter-lab .panel-head {padding:7px 10px}
+.chapter-lab .panel-head :is(h2,h3) {font-size:15px}
+.chapter-lab .panel-title-note {font-size:12px}
+.chapter-lab #statePanel {height:auto;grid-column:1/-1;order:-1}
+.chapter-lab #statePanel .panel-body {padding:5px}
+.chapter-lab .state-grid {display:flex;flex-wrap:wrap;gap:4px}
+.chapter-lab .state {flex:1;min-width:85px;display:block;padding:4px 7px}
+.chapter-lab .state :is(.k,.v) {font-size:13px}
+.chapter-lab .top-panels .status,.chapter-lab .machine td {font-size:13px}
+.chapter-lab .datapath-panel {margin-top:8px}
+.chapter-lab .datapath-hidden .io-panel {margin:0 auto}
+.chapter-lab .datapath-hidden .io-panel.freeplay-panel {height:320px;min-height:320px}
+@media(max-width:680px){
+  .chapter-lab #app {padding:6px}
+  .chapter-lab .top-panels {display:flex;flex-direction:column}
+  .chapter-lab #machinePanel {height:175px}
+  .chapter-lab .state {min-width:73px;padding:4px}
+  .chapter-lab .state .v {font-size:11px}
+  .chapter-lab .execution-controls {margin:auto;gap:3px}
+  .chapter-lab .datapath-hidden .io-panel.freeplay-panel {height:620px}
+  .chapter-lab .datapath-hidden .io-freeplay-slots {grid-template-columns:100%;grid-template-rows:1fr 1fr}
+  .chapter-lab .io-led-bank {gap:2px}
+  .chapter-lab .io-led-label {font-size:9px}
+  .chapter-lab .io-led {width:17px;height:17px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -5536,7 +5575,9 @@ BEQ  R0, hold`
   let lcdLastEnable = 0;
   let currentExampleKey = 'multiply';
   let currentFileName = 'adel-program.asm';
-  const ASSEMBLY_DRAFT_KEY = 'adel-processor.assembly-draft.v1';
+  const chapterLab = new URLSearchParams(location.search).get('course') === 'io';
+  const ASSEMBLY_DRAFT_KEY = chapterLab
+    ? 'adel-processor.course-io-draft.v1' : 'adel-processor.assembly-draft.v1';
   let sourceBaseline = examples.multiply;
   let sourceLoadSequence = 0;
   let pendingSourceReplacement = null;
@@ -5818,6 +5859,73 @@ BEQ  R0, hold`
     sourceBaseline = draft.sourceBaseline;
     draftIsCurrent = true;
     updateDraftStatus('');
+  }
+
+  function initializeChapterLab(){
+    document.documentElement.classList.add('chapter-lab');
+    // Reuse ADEL's real assembler, device model and unsaved-work dialog.
+    const hold = `ANDI R0, R0, 0
+ADDI R3, R0, 24
+hold: BEQ R0, hold`;
+    const sequence = values => ['ANDI R0, R0, 0','again:',
+      ...values.flatMap((value,i)=>[
+        `ADDI R3, R0, ${value}`,'ADDI R1, R0, 5',
+        `wait${i}: SUBI R1, R1, 1`,`BNE R1, wait${i}`]),
+      'BEQ R0, again'].join('\n');
+    const masks = [1,2,4,8,16,32,64,-128];
+    const poll = ['ANDI R0, R0, 0','poll:',
+      ...masks.flatMap((mask,i)=>[`ANDI R1, R2, ${mask}`,`BNE R1, button${i}`]),
+      'ADDI R3, R0, 0','BEQ R0, poll',
+      ...masks.flatMap((_,i)=>[`button${i}: ADDI R3, R0, ${i+1}`,'BEQ R0, poll'])].join('\n');
+    const labs = [
+      ['Center LEDs','led8',hold],
+      ['Flashing LEDs','led8',sequence([15,-16])],
+      ['Letters','raw7seg',sequence([119,94,121,56])],
+      ['Pushbuttons','freeplay',poll],
+      ['Multiply','none',examples.multiply],
+      ['Divide','none',examples.divide],
+      ['Fibonacci','none',examples.fibonacci],
+      ['Count to five','none',`ADDI R2, R2, 5
+loop:
+ADDI R1, R1, 1
+SUBI R2, R2, 1
+BNE R2, loop
+BEQ R2, 0`],
+      ['Rolling digit','hex7seg',`ADDI R3, R3, 1
+SUBI R2, R3, 9
+BNE R2, -2
+SUB R3, R3, R3
+BEQ R3, -4`]
+    ];
+    const bar = document.createElement('div');
+    bar.className = 'chapter-programs';
+    bar.innerHTML = '<label>Chapter example <select></select></label><button type="button">Load example</button>';
+    const select = bar.querySelector('select');
+    labs.forEach(([name],i)=>select.add(new Option(name,i)));
+    document.querySelector('.menu-bar').before(bar);
+    function load(){
+      const [name,device,code] = labs[select.selectedIndex];
+      if(device==='freeplay'){
+        freePlaySlots = [createFreePlaySlot('buttons',2),createFreePlaySlot('hex7seg',3)];
+      }
+      els.freeRunSpeed.value = device==='freeplay' ? 60 : 10;
+      updateFreeRunSpeedUi();
+      setIoConfig(device);
+      prepareProgramForEditor(code,{fileName:name.toLowerCase().replaceAll(' ','-')+'.asm'});
+      document.getElementById('datapathScroll').scrollTop = 0;
+    }
+    bar.querySelector('button').addEventListener('click',()=>requestSourceReplacement(load));
+    setDatapathVisible(false);
+    const draft = readAssemblyDraft();
+    if(draft){
+      installAssemblyDraft(draft);
+      const match = labs.findIndex(([name])=>name.toLowerCase().replaceAll(' ','-')+'.asm'===draft.fileName);
+      if(match>=0) select.selectedIndex = match;
+      if(draft.ioConfig==='freeplay'){
+        els.freeRunSpeed.value = 60;
+        updateFreeRunSpeedUi();
+      }
+    } else load();
   }
 
   function initializeAssemblyDraft(){
@@ -8936,7 +9044,8 @@ function initializeThemePreference(){
   renderAssemblySyntax();
   liveAssemble({reset:true});
   signals = evaluate();
-  initializeAssemblyDraft();
+  if (chapterLab) initializeChapterLab();
+  else initializeAssemblyDraft();
 
   // Build the probe DOM first. Its positions are percentages, so it does not
   // depend on the external image having finished loading.

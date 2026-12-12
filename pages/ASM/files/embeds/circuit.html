@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASM hardware explorer</title>
+<style>
+:root{color-scheme:light;--ink:#19354e;--grey:#526981;--line:#d5dfeb;--blue:#1559b8;--high:#007862;--mono:Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fc;color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;background:white}
+button,select,input{font:600 14px system-ui,sans-serif;border:1px solid #bdcddd;border-radius:6px;padding:6px 10px;background:#fff;color:var(--ink)}
+button,select{cursor:pointer}
+button:hover,select:hover{background:#edf5ff;border-color:var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #78b7ff;outline-offset:1px}
+button[aria-pressed=true]{color:white;background:var(--high);border-color:var(--high)}
+button:disabled{opacity:.55;cursor:default}
+button#step{background:var(--blue);border-color:var(--blue);color:white}
+button#step:hover{background:#103b82}
+header,.controls,nav,.group,.readout,.strip,footer,.chooser{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+header,.controls,footer,.strip{padding:9px 14px;border-bottom:1px solid var(--line)}
+header{justify-content:space-between}
+h1,#examples{font-size:16px;letter-spacing:-.3px;margin:0}
+header small{color:var(--grey);font-size:13px}
+.controls{background:#f5f8fc;justify-content:space-between}
+.controls label{display:flex;align-items:center;gap:6px;font:600 15px var(--mono)}
+input{font:600 16px var(--mono);width:68px;padding:6px;text-align:right}
+#inputs button,#clock{display:flex;align-items:center;gap:8px}
+#inputs .input-label{color:#224569;font-weight:650;display:flex;align-items:center;gap:5px;margin-right:4px}
+#inputs :is(input,select,button[aria-pressed=false]){
+  color:#113e73;background:#dceeff;border:1.5px solid #4a87c8;
+  box-shadow:0 1px 2px #14395a18
+}
+#inputs :is(input,select,button[aria-pressed=false]):hover{background:#c8e5ff;border-color:#195aa0}
+#inputs input:focus{background:#edf7ff;outline:3px solid #77b8fa}
+#inputs input:invalid{border-color:#b5231d;background:#fff1ef}
+#inputs input{width:76px}
+#inputs button span,#clock span{font:600 15px var(--mono)}
+#inputs button span{width:19px;background:#fff;color:#1c3f61;border-radius:3px}
+#inputs [aria-pressed=true] span{background:white;color:var(--high)}
+#clock{min-width:76px;justify-content:center}
+#clock svg{width:16px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.strip{justify-content:space-between;font-size:13px}
+.readout{gap:6px 16px;font-family:var(--mono);font-size:15px}
+.readout strong{color:var(--high)}
+#edge{color:var(--blue)}
+#state{font-weight:700}
+nav button{font-size:13px;border-color:transparent;color:var(--grey)}
+nav button[aria-current=true]{background:#eaf2ff;color:var(--blue);border-color:#c3d8fb}
+main{display:flex;flex-direction:column;max-height:100dvh}
+header,.controls,.strip,.chooser,footer{flex-shrink:0}
+#viewport{overflow:auto;background:radial-gradient(#dfe6ee .8px,transparent .9px) 0 0 / 16px 16px}
+#drawing{display:block;width:max(100%,730px);margin:auto}
+#drawing .band{fill:#eaf0f6}
+#drawing text{font-family:system-ui,sans-serif;font-size:14px;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+#drawing .sm{font-size:12px;fill:var(--grey)}
+#drawing .section{font-weight:700;font-size:14px;text-anchor:start;letter-spacing:1.4px}
+#drawing .sub{font-size:13px;fill:var(--grey);text-anchor:start}
+#drawing .name{font-weight:650}
+#drawing .operator{font:bold 24px var(--mono)}
+#drawing .operation{font:600 13px var(--mono);fill:#2f506d}
+#drawing .value{font:bold 16px var(--mono);fill:var(--blue)}
+#drawing .pintext{font:600 13px var(--mono)}
+#drawing .compact{font:600 12px var(--mono)}
+#drawing .wire{stroke:#536980;stroke-width:2;fill:none;stroke-linejoin:round}
+#drawing .bus{stroke:#274a73;stroke-width:2.5}
+#drawing .hi{stroke:#00806c;stroke-width:2.6}
+#drawing .feedback{stroke:#076d9d;stroke-width:2.6}
+#drawing .active-path{stroke:#00806c;stroke-width:3.4}
+#drawing .pin{fill:#fff;stroke:#689197;stroke-width:1.4}
+#drawing .on{fill:#e1f8ef;stroke:#00806c}
+#drawing .storage{stroke:#416e9f;fill:#edf5ff;stroke-width:1.8}
+#drawing .chip{stroke:#375875;fill:#fff;stroke-width:1.6}
+#drawing .mux{stroke:#ac690c;fill:#fff4d8;stroke-width:1.7}
+#drawing .gate{stroke:#087565;fill:#ecf8f5;stroke-width:1.7}
+#drawing .tap{cursor:help}
+#drawing .tap:hover :is(.mux,.storage,.chip,.pin,.gate),#drawing .tap:focus-visible :is(.mux,.storage,.chip,.pin,.gate){stroke:#1358ce;stroke-width:2.5}
+#drawing .tap:focus{outline:none}
+#drawing .link{cursor:pointer}
+#drawing .selected{fill:#96520c;font-weight:800}
+#drawing .inactive{fill:#576a80}
+#drawing .key{font:600 13px var(--mono)}
+#drawing .key-active{fill:#075a4d;font-weight:700}
+#drawing .port{font:600 12px var(--mono)}
+#drawing .unused{fill:#fff;stroke:#8392a1;stroke-width:1.4}
+#romPanel{min-height:320px;overflow:auto}
+table{border-collapse:collapse;font:15px var(--mono);width:100%;text-align:center;white-space:nowrap}
+th,td{padding:6px 12px;border-bottom:1px solid var(--line)}
+th{color:var(--grey);font:600 13px system-ui,sans-serif;background:#f1f5fb}
+tr.current{background:#daefe9;color:#005d4a;font-weight:700}
+caption{font:14px system-ui,sans-serif;padding:12px;text-align:left}
+.chooser{padding:8px 14px;border-bottom:1px solid var(--line)}
+.chooser select{padding:4px}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);border-bottom:0;color:var(--grey);font-size:13px;background:#f8fafc;min-height:46px}
+#probe{flex:1}
+#zoom{white-space:nowrap}
+#zoom button{padding:3px 9px}
+@media(max-width:740px){
+  header,.controls,footer,.strip{padding:7px 9px}
+  header small{display:none}
+  header,nav,.controls,.strip{gap:4px}
+  h1,#examples{font-size:14px}
+  .group{gap:4px}
+  button,select{font-size:13px;padding:6px 8px}
+  #inputs,#pulses{width:100%;justify-content:space-between}
+  #inputs button{flex:1;justify-content:space-between}
+  #inputs .input-label{display:none}
+  #inputs input{width:65px}
+  .readout{font-size:14px;gap:4px 10px}
+  #viewport{border-bottom:1px solid var(--line)}
+  footer{font-size:12px}
+}
+@media(max-width:365px){#pulses button,#inputs button{padding:6px 4px}#clock{min-width:60px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="title"></h1>
+  <select id="examples" aria-label="Circuit example" hidden></select>
+  <small>One Step advances one rising edge</small>
+  <nav aria-label="Inspect the hardware">
+    <button data-view="circuit">Circuit</button>
+    <button data-view="rom">ROM table</button>
+    <button data-view="gates">Logic gates</button>
+  </nav>
+</header>
+<div class="controls">
+  <div class="group" id="inputs" role="group" aria-label="Edit inputs">
+    <span class="input-label"><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 13 11-11 4 4L7 17l-5 1zM12 4l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Inputs</span>
+  </div>
+  <div class="group" id="pulses">
+    <button id="reset" title="Clear the flip-flops and clock, keeping the inputs">↺ Reset</button>
+    <button id="back" title="Restore the previous edge and its inputs">← Back</button>
+    <button id="clock" title="Toggle the clock level. Only a rising edge captures data."><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M0 12H5V2H13V12H18"/></svg>CLK <span>0</span></button>
+    <button id="step" title="Advance one rising edge and return CLK to 0">→ Step</button>
+  </div>
+</div>
+<div class="strip" aria-live="polite">
+  <div class="readout"><b id="edge"></b><span id="state"></span></div>
+  <div class="readout" id="values"></div>
+</div>
+<div class="chooser" id="slice" hidden>
+  <label for="bank">Register</label><select id="bank"></select>
+  <label for="bit">Bit</label><select id="bit"></select>
+</div>
+<div id="viewport">
+  <svg id="drawing" viewBox="0 0 960 526" role="group" aria-label="Live hardware schematic"></svg>
+  <div id="romPanel" hidden></div>
+</div>
+<footer>
+  <span id="probe"></span>
+  <div id="zoom"><button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div>
+</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const bin = (n,width) => n.toString(2).padStart(width,'0');
+const bit = (n,i) => (n >>> i) & 1;
+// ROM words in address order, MSB first. The two bits above the next
+// state select the same datapath operation for all data registers.
+const HOLD=0, INIT=1, ARITH=2;
+const designs = {
+  verilog: {
+    title:'Single-state request counter', states:['WAIT'], inputs:{request:0,reset:0}, banks:['count']
+  },
+  factorial: {
+    title:'Factorial', states:['INIT','LOOP','DONE'], inputs:{N:5}, banks:['A','B'],
+    addr:['B = 1','S'], fields:['done','sel','next'],
+    words:[5,9,16,0,5,10,16,0]
+  },
+  request: {
+    title:'Request counter', states:['IDLE','RUN'], inputs:{start:0,request:0,stop:0}, banks:['count'],
+    addr:['request','stop','start','S'], fields:['accepted','ready','sel','next'],
+    words:[8,1,11,1,8,0,11,0,8,21,11,21,8,0,11,0]
+  },
+  multiplier: {
+    title:'Repeated-addition multiplier', states:['INIT','LOOP'], inputs:{x:4,n:3}, banks:['a','b'],
+    addr:['b > 0','S'], fields:['done','show','sel','next'],
+    words:[3,24,3,13]
+  }
+};
+const example = new URLSearchParams(location.search).get('example');
+const design = Object.hasOwn(designs,example) ? designs[example] : designs.factorial;
+const fact = design === designs.factorial, req = design === designs.request, mult = design === designs.multiplier;
+const single = design === designs.verilog;
+const actions=['Hold',req||single?'Clear':'Initialize',fact?'Multiply / decrement':mult?'Add / decrement':'Increment','Unused'];
+const stateBits = fact ? 2 : 1, addressBits = single ? 0 : Math.log2(design.words.length);
+const inputs = {...design.inputs};
+let width = 16, clk = 0, q, history = [], mode = 'circuit', zoom = 1;
+const mask = bits => (1 << bits) - 1;
+const bankWidth = name => name === 'a' ? width : 8;
+function decode(word) {
+  const ctrl = {next:word & mask(stateBits), sel:(word >> stateBits) & 3};
+  design.fields.slice(0,-2).forEach((key,i) => ctrl[key] = bit(word,4-i));
+  return ctrl;
+}
+function settle() {
+  const status = fact ? +(q.B === 1) : mult ? +(q.b > 0) : 0;
+  const address = req ? inputs.request<<3 | inputs.stop<<2 | inputs.start<<1 | q.S
+                      : status<<stateBits | q.S;
+  const word = single ? null : design.words[address];
+  // In WAIT, synchronous reset takes priority over an increment.
+  const c = single ? {next:0,sel:inputs.reset ? INIT : inputs.request ? ARITH : HOLD}
+                   : decode(word);
+  const next = {S:c.next}, rows = [], out = {};
+  function row(name,left,right,op,initial) {
+    const bits = bankWidth(name);
+    const raw = op === '×' ? left[1] * right[1] : left[1] + right[1];
+    const arithmetic = raw & mask(bits);
+    // Input 11 is physically open and never addressed.
+    const ports = [q[name],initial[1],arithmetic];
+    next[name] = ports[c.sel];
+    rows.push({name,left,right,op,initial,bits,raw,arithmetic,ports});
+  }
+  if (fact) {
+    row('A',['A',q.A],['B',q.B],'×',['1',1]);
+    row('B',['B',q.B],['−1',-1],'+',['N',inputs.N]);
+    out.done = c.done;
+  } else if (req || single) {
+    row('count',['count',q.count],['1',1],'+',['0',0]);
+    if (req) out.ready = c.ready;
+    out.accepted = single ? inputs.request : c.accepted;
+  } else {
+    row('a',['a',q.a],[width === 16 ? 'x ↑16' : 'x',inputs.x],'+',['0',0]);
+    row('b',['b',q.b],['−1',-1],'+',['n',inputs.n]);
+    out.done = c.done;
+    out.result = c.show ? q.a : 0;
+  }
+  return {address,word,c,status,rows,next,out};
+}
+function rise() {
+  const {next} = settle();
+  history.push({q,inputs:{...inputs}});
+  q = next; // Every flip-flop samples the same pre-edge snapshot.
+}
+function reset() {
+  q = {S:0};
+  for (const name of design.banks) q[name] = 0;
+  clk = 0;
+  history = [];
+  syncInputs();
+  render();
+}
+function syncInputs() {
+  for (const [key,v] of Object.entries(inputs)) {
+    const el = $('in-'+key);
+    if (req || single) {
+      el.setAttribute('aria-pressed',String(!!v));
+      el.querySelector('span').textContent = v;
+    } else el.value = v;
+  }
+  $('step').disabled = $('clock').disabled = false;
+}
+for (const name of Object.keys(inputs)) {
+  const el = document.createElement(req || single ? 'button' : 'input');
+  el.id = 'in-'+name;
+  el.setAttribute('aria-label',name);
+  if (req || single) {
+    el.innerHTML = name+' <span></span>';
+    el.onclick = () => { inputs[name] ^= 1; syncInputs(); render(); };
+    $('inputs').append(el);
+  } else {
+    el.type = 'number'; el.min = 0; el.max = 255; el.required = true;
+    const label = document.createElement('label');
+    label.append(name,el); $('inputs').append(label);
+    el.oninput = () => {
+      $('step').disabled = $('clock').disabled = !!document.querySelector('input:invalid');
+      if (el.validity.valid) { inputs[name] = el.valueAsNumber; render(); }
+      if ($('step').disabled) $('probe').textContent = 'Enter a whole number from 0 to 255 before clocking.';
+    };
+  }
+}
+if (mult) {
+  const choice = document.createElement('select');
+  choice.setAttribute('aria-label','Accumulator and result width');
+  choice.add(new Option('16-bit product','16')); choice.add(new Option('8-bit product','8'));
+  choice.onchange = () => { width = Number(choice.value); bitChoices(); reset(); };
+  $('inputs').append(choice);
+}
+$('clock').onclick = () => { clk ^= 1; if (clk) rise(); render(); };
+$('step').onclick = () => { clk = 0; rise(); render(); };
+$('back').onclick = () => {
+  const previous = history.pop();
+  if (!previous) return;
+  clk = 0; q = previous.q; Object.assign(inputs,previous.inputs); syncInputs(); render();
+};
+$('reset').onclick = reset;
+if (single) {
+  $('reset').textContent = '↺ Restart';
+  $('reset').title = 'Restart the demonstration at edge 0. Use the reset input to test synchronous reset.';
+  document.querySelector('[data-view="rom"]').hidden = true;
+}
+for (const name of design.banks) $('bank').add(new Option(name));
+function bitChoices() {
+  $('bit').replaceChildren();
+  for (let i=0;i<bankWidth($('bank').value);i++) $('bit').add(new Option(i));
+}
+bitChoices();
+$('bank').onchange = () => { bitChoices(); render(); };
+$('bit').onchange = () => render();
+document.title = $('title').textContent = design.title;
+// A reader who opens the standalone page can switch examples directly.
+if (window.self === window.top) {
+  $('title').hidden=true;
+  $('examples').hidden=false;
+  for (const [key,model] of Object.entries(designs)) {
+    $('examples').add(new Option(model.title,key,false,model===design));
+  }
+  $('examples').onchange=()=>{location.search='?example='+$('examples').value;};
+}
+
+// Schematic primitives. Identically named terminals are Logisim-style tunnels.
+let art = '';
+const text = (x,y,t,style='') => art += `<text x="${x}" y="${y}" class="${style}">${t}</text>`;
+const shape = (d,style='wire') => art += `<path d="${d}" class="${style}"/>`;
+const box = (x,y,w,h,style,r=5) => art += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${style}"/>`;
+const wire = (d,v,bus=false) => shape(d,'wire'+(bus?' bus':v?' hi':''));
+const probe = (hint,action='') => art += `<g tabindex="0" class="tap${action?' link':''}" role="${action?'button':'img'}" aria-label="${hint}" data-action="${action}"><title>${hint}</title>`;
+const end = () => art += '</g>';
+function pin(x,y,w,name,value,description='',bits=1) {
+  const label = value === undefined ? name : name+(name.includes(' ')?' → ':' ')+value;
+  probe(description || (name+' = '+value+'  ·  '+bin(value,bits)+'₂'));
+  box(x,y-12,w,24,'pin'+(value && bits===1?' on':''),4);
+  text(x+w/2,y,label,label.length*8>w-7?'compact':'pintext');
+  end();
+}
+function band(y,label,subtitle) {
+  box(12,y,936,30,'band',4);
+  text(25,y+16,label,'section');
+  text(210,y+16,subtitle,'sub');
+}
+function resultMux(x,y,s,sel,explanation) {
+  wire(`M${x+24} ${y+29}v14`,s);
+  probe(explanation);
+  shape(`M${x} ${y-36}l52 15v42l-52 15Z`,'mux');
+  text(x+10,y-20,'0',s?'inactive':'selected');
+  text(x+10,y+21,'1',s?'selected':'inactive');
+  text(x+27,y,'2∶1','name');
+  end();
+  pin(x-20,y+54,88,sel,s);
+}
+function register(x,y,name,bits,d,action) {
+  const title = name === 'S' ? 'State' : name;
+  wire(`M${x-13} ${y+27}h13`,clk);
+  pin(x-83,y+27,70,'CLK',clk,'All banks capture together when CLK rises.');
+  probe(`${title} · ${bits}-bit D flip-flop bank. Q = ${q[name]}. Next edge captures ${d}.`,action);
+  box(x,y-41,128,82,'storage');
+  shape(`M${x} ${y+20}l10 7l-10 7`);
+  text(x+64,y-23,title+' · '+bits+' bit','name');
+  text(x+12,y,'D','sm'); text(x+115,y,'Q','sm');
+  text(x+64,y,name==='S'?design.states[q.S]:q[name],'value');
+  text(x+64,y+25,'D flip-flop','sm');
+  end();
+}
+function legend(y,label,sel) {
+  band(y,label,'');
+  text(184,y+16,'sel[1:0]','key');
+  actions.forEach((action,i)=>{
+    const x=[300,470,670,870][i], w=[110,150,235,130][i];
+    if (sel===i) box(x-w/2,y+3,w,24,'pin on');
+    text(x,y+16,bin(i,2)+'  '+action,sel===i?'key key-active':'key');
+  });
+}
+function controller(m) {
+  legend(8,'CONTROLLER',m.c.sel);
+  const cy = 111;
+  register(117,cy,'S',stateBits,m.c.next);
+  pin(16,cy,83,'next',m.c.next,'D input of state register. The next rising edge selects '+design.states[m.c.next]+'.',stateBits);
+  wire('M99 111H117',m.c.next,fact);
+  const ay = i => 111 + (i-(design.addr.length-1)/2)*33;
+  wire(`M245 111H261V${ay(design.addr.length-1)}H275`,q.S,fact);
+  for (let i=0; i<design.addr.length;i++) {
+    const label = design.addr[i], y = ay(i), v = i===design.addr.length-1?q.S:req?inputs[label]:m.status;
+    pin(275,y,100,label,v,'ROM address field '+label+' = '+v,label==='S'?stateBits:1);
+    wire(`M375 ${y}H395l10 ${y<111?8:-8}`,v,label==='S' && fact);
+  }
+  wire(`M405 ${ay(0)+8}V${ay(design.addr.length-1)-8} M405 111H458`,0,true);
+  text(432,95,bin(m.address,addressBits),'pintext');
+  probe('Address '+bin(m.address,addressBits)+' selects '+bin(m.word,5)+'. Select to inspect every ROM word.','rom');
+  box(458,55,151,112,'storage');
+  text(533,76,'Control ROM','name');
+  text(533,98,design.words.length+' words × 5 bits','sm');
+  box(476,111,115,30,'chip',3);
+  text(533,127,bin(m.word,5),'value');
+  text(533,154,'address '+m.address,'sm');
+  end();
+  const fy = i => 111+(i-(design.fields.length-1)/2)*29;
+  wire(`M609 111H658 M658 ${fy(0)+8}V${fy(design.fields.length-1)-8}`,0,true);
+  text(633,95,'5 bits','sm');
+  design.fields.forEach((label,i) => {
+    const y=fy(i),v=m.c[label];
+    const bits=label==='next'?stateBits:label==='sel'?2:1;
+    const value=label==='sel'?bin(v,2):v;
+    wire(`M658 ${y+(y<111?8:-8)}L668 ${y}H697`,v,bits>1);
+    pin(697,y,112,label,value,'ROM output '+label+' = '+value,bits);
+    text(875,y,({next:design.states[v],sel:'mux select',show:v?'pass a':'zero',
+      accepted:'live output',ready:'live output',done:'live output'})[label],'sm');
+  });
+  text(181,175,fact?'00 INIT · 01 LOOP · 10 DONE':'0 '+design.states[0]+' · 1 '+design.states[1],'sm');
+}
+function feedback(x,y,toX,toY,viaY,selected,value,bus=true) {
+  const color=selected?'#00806c':'#076d9d';
+  probe('Hold path. The stored Q value '+value+' returns to input 00 of the multiplexer.');
+  shape(`M${x} ${y}V${viaY}H${toX-20}V${toY}H${toX}`,
+    'wire '+(bus?'feedback':value?'hi':'')+(bus&&selected?' active-path':''));
+  art+=`<circle cx="${x}" cy="${y}" r="4" fill="${bus?color:value?'#00806c':'#536980'}"/>`;
+  text((x+toX)/2,viaY-(bus?10:8),'Q feedback','sm');
+  end();
+}
+function arithmeticBlock(x,y,op,description) {
+  probe(description);
+  box(x,y-25,60,50,'chip');
+  text(x+30,y+1,op,'operator');
+  end();
+}
+function dataMux(x,y,sel,r) {
+  const code=bin(sel,2);
+  probe(`${r.name} · sel = ${code} routes ${r.ports[sel]} to D. 00 = ${r.ports[0]}, 01 = ${r.ports[1]}, 10 = ${r.ports[2]}. Input 11 is unused.`);
+  shape(`M${x} ${y-48}l78 17v62l-78 17Z`,'mux data-mux');
+  for(let i=0;i<4;i++) {
+    const cy=y-36+24*i;
+    if (i===sel) box(x+4,cy-8,24,16,'pin on',3);
+    text(x+16,cy,bin(i,2),i===sel?'port key-active':'port inactive');
+  }
+  text(x+52,y,'4∶1','name');
+  end();
+  probe('Input 11 is unconnected. The controller never selects it.');
+  shape(`M${x-10} ${y+36}h10`);
+  art+=`<circle cx="${x-14}" cy="${y+36}" r="4" class="unused"/>`;
+  end();
+  wire(`M${x+39} ${y+39}v12`,sel,true);
+  pin(x-7,y+62,92,'sel',code,'sel = '+code+' · '+actions[sel],2);
+}
+function datapathRow(m,r,y) {
+  const arithmeticY=y+29, initialY=y-12;
+  const decrement=r.right[1]===-1;
+  for (const [i,[label,val]] of [r.left,r.right].entries()) {
+    const at=arithmeticY+(i?14:-14);
+    const constant=label==='1' || label==='−1';
+    const tag=constant?(decrement?'−1':'+1'):label;
+    pin(16,at,100,tag,constant?undefined:val,constant?'Constant '+tag:label==='x ↑16'?'Zero-extend x to 16 bits before addition.':'',r.bits);
+    wire(`M116 ${at}H136`,0,true);
+  }
+  // A decrement is addition of the signed constant -1 modulo 2^bits.
+  arithmeticBlock(136,arithmeticY,r.op,
+    `${r.left[1]} ${r.op} ${decrement?'(−1)':r.right[1]} = ${r.raw}. The low ${r.bits} bits give ${r.arithmetic}.`);
+  pin(121,initialY,75,r.initial[0],['0','1'].includes(r.initial[0])?undefined:r.initial[1],
+      'Initialization value for '+r.name+' = '+r.initial[1],r.bits);
+  wire(`M196 ${initialY}H318 M196 ${arithmeticY}H272V${y+12}H318`,0,true);
+  text(234,arithmeticY-13,r.arithmetic,'operation');
+  feedback(666,y,318,y-36,y-56,m.c.sel===HOLD,q[r.name]);
+  dataMux(318,y,m.c.sel,r);
+  wire(`M396 ${y}H515`,0,true);
+  text(456,y-13,m.next[r.name],'value');
+  register(515,y,r.name,r.bits,m.next[r.name],'bank:'+r.name);
+  wire(`M643 ${y}H684`,0,true);
+  pin(684,y,91,r.name,q[r.name],'Stored output '+r.name+' = '+q[r.name]+' · '+bin(q[r.name],r.bits)+'₂',r.bits);
+  text(730,y+28,m.c.sel===HOLD?'hold':'update','sm');
+}
+function singleState(m) {
+  const {request,reset}=inputs;
+  legend(8,'CONTROLLER',m.c.sel);
+  pin(26,72,106,'reset',reset);
+  pin(26,132,106,'request',request);
+  wire('M132 72H228 M177 72V54H565V78H615',reset);
+  art+=`<circle cx="177" cy="72" r="3.5" fill="${reset?'#00806c':'#536980'}"/>`;
+  inverter(228,72);
+  wire('M272 72H331V94H390',!reset);
+  wire('M132 132H331V126H390 M177 132V173H790',request);
+  art+=`<circle cx="177" cy="132" r="3.5" fill="${request?'#00806c':'#536980'}"/>`;
+  gate(390,110,'AND',bit(m.c.sel,1));
+  wire('M470 110H615',bit(m.c.sel,1));
+  pin(615,78,108,'sel[0]',bit(m.c.sel,0));
+  pin(615,110,108,'sel[1]',bit(m.c.sel,1));
+  pin(790,173,135,'accepted',m.out.accepted);
+  text(845,80,'Reset has priority','name');
+  text(845,107,'sel = '+bin(m.c.sel,2),'pintext');
+  band(195,'DATAPATH','Count changes on the rising edge. The accepted output follows request directly.');
+  datapathRow(m,m.rows[0],305);
+  band(400,'RISING EDGE','The flip-flops capture the selected value of D.');
+  text(480,458,reset?'Reset selects 0, even if request is high.':request?'Increment selects count + 1.':'The feedback path returns the current count to D.','name');
+  text(480,488,'Q = '+q.count+'     →     D = '+m.next.count,'value');
+}
+function schematic(m) {
+  if (single) return singleState(m);
+  controller(m);
+  band(188,'DATAPATH','Arithmetic  /  input selection  /  rising-edge D flip-flops  /  stored outputs');
+  datapathRow(m,m.rows[0],294);
+  if (!req) {
+    datapathRow(m,m.rows[1],444);
+    wire('M775 444H796',0,true);
+    probe(fact?'Compare the stored B with 1 before decrementing.':'OR all eight bits of b to detect a positive unsigned value.');
+    box(796,419,64,50,'gate');
+    text(828,444,fact?'= 1':'> 0','name');
+    end();
+    wire('M860 444H878',m.status);
+    pin(878,444,61,'flag',m.status);
+    text(855,492,(fact?'B = 1':'b > 0')+' to ROM','sm');
+    if (mult) {
+      wire('M775 294H809 M795 252H809',0,true);
+      pin(745,252,50,'0',undefined,'Constant zero, the default result.');
+      resultMux(809,273,m.c.show,'show','Pass a while show = 1. Drive zero otherwise.');
+      wire('M861 273H910V293',0,true);
+      pin(866,305,88,'result',m.out.result,'Combinational result = '+m.out.result,width);
+    } else {
+      text(865,266,'Product register','name');
+      text(865,294,q.A,'value');
+      text(865,322,m.out.done?'done = 1':'done = 0','pintext');
+    }
+  } else {
+    text(862,277,'Requests counted','name');
+    text(862,305,q.count,'value');
+    band(372,'ACCEPTANCE','Equivalent logic for the accepted bit stored in the ROM');
+    pin(39,413,114,'S',q.S);
+    pin(39,446,114,'request',inputs.request);
+    pin(39,479,114,'stop',inputs.stop);
+    wire('M153 413H368V429H420',q.S);
+    wire('M153 446H420',inputs.request);
+    wire('M153 479H223',inputs.stop);
+    inverter(223,479);
+    wire('M267 479H368V463H420',!inputs.stop);
+    gate(420,446,'AND',m.out.accepted);
+    wire('M500 446H581',m.out.accepted);
+    pin(581,446,128,'accepted',m.out.accepted);
+    text(827,433,'RUN and request','name');
+    text(827,457,'with stop low','name');
+  }
+}
+function inverter(x,y) {
+  shape(`M${x} ${y-15}l33 15l-33 15Z`,'gate');
+  art+=`<circle cx="${x+38}" cy="${y}" r="5" class="gate"/>`;
+}
+function gate(x,y,type,value) {
+  probe(type+' gate output = '+value);
+  if(type==='AND') shape(`M${x} ${y-28}h50a30 28 0 0 1 0 56h-50Z`,'gate');
+  else shape(`M${x} ${y-28}Q${x+60} ${y-30} ${x+80} ${y}Q${x+60} ${y+30} ${x} ${y+28}Q${x+24} ${y} ${x} ${y-28}Z`,'gate');
+  text(x+37,y,type,'name');
+  end();
+}
+
+// Expand the three connected inputs of one 4:1 mux into parallel product terms.
+function logic(m) {
+  const name=$('bank').value, i=Number($('bit').value);
+  const r=m.rows.find(row=>row.name===name);
+  const sel=m.c.sel, held=bit(q[name],i), capture=bit(m.next[name],i);
+  const data=name+'['+i+']';
+  legend(8,'4:1 MUX',sel);
+  for (const j of [1,0]) {
+    const x=j?60:530, s=bit(sel,j), label='sel['+j+']';
+    pin(x,72,108,label,s);
+    wire(`M${x+108} 72h52`,s);
+    inverter(x+160,72);
+    wire(`M${x+204} 72h52`,!s);
+    pin(x+256,72,118,'¬'+label,1-s);
+  }
+  r.ports.forEach((word,k)=>{
+    const y=182+104*k, v=bit(word,i), term=+(k===sel && v);
+    const code=bin(k,2);
+    text(50,y,code,k===sel?'value':'pintext');
+    if (k===HOLD) {
+      feedback(850,286,286,y-18,121,sel===HOLD,held,false);
+      text(150,y-25,'Q = '+held,'pintext');
+    } else {
+      pin(85,y-26,130,'in '+code,v,'Input '+code+' · bit '+i+' of '+word+' = '+v);
+      wire(`M215 ${y-26}H244V${y-18}H286`,v);
+    }
+    for (const j of [1,0]) {
+      const val=+(bit(k,j)===bit(sel,j)), cy=y+(j?0:26);
+      pin(85,cy,130,(bit(k,j)?'':'¬')+'sel['+j+']',val);
+      wire(`M215 ${cy}H244V${j?y:y+18}H286`,val);
+    }
+    gate(286,y,'AND',term);
+    wire(`M366 ${y}H437V${286+(k-1)*17}H${k===1?497:493}`,term);
+    text(398,y-14,term,'pintext');
+  });
+  gate(485,286,'OR',capture);
+  wire('M565 286H703',capture);
+  text(628,270,'D = '+capture,'pintext');
+  probe('On the rising edge, '+data+' captures D = '+capture+'.');
+  box(703,230,135,122,'storage');
+  text(770,250,data,'name');
+  text(718,286,'D','sm'); text(822,286,'Q','sm');
+  text(770,286,held,'value');
+  text(770,326,'D flip-flop','sm');
+  shape('M703 316l11 8l-11 8');
+  end();
+  pin(572,324,80,'CLK',clk);
+  wire('M652 324H703',clk);
+  wire('M838 286H863',held);
+  pin(863,286,74,'Q',held,'This Q feeds the hold path on input 00.');
+  text(705,174,'Input '+bin(sel,2)+'  ·  word '+r.ports[sel],'name');
+  text(705,202,'Bit '+i+' → '+capture,'pintext');
+  text(770,394,'Next rising edge → '+capture,'name');
+  band(464,'INPUT 11','The controller never selects this input, so the circuit leaves it open.');
+}
+function romTable(m) {
+  const header=['Address',...design.addr,'Word',...design.fields];
+  const lines=design.words.map((word,address)=>{
+    const state=address & mask(stateBits);
+    const values=design.addr.map((label,i)=>label==='S' ? (design.states[state]||'unused') : bit(address,addressBits-1-i));
+    const c=decode(word);
+    const fields=design.fields.map(k=>k==='next'?design.states[c.next]:k==='sel'?bin(c.sel,2)+' '+actions[c.sel]:c[k]);
+    return '<tr'+(m.address===address?' class="current" aria-current="true"':'')+'>'+
+      [bin(address,addressBits),...values,bin(word,5),...fields].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+  });
+  $('romPanel').innerHTML=`<table><caption>Address and control word in binary, most significant bit first. The highlighted row drives the circuit now. ${design.states.map((s,i)=>s+' = '+bin(i,stateBits)).join(' · ')}.</caption><thead><tr>${header.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${lines.join('')}</tbody></table>`;
+}
+function render() {
+  const m=settle();
+  $('back').disabled=!history.length;
+  $('clock').setAttribute('aria-pressed',String(!!clk));
+  $('clock').querySelector('span').textContent=clk;
+  $('edge').textContent='Edge '+history.length;
+  $('state').textContent=single?'WAIT':design.states[q.S]+' → '+design.states[m.c.next];
+  $('values').innerHTML=[...design.banks,...Object.keys(m.out)].map(k=>
+    '<span>'+k+' <strong data-signal="'+k+'">'+(q[k]??m.out[k])+'</strong></span>').join('');
+  $('slice').hidden=mode!=='gates';
+  $('drawing').style.display=mode==='rom'?'none':'block';
+  $('romPanel').hidden=mode!=='rom';
+  $('zoom').hidden=mode==='rom';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===mode)));
+  if (mode==='rom') {
+    romTable(m);
+    const row=$('romPanel').querySelector('.current');
+    if (row) $('viewport').scrollTop=row.offsetTop-$('viewport').offsetTop-$('viewport').clientHeight/2;
+  }
+  else {
+    art='';
+    if (mode==='gates') logic(m); else schematic(m);
+    $('drawing').innerHTML=art;
+  }
+  const over=m.rows.find(r=>r.raw!==r.arithmetic && m.c.sel===ARITH);
+  $('probe').textContent=over ? 'Selected '+over.bits+'-bit arithmetic wraps '+over.raw+' to '+over.arithmetic+'.' :
+    mode==='rom'?'Address '+m.address+' selects '+bin(m.word,5)+'. Change inputs to inspect the active row.' :
+    mode==='gates'?'Green wires carry 1. Matching labels are connected. Toggle CLK to sample D on a rising edge.' :
+    single?'Select the count register to trace a bit. Raise reset and step to clear the count.':
+    'Matching labels are connected. Select a register to inspect its gates or the ROM to see its table.';
+}
+function show(view) {
+  mode=view;
+  $('viewport').scrollLeft=0;
+  render();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function inspect(e) {
+  const element=e.target.closest('.tap');
+  if (!element) return;
+  $('probe').textContent=element.getAttribute('aria-label');
+  const action=element.dataset.action;
+  if (e.type==='click'||e.type==='keydown') {
+    if (action==='rom' && !single) show('rom');
+    if (action.startsWith('bank:')) {
+      $('bank').value=action.slice(5);
+      bitChoices(); show('gates');
+    }
+  }
+}
+for (const event of ['click','focusin','pointerover']) $('drawing').addEventListener(event,inspect);
+$('drawing').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(e);}};
+function scale(value) {
+  zoom=Math.min(2,Math.max(.5,value));
+  const svg=$('drawing');
+  svg.style.width='max('+zoom*100+'%, '+730*zoom+'px)';
+  $('minus').disabled=zoom<=.5;
+  $('plus').disabled=zoom>=2;
+}
+$('fit').onclick=()=>{
+  zoom=Math.min(1,$('viewport').clientWidth/730);
+  $('drawing').style.width='100%';
+  $('minus').disabled=zoom<=.5;
+  $('plus').disabled=false;
+};
+$('plus').onclick=()=>scale(zoom+.25);
+$('minus').onclick=()=>scale(zoom-.25);
+reset();
+</script>
+</body>
+</html>

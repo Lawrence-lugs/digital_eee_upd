@@ -1,0 +1,58 @@
+<style>
+.asm-demo {
+  container-type: inline-size;
+  margin: 1.4rem 0;
+}
+.sim-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  align-items: center;
+  text-align: left;
+  margin-bottom: .55rem;
+}
+.sim-heading span, .sim-heading label {
+  color: var(--bs-secondary-color, #495867);
+  font-size: .9rem;
+}
+.sim-heading label { margin-left: auto; }
+.sim-heading select {
+  padding: .2rem .45rem;
+  border: 1px solid #bdcddd;
+  background: white;
+  border-radius: .3rem;
+}
+.sim-window { overflow-x: auto; }
+.asm-frame {
+  display: block;
+  width: 100%;
+  height: 620px;
+  border: 1px solid #cdd8e4;
+  border-radius: 10px;
+  background: white;
+}
+.asm-frame.chart { min-width: 810px; }
+/* The request chart's left branch label extends past the boxes used for auto-fit. */
+#fig-asm-request .asm-frame.chart { max-width: 850px; margin-inline: auto; }
+.asm-frame.large { height: 730px; }
+.asm-frame.hardware { height: calc(54cqw + 215px); }
+@container (max-width: 900px) {
+  .asm-frame.hardware { height: 700px; }
+}
+@container (max-width: 450px) {
+  .asm-frame.hardware { height: 740px; }
+}
+@container (max-width: 810px) {
+  .asm-frame.chart { zoom: .82; }
+}
+@container (max-width: 665px) {
+  .sim-heading:has(+ .sim-window .chart)::after {
+    content: "Scroll across to see the chart and variables.";
+    flex-basis: 100%;
+    font-size: .85rem;
+  }
+}
+@media print {
+  .asm-frame, .sim-heading { display: none; }
+}
+</style>

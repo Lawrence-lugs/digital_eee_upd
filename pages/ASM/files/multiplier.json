@@ -8,7 +8,7 @@
       "y": 0,
       "w": 140,
       "h": 70,
-      "name": "S0",
+      "name": "INIT",
       "code": "a = 0;\nb = n;\n"
     },
     {
@@ -38,7 +38,7 @@
       "y": 96.2894823758952,
       "w": 140,
       "h": 70,
-      "name": "S3",
+      "name": "LOOP",
       "code": "result = a"
     },
     {
@@ -102,7 +102,7 @@
       "from": "b149",
       "to": "b146",
       "label": "",
-      "mx": 111.04730734364233,
+      "mx": 135,
       "my": 245.01541397289043,
       "loopOff": null,
       "startAngle": -3.009552891975154,
@@ -122,25 +122,30 @@
   ],
   "startBlockId": "b130",
   "userVars": {
-    "x": 3,
-    "n": 4
+    "x": 4,
+    "n": 3
   },
   "combDefaults": {
+    "done": 0,
     "result": 0
   },
   "forcedRegisters": [
-    "a"
-  ],
-  "forcedCombinational": [
-    "result"
-  ],
-  "signedVars": [
+    "a",
     "b"
   ],
+  "forcedCombinational": [
+    "done",
+    "result"
+  ],
+  "signedVars": [],
   "regInitValues": {
-    "a": 0
+    "a": 0,
+    "b": 0
   },
-  "varBits": {},
+  "varBits": {
+    "a": 16,
+    "result": 16
+  },
   "varBitDefault": 8,
   "varOrder": [
     "x",

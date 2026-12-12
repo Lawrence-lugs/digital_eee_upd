@@ -4,8 +4,9 @@ format:
   html:
     toc: true
     toc-depth: 3
+    include-in-header: asm-frames.html
 ---
-A timing-complete ASM becomes useful when the student can look at the chart and begin naming the hardware without inventing extra semantics. The mapping does not mean that there is only one possible optimized circuit. Synthesis can still share resources, simplify logic, alter state encodings, or choose different mux structures. The important point is that the required *behavioral categories* are already clear.
+An ASM with explicit timing tells us which values need storage and which logic supplies their next values. Several circuits can implement the same behavior. A synthesis tool can share resources, simplify logic, choose state encodings, and combine multiplexers.
 
 ## A practical mapping methodology
 
@@ -20,6 +21,12 @@ A timing-complete ASM becomes useful when the student can look at the chart and 
 | Reset state and register resets | What known stored configuration must reset establish? | Controller and datapath reset behavior. |
 
 The next three examples show the same mapping process from different directions. The factorial machine emphasizes register timing and the danger of a one-cycle error. The request counter adds live combinational outputs. The repeated-addition multiplier then combines registered and combinational assignments across state and conditional boxes, making the role of variable declarations explicit.
+
+Each example includes two independent simulators. Set the same inputs in the ASM and the circuit, then select **Step** in each to compare their values one rising edge at a time. Use the blue controls to change the circuit inputs. Toggle **CLK** to drive the clock manually. Only the transition from 0 to 1 loads the flip-flops. Both simulators show settled values after some logic propagation delay without modeling its duration.
+
+In the first three circuits, the current state and decision signals form the address of a read-only memory (ROM). The selected row supplies the control signals and the next state. Select **ROM table** to inspect that row. Select a datapath register to trace one bit through its gates and D flip-flop. Matching labels mark connected wires. On a small screen, scroll across the drawing or select **Fit**.
+
+Each datapath register has one 4-to-1 multiplexer (mux) at its `D` input. The controller highlights the active two-bit selection, `sel`. Follow the feedback wire from `Q` to input `00` to see how the register holds its value. Input `01` supplies the initial value or clears the register. Input `10` supplies the arithmetic result. The controller never selects `11`, so we can leave that input open.
 
 ## Example 1: Factorial and the one-cycle trap
 
@@ -38,23 +45,25 @@ reset_state INIT
 
 The reset values establish a known electrical starting point. The algorithm then performs a separate initialization operation that loads `A = 1` and `B = N`. Reset and algorithmic initialization are deliberately distinct ideas. Reset says what the registers contain when the circuit is reset. The initialization state says what values the factorial operation needs when a new computation begins.
 
-A compact ASM description is:
+Try a positive `N` from 1 through 5 for an exact result. Larger factorials overflow the 8-bit product register. This chart also needs a separate zero-input case to compute `0! = 1` correctly.
 
-![Factorial ASM](images/4.1_factorial.gif){#fig-asm-factorial  width=80%}
+::: {#fig-asm-factorial .asm-demo}
 
-::: {.callout-tip title="Try it yourself!"}
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart large" src="files/embeds/factorial.html" title="Factorial in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
 
-[Download the factorial ASM JSON](files/factorial.json){download="factorial.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset and step through the machine to watch the product and countdown registers update at each clock edge.
+With `N = 5`, step until `B = 1`. Predict the next state and the product before taking the exit edge.
 
 :::
 
-::: {.callout-note title="Figure development note" collapse="true"}
+::: {.callout-tip title="Edit a copy in ASM SimulatEEE"}
 
-**Insert the factorial ASM generated from ASM SimulatEEE here.** The intended flow is: `S0: INIT` assigns `A ← 1` and `B ← N`, then transitions to `S1: LOOP`. In `S1`, the active state operations are `A ← A * B` and `B ← B - 1`. A decision tests the currently visible register value `B == 1`. False returns to `S1`. True proceeds to `S2: DONE`, where the combinational output `done` is asserted.
-
-A GIF can be especially useful here. One version may animate the highlighted active path and visible values of `A` and `B` for `N = 5`, emphasizing that the multiply and decrement become stored only at the clock edge.
-
-**Suggested caption:** Factorial ASM with explicit register timing. The decision observes the current stored value of `B`, while `A * B` and `B - 1` are candidate next values until the edge.
+[Download the factorial ASM JSON](files/factorial.json){download="factorial.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset and step through the machine to watch the product and countdown registers update at each clock edge.
 
 :::
 
@@ -79,7 +88,7 @@ The machine stops when the *visible* value of `B` is 1. The loop still performs 
 
 ::: {.callout-warning title="Why B = 0 is one cycle too late"}
 
-If the decision waits for the visible register output `B` to become 0, then the circuit must first clock `B` from 1 to 0 while remaining in the loop. During the next state interval, the loop hardware sees `A = 120` and `B = 0`, so the multiplier forms `120 × 0`. If the loop assignment is still active at the exit edge, the register captures 0 and destroys the correct result. The error comes from register timing, not from the mathematical definition of factorial.
+If the decision waits for the visible register output `B` to become 0, then the circuit must first clock `B` from 1 to 0 while remaining in the loop. During the next state interval, the loop hardware sees `A = 120` and `B = 0`, so the multiplier forms `120 × 0`. If the loop assignment is still active at the exit edge, the register captures 0 and destroys the correct result. Testing the stored value one cycle late introduces an extra multiplication by zero.
 
 :::
 
@@ -91,14 +100,14 @@ Once the semantics are fixed, the datapath is almost a reading exercise:
 
 - `A` and `B` are declared registers, so the datapath needs two register banks with reset values.
 - `A = A * B` requires a multiplier producing a candidate input for `A`.
-- `B = B - 1` requires a decrementer or subtractor producing a candidate input for `B`.
+- The countdown adder implements `B = B - 1` by adding the eight-bit constant `−1` to `B`.
 - `A = 1` requires a constant 1 as another possible input to the `A` register.
 - `B = N` requires the external input `N` as another possible input to the `B` register.
-- Because each register has several possible next values, selection logic is required. A mux-based implementation is the natural first drawing.
+- One `sel` signal drives both 4-to-1 muxes. Code `01` selects `1` for `A` and `N` for `B`. Code `10` selects `A * B` and `B - 1`. Code `00` holds both registers in `DONE`.
 - The decision `B == 1` requires an equality comparator or equivalent Boolean logic.
-- `done` is combinational and active in `DONE` state, so it can be produced by state decode rather than a separate data register.
+- The controller drives the combinational output `done` high in `DONE`.
 
-The controller then produces the mux selects, enables, and next-state choice. One possible control table is:
+The controller selects the mux inputs and the next state. The table shows the resulting register actions and output values.
 
 | State | `B == 1` | A action | B action | `done` | Next state |
 | --- | --- | --- | --- | --- | --- |
@@ -107,19 +116,21 @@ The controller then produces the mux selects, enables, and next-state choice. On
 | `LOOP` | 1 | load `A*B` | load `B-1` | 0 | `DONE` |
 | `DONE` | x | hold | hold | 1 | `INIT` |
 
-![image placeholder: factorial datapath + controller](images/block_diagram.png){fig-alt="Placeholder block diagram for image placeholder: factorial datapath + controller" width=80%}
+::: {#fig-asm-factorial-hardware .asm-demo}
 
-::: {.callout-note title="Figure development note" collapse="true"}
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=factorial" title="Factorial circuit" loading="lazy"></iframe>
+</div>
+```
 
-**Insert the corresponding hardware implementation here.** A two-panel figure works well: one panel for the datapath and one for the controller. The datapath should visibly include registers `A` and `B`, their reset behavior, the `A * B` multiplier, the `B - 1` decrementer, constants or input sources for initialization, selection logic feeding each register, and the `B == 1` comparator. The controller panel should show the state register and the logic that produces the register controls, `done`, and next state.
-
-It is useful to label the control lines so the reader can trace each line back to an ASM operation. If the simulator's synthesized view can be exported cleanly, that image is especially appropriate here.
-
-**Suggested caption:** Datapath and controller realization of the factorial ASM. Once storage class, reset behavior, and edge timing are explicit, the major hardware blocks follow directly from the chart.
+Step to `B = 1`. Inspect the highlighted **ROM table** row, then clock once more. `B` becomes 0 on the same edge that enters `DONE`.
 
 :::
 
-The same chart could have written its assignments using `=` instead of `←`. The datapath would be identical because the declarations establish that `A` and `B` are clocked storage and `done` is combinational.
+The assignment symbols `=` and `←` give the same datapath because the declarations specify that `A` and `B` are clocked registers.
 
 ## Example 2: A request counter with live combinational outputs
 
@@ -140,23 +151,23 @@ reset_state IDLE
 
 Reset establishes `state = IDLE` and `count = 0`. Starting a run is a separate operation: the active `start` branch selects `count = 0` and the transition to `RUN` for the next edge. Returning to `IDLE` does not itself clear the count, so a completed run's value remains visible until another start or reset. The combinational outputs use their declared defaults unless an active assignment selects another value.
 
-A compact ASM description is:
+::: {#fig-asm-request .asm-demo}
 
-![Request counter ASM with combinational inputs.](images/4.2_request_counter.gif){#fig-asm-request  width=90%}
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart large" src="files/embeds/request.html" title="Request counter in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
 
-::: {.callout-tip title="Try it yourself!"}
-
-[Download the request-counter ASM JSON](files/request.json){download="request.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset the machine, then try changing `request` between clock steps to compare the live `accepted` output with the registered count.
+Set `start = 1` and step into `RUN`. Set `start = 0`, change `request` to 1, and compare `accepted` with `count` before stepping again.
 
 :::
 
-::: {.callout-note title="Figure development note" collapse="true"}
+::: {.callout-tip title="Edit a copy in ASM SimulatEEE"}
 
-**Insert the request-counter ASM generated from ASM SimulatEEE here.** The intended flow is: in `IDLE`, assert combinational `ready = 1`. Test `start`. False loops to `IDLE`; true passes through a conditional box with registered `count = 0` and enters `RUN`. In `RUN`, test `stop` first. True returns to `IDLE`. False then tests `request`. False remains in `RUN`; true passes through a conditional box containing both combinational `accepted = 1` and registered `count = count + 1`, then remains in `RUN`.
-
-If this is animated, follow the cycle-by-cycle example below, including a restart that clears the retained count. Let `request` change between clock edges so the reader can see `accepted` react before `count` changes. Also show `stop = 1` and `request = 1` together: the stop branch bypasses both request assignments.
-
-**Suggested caption:** One conditional box can activate both a live combinational output and a next-edge register update. The declarations, rather than the assignment symbol or box shape, determine the timing.
+[Download the request-counter ASM JSON](files/request.json){download="request.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset the machine, then try changing `request` between clock steps to compare the live `accepted` output with the registered count.
 
 :::
 
@@ -174,17 +185,17 @@ Starting from the reset condition, the machine can be read cycle by cycle. Each 
 | `RUN` | `stop` = 1, `request` = 1 | 2 | Stop bypasses the request branch; `count` input holds 2; `ready` = 0, `accepted` = 0. | `count` holds 2; state becomes `IDLE`. |
 | `IDLE` | `start` = 1 | 2 | `count` input selects 0; `ready` = 1, `accepted` = 0. | `count` becomes 0; state becomes `RUN` for a new run. |
 
-The two consecutive request rows illustrate that this machine counts **clock edges with an active request**, not distinct request pulses. A request held high across two eligible edges increments the count twice. The stop row also makes the priority explicit: even with `request = 1`, neither request assignment is active when the stop branch is selected.
+The machine counts **clock edges with an active request**. Holding `request` high across two eligible edges increments `count` twice. When `stop` and `request` are both high, the stop branch takes priority. The machine holds `count` and drives `accepted` low.
 
 ![Timing diagram for the request counter ASM.](images/4_req_timing.png){#fig-asm-request-timing  width=100%}
 
-::: {.callout-warning title="Why accepted does not mean already counted"}
+::: {.callout-warning title="When does an accepted request increment the count?"}
 
 Suppose `count = 7` in `RUN` with `stop = 0`. If `request` rises between edges, `accepted` rises after some logic propagation delay and the `count` input selects 8, while the visible `count` remains 7. If the request pulse lasts long enough for the combinational logic to respond but falls and settles before the next edge, `accepted` returns to 0 and the `count` input returns to hold 7. The pulse can therefore be visible on `accepted` without producing a stored increment. Capture requires the request path to remain selected with the required timing around the active edge.
 
 :::
 
-This is the same distinction between a current-cycle value and a next-edge update that mattered in the factorial example. Here it explains why executing two assignments on the same ASM path does not mean their destinations become visible at the same time. Their declarations, not their shared box or assignment symbol, determine that timing.
+The same timing rule applies to the factorial machine and the request counter. The declaration of each destination determines when its value becomes visible.
 
 ### Hardware mapping of the request counter
 
@@ -193,12 +204,12 @@ Once the semantics are fixed, the hardware follows from the same reading process
 - `count` is a declared 8-bit register, so the datapath needs a register bank with reset value 0.
 - `count = count + 1` requires an incrementer producing a candidate input for the register.
 - `count = 0` requires a constant 0 as another possible register input.
-- The register must select among zero, the incremented count, and its current value for hold. A mux-based implementation is the natural first drawing; an enable can implement the hold behavior instead.
+- The 4-to-1 mux selects the current `count` (`00`), zero (`01`), or `count + 1` (`10`).
 - The decisions read single-bit inputs `start`, `stop`, and `request`, so these signals feed the controller's selection logic directly.
 - `ready` is combinational and active in `IDLE`, so state decode produces it without a separate output register.
 - `accepted` is combinational and active only in `RUN` with `stop = 0` and `request = 1`, so state decode and input-dependent logic produce it. The same condition selects the incremented count at the register input.
 
-The controller then produces the mux selects, enables, combinational outputs, and next-state choice. One possible control table is shown below; `x` means that the input does not affect the action in that row. Reset separately establishes `state = IDLE` and `count = 0`.
+The ROM selects the mux inputs, drives the combinational outputs, and determines the next state. In the table, `x` means either input value gives the same action. Reset establishes `state = IDLE` and `count = 0`.
 
 | State | start | stop | request | Count action | ready | accepted | Next state |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -210,15 +221,17 @@ The controller then produces the mux selects, enables, combinational outputs, an
 
 Reading across a row shows what happens together: the outputs describe the current cycle, while the `count` action and next-state choice take effect at the next edge. In particular, `ready` stays 1 during the `IDLE` interval that accepts `start`; it becomes 0 after some logic propagation delay once the edge changes the state to `RUN`.
 
-![image placeholder: request-counter datapath + controller](images/block_diagram.png){fig-alt="Placeholder block diagram for image placeholder: request-counter datapath + controller" width=80%}
+::: {#fig-asm-request-hardware .asm-demo}
 
-::: {.callout-note title="Figure development note" collapse="true"}
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=request" title="Request counter circuit" loading="lazy"></iframe>
+</div>
+```
 
-**Insert the corresponding hardware implementation here.** The datapath should show the `count` register, its reset to 0, the incrementer, and selection among hold, zero, and `count + 1`. The controller should show the `IDLE`/`RUN` state register, next-state logic driven by `start` and `stop`, and combinational output logic for `ready` and `accepted`. The `request` condition should visibly influence both the live `accepted` path and the registered count-enable/next-value path.
-
-A two-panel diagram is again recommended because it makes the central teaching point visible: one ASM path can simultaneously control combinational interface logic and a register update scheduled for the edge. Label the count selection controls with the table's hold, load-zero, and increment actions. Show the `stop` condition suppressing both `accepted` and the increment selection, so the diagram preserves the chart's priority.
-
-**Suggested caption:** Hardware mapping of the request counter. `accepted` is current-cycle combinational logic, while `count` is stored datapath state, even though both are activated by the same ASM branch.
+Start a run, lower `start`, and raise `request` while `CLK` is low. Raise `stop` before the edge. Trace how the ROM suppresses both `accepted` and the count update.
 
 :::
 
@@ -241,21 +254,35 @@ combinational result[15:0] default 0
 reset_state INIT
 ```
 
-For this implementation, take `n` and `x` as unsigned 8-bit inputs. The 16-bit accumulator and result can represent their full product. The circuit samples `n` when leaving `INIT`, but it does not store `x`: keep `x` unchanged throughout the additions if the result is to equal one fixed product `n × x`.
+Take `n` and `x` as unsigned 8-bit inputs. The 16-bit accumulator and result can represent their full product. The circuit samples `n` when leaving `INIT`. The adder reads `x` directly on each iteration, so keep `x` stable to calculate the product `n × x`.
 
 Reset establishes `state = INIT`, `a = 0`, and `b = 0`. Algorithmic initialization is separate: the assignments in `INIT` prepare `a = 0` and `b = n` for capture at the edge entering `LOOP`. Both combinational outputs remain at their defaults in `INIT`, because neither is assigned there.
 
-A compact ASM description is:
+::: {#fig-asm-multiplier .asm-demo}
 
-![Repeated-addition multiplier ASM with registered and combinational assignments.](images/4.3_multiply.gif){#fig-asm-multiplier  width=90%}
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+  <label>Product width <select onchange="this.closest('div').nextElementSibling.querySelector('iframe').src=this.value">
+    <option value="files/embeds/multiplier.html">16 bits</option>
+    <option value="files/embeds/multiplier-eight.html">8 bits</option>
+  </select></label>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart large" src="files/embeds/multiplier.html" title="Repeated-addition multiplier in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
 
-::: {.callout-tip title="Try it yourself!"}
+Keep `x = 4` and `n = 3` for the trace below. The 16-bit setting follows the declarations. Try the 8-bit setting with `x = 100` and `n = 3` to see the product wrap.
+
+:::
+
+::: {.callout-tip title="Edit a copy in ASM SimulatEEE"}
 
 [Download the multiplier ASM JSON](files/multiplier.json){download="multiplier.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset and step through the additions, keeping `x` stable, and watch when `done` asserts and when `result` returns to its default.
 
 :::
 
-The critical detail is that **box placement does not determine timing**. The assignments to `a` and `b` are registered whether they appear in the `INIT` state box or the true-branch conditional box. The assignment to `result` is combinational even though it appears in a state box. The assignment to `done` is also combinational, this time in a conditional box. Every assignment uses `=`, yet its destination's declaration determines when the value becomes visible.
+**The declarations determine when each value becomes visible.** The assignments to `a` and `b` are registered in both `INIT` and the conditional box. The output `result` is combinational in the state box. The output `done` is also combinational in the conditional box. All four assignments use `=`.
 
 For `n = 3` and `x = 4`, the machine can be read cycle by cycle. Output values shown below are those reached after some logic propagation delay:
 
@@ -268,31 +295,31 @@ For `n = 3` and `x = 4`, the machine can be read cycle by cycle. Output values s
 | `LOOP` | 12 | 0 | `result` = 12; `b` > 0 is false; `done` = 1; `a` and `b` inputs select hold. | `a` holds 12, `b` holds 0; state becomes `INIT`. |
 | `INIT` | 12 | 0 | `result` = 0, `done` = 0; `a` input = 0; `b` input selects the current `n`. | `a` becomes 0, `b` captures `n`; state becomes `LOOP` for another run. |
 
-The decision reads the current stored `b`, not the pending value `b - 1`. When `b = 1`, the true branch still selects the final addition and decrement. Only after that edge does `b` become 0, making the false branch active. During this final `LOOP` interval, `result` exposes the completed product and `done` becomes 1 without waiting for another edge. For `n = 0`, the machine enters `LOOP` with `a = b = 0`, immediately selects the completion branch after some logic propagation delay, and performs no additions.
+The decision reads the stored value of `b`. When `b = 1`, the true branch selects the final addition and decrement. The edge that captures the sum also sets `b` to 0. During the final `LOOP` interval, `result` shows the product and `done` becomes 1 after some logic propagation delay. For `n = 0`, the machine enters `LOOP` with `a = b = 0` and takes the completion branch immediately.
 
 ![Timing diagram for the multiplier ASM.](images/4_mult_timing.png){#fig-asm-multiplier-timing  width=100%}
 
-::: {.callout-warning title="The completed result is not held at the output"}
+::: {.callout-warning title="When to capture the completed product"}
 
-`result` is combinational, not a separate result register. It shows partial sums during `LOOP`; treat it as the completed product only while `done = 1`. At the edge returning to `INIT`, `a` still holds the product, but `result` and `done` return to their defaults after some logic propagation delay because their assignments are no longer active. A receiving register can capture the product at that edge, using `done` as its enable and meeting the required timing. Waiting until the following `INIT` interval to read `result` instead yields 0.
+The combinational output `result` shows partial sums during `LOOP`. Treat it as the completed product only while `done = 1`. A receiving register can capture the product on the edge that returns the machine to `INIT`. After that edge, `a` still holds the product. The outputs `result` and `done` return to their defaults after some logic propagation delay.
 
 The machine also restarts automatically: there is no start input or wait-for-acknowledgment state. The next edge leaving `INIT` clears `a` and loads a new `b` from `n`.
 
 :::
 
-This example separates storage from visibility. An assignment inside a state box need not wait for an edge, and an assignment inside a conditional box need not take effect immediately. Even a stored accumulator can be hidden by a combinational output returning to its default. The declarations and active path explain all three behaviors.
+The distinction between storage and visibility matters here. The register `a` stores the product, and the active path determines when `result` exposes it.
 
 ### Hardware mapping of the multiplier ASM
 
 Once the semantics are fixed, the datapath follows directly:
 
 - `a` and `b` require 16-bit and 8-bit register banks, respectively, both with reset value 0.
-- `a = a + x` requires an adder, with unsigned `x` extended to the accumulator width. This repeated-addition implementation does not require a dedicated multiplication operator in the datapath.
-- `b = b - 1` requires a decrementer. The `b > 0` decision requires a nonzero detector for the unsigned countdown value.
+- The adder for `a = a + x` takes the current accumulator value and the zero-extended input `x`.
+- A second adder implements `b = b - 1` using a `−1` input. A nonzero detector tests `b > 0`.
 - Initialization adds constant 0 as a candidate input to `a` and external `n` as a candidate input to `b`.
-- Selection logic chooses initialization, arithmetic update, or hold for each register. Muxes and/or register enables implement these choices.
-- `result = a` requires combinational selection between the current accumulator output in `LOOP` and default 0 in `INIT`; it does not require another register bank.
-- `done` requires combinational logic for `state == LOOP` and `b == 0`. Its false-branch placement selects its activation condition, not storage.
+- The two 4-to-1 muxes share `sel`. Code `01` selects `0` for `a` and `n` for `b`. Code `10` selects `a + x` and `b - 1`. Code `00` holds both registers while `done` is high.
+- The `result` mux selects the current accumulator output in `LOOP` and the default 0 in `INIT`.
+- The ROM drives `done` high when `state == LOOP` and `b == 0`.
 
 The controller produces the register controls, output selection, and next-state choice. One possible control table is shown below; `—` means that the decision does not affect that row. It avoids using `x` as a don't-care marker because `x` is an input name here.
 
@@ -304,13 +331,17 @@ The controller produces the register controls, output selection, and next-state 
 
 The last row captures the timing distinction particularly clearly: `result = a` and `done = 1` describe current-cycle outputs, while the transition to `INIT` waits for the edge. The two registers receive no active assignment on that branch, so both hold at the transition.
 
-![Figure placeholder: repeated-addition multiplier datapath and controller.](images/block_diagram.png){#fig-asm-multiplier-hardware fig-alt="Placeholder for accumulator and countdown registers, adder, decrementer, selection logic, and combinational result and done outputs." width=80%}
+::: {#fig-asm-multiplier-hardware .asm-demo}
 
-::: {.callout-note title="Figure development note — Multiplier hardware" collapse="true"}
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=multiplier" title="Repeated-addition multiplier circuit" loading="lazy"></iframe>
+</div>
+```
 
-Use two panels for datapath and controller. Show the `a` and `b` registers, reset-to-zero connections, `a + x` adder, `b - 1` decrementer, and input selection among initialization, arithmetic, and hold. Connect `n` to the initialization input of `b`; connect `x` directly to the adder through unsigned width extension, without inventing an input register.
-
-Feed the `b > 0` detector into the controller. Show the `INIT`/`LOOP` state register and label its controls using the three table rows. Draw the `result` mux selecting `a` in `LOOP` and 0 otherwise, and the logic asserting `done` only in `LOOP` when `b = 0`. Keep both output paths visibly combinational. Highlight that the return to `INIT` removes the product from `result` even while the `a` register still stores it.
+Follow `a` and `result` through the last addition and the return to `INIT`. Change `x` during another run to see which input goes directly to the adder.
 
 :::
 
@@ -318,7 +349,7 @@ The same declaration controls `a` in a state box and a conditional box; the same
 
 ## What “straightforward hardware mapping” really means
 
-A hardware-mappable ASM does not claim that a student can draw one fixed gate-level circuit by tracing every line literally. Hardware synthesis still has choices. A multiplier might be a dedicated DSP block or synthesized logic. A register mux might become a clock enable. State encoding might be binary, one-hot, or tool-selected. Boolean logic can be minimized.
+Several implementations can satisfy the same ASM. For example, a synthesis tool can implement a multiplier with a dedicated DSP block or with logic gates. It can also select a binary or one-hot state encoding.
 
 The stronger and more useful claim is that the chart already determines the **required synchronous behavior**. A compliant implementation must preserve:
 
@@ -335,13 +366,13 @@ That is enough to connect an ASM chart, a timing diagram, next-value equations, 
 
 ## Bonus: From explicit semantics to executable hardware
 
-The semantics in this article were deliberately defined so that translating an ASM into a **hardware description language (HDL)** is straightforward. The translator should not have to guess whether an arrow means “change now” or “store at the next edge,” whether an omitted assignment means hold or default, or whether moving an operation into a conditional box adds a cycle. The declarations and active-path rules already answer those questions.
+We defined the ASM semantics to make translation into a **hardware description language (HDL)** straightforward. Each declaration identifies when a value changes. The active path identifies which assignment supplies that value. Together, these rules tell the translator what to generate for each destination.
 
-Registered destinations become clocked storage with reset values. Combinational destinations become current-cycle logic with defaults. Decisions select output expressions, register next values, and the next state. The one-assignment-per-active-path rule removes conflicting writes, while the prohibition on combinational cycles permits an acyclic logic implementation. Translation still needs concrete choices such as signal widths, signedness, clock edge, and reset mechanism, but it does not need to invent the machine's timing behavior.
+Registered destinations become clocked storage with reset values. Combinational destinations become current-cycle logic with defaults. Decisions select outputs, register inputs, and the next state. One assignment per destination on each active path prevents conflicting writes. The design also needs explicit choices for signal widths, signedness, clock edge, and reset mechanism.
 
-### A small chart, a direct Verilog translation
+### Translating a single-state request counter into Verilog
 
-Consider a single-state counter with a live `accepted` output:
+Consider a counter with one state, `WAIT`, and a live output, `accepted`.
 
 ```text
 input request
@@ -356,19 +387,23 @@ WAIT:
     next_state WAIT
 ```
 
-Both assignments occupy the same conditional box. Nevertheless, `accepted` responds after some logic propagation delay, while `count` changes only at an active clock edge for which `request` is asserted. Otherwise, `accepted` takes its default 0 and `count` holds.
+The same conditional box assigns `accepted` and `count`. When `request` rises, `accepted` follows it after some logic propagation delay. The counter increments at each rising edge with `request = 1`. When `request` falls, `accepted` returns to 0 and `count` holds.
 
-![Figure placeholder: a single-state request counter and its Verilog translation.](images/block_diagram.png){#fig-asm-verilog-export fig-alt="Placeholder for an ASM with a WAIT state, a request decision, and a conditional box assigning accepted and count." width=80%}
+::: {#fig-asm-verilog-export .asm-demo}
 
-::: {.callout-note title="Figure development note — ASM to Verilog" collapse="true"}
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" src="files/embeds/verilog.html" title="Single-state request counter in ASM SimulatEEE" loading="lazy"></iframe>
+</div>
+```
 
-Draw the declarations beside an initial-state arrow pointing to the `WAIT` state box. Below it, place a decision diamond labeled `request == 1?`. Its true branch enters one conditional box containing `accepted ← 1` and `count ← count + 1`; its false branch bypasses that box. Both branches return to `WAIT`. Identify `accepted` as combinational and `count` as an 8-bit register; do not separate their assignments into different clock steps.
-
-Pair the chart with the Verilog below, using matching colors to connect the default/active assignment for `accepted` to the combinational block and the reset/conditional update for `count` to the clocked block. An optional GIF can start at `count = 7`, raise `request` between edges to show `accepted = 1` while `count` remains 7, and then show `count = 8` at the next rising edge. A final frame can show the simulator's **Export Verilog** menu command and downloaded code; that generated code need not have the same formatting or structure as this hand-written example.
+Set `request = 1` and watch `accepted`. Select **Step** twice to increment `count` twice. Set `request = 0` and step again to see the register hold its value.
 
 :::
 
-Here is one equivalent Verilog implementation. This example chooses unsigned 8-bit arithmetic (so the counter wraps from 255 to 0), a rising-edge clock, and an active-high synchronous reset. Reset must therefore be asserted across a rising edge to establish the starting value. These implementation choices are explicit rather than inferred from the chart's assignment punctuation.
+The Verilog implementation uses an unsigned 8-bit counter, so the count wraps from 255 to 0. The clocked block gives the active-high synchronous reset priority over `request`. The ASM’s **Reset** button restores the initial values directly. To reach the same condition in the circuit, keep `reset` high across a rising edge, then release it.
 
 ```verilog
 module request_counter (
@@ -395,20 +430,40 @@ module request_counter (
 endmodule
 ```
 
-There is no explicit state register here because `WAIT` is the only state: the controller is constant. A multi-state chart additionally needs state storage and next-state logic, as in the preceding request-counter example. Also, Verilog's `reg` keyword does not by itself mean a physical register: `accepted` is assigned in a complete combinational block, while `count` is assigned in a clocked block.
+The circuit connects `request` directly to `accepted`. When `reset` is high, the controller selects zero (`01`) at the 4-to-1 mux regardless of `request`. When `reset` is low, `request` selects either `count + 1` (`10`) or the stored count (`00`). This gives `reset` the same priority as the first `if` in the clocked block.
 
-Unlike the ASM notation, Verilog distinguishes blocking (`=`) and nonblocking (`<=`) procedural assignments. This implementation uses blocking assignments for combinational logic and nonblocking assignments for clocked updates, following the convention explained in [UC Berkeley's Verilog primer](https://www-inst.eecs.berkeley.edu/~eecs151/fa25/static/asic/lab1/docs/verilog/) and this site's [Verilog Crash Course](https://digital.eee.upd.edu.ph/pages/verilogCrashCourse/). The translator selects those constructs from the ASM declarations; the chart author does not need to encode that distinction in every assignment symbol.
+::: {#fig-asm-verilog-hardware .asm-demo}
 
-This is a behavioral description, not a model of physical gate delays: no artificial delay statements are needed to express the intended hardware. The implemented circuit must still meet clock timing and input setup/hold requirements. Those implementation checks remain necessary even when the chart's logical behavior is unambiguous.
+```{=html}
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=verilog" title="Single-state request counter circuit" loading="lazy"></iframe>
+</div>
+```
+
+Set `request = 1` and step twice. Set `reset = 1` and check `D` and `Q` before stepping again. The next rising edge clears `count` while `accepted` stays high.
+
+:::
+
+The machine always remains in `WAIT`, so its only storage is the eight-bit count register. The Verilog keyword `reg` appears on both outputs. The `always @(*)` block describes combinational logic for `accepted`, and `always @(posedge clk)` describes flip-flops for `count`.
+
+This example uses blocking assignments (`=`) for combinational logic and nonblocking assignments (`<=`) for clocked updates. [UC Berkeley's Verilog primer](https://www-inst.eecs.berkeley.edu/~eecs151/fa25/static/asic/lab1/docs/verilog/) and the [Verilog Crash Course](https://digital.eee.upd.edu.ph/pages/verilogCrashCourse/) explain this convention. The translator selects the appropriate Verilog construct from each ASM declaration.
+
+The Verilog code describes when the circuit updates each signal. Physical timing analysis checks propagation delays and verifies the setup and hold requirements of the flip-flops.
 
 ### Try the export in ASM SimulatEEE
 
-[ASM SimulatEEE](asm-simulateee.qmd) includes an **Export Verilog** command. Build and step an ASM, then export it to inspect how its declarations and active paths become hardware-description code. The example above is an illustrative translation, not a verbatim sample of the exporter's output; equivalent implementations may organize their logic differently.
+[ASM SimulatEEE](asm-simulateee.qmd) includes an **Export Verilog** command. Build and step the counter, then export it. Compare the generated code with the example above. Look for the logic that drives `accepted` and the clocked block that updates `count`. Equivalent implementations can organize these operations differently.
 
 [Open ASM SimulatEEE and try Export Verilog](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html){.btn .btn-primary target="_blank"}
 
-*For students who want to go further into HDL coding, the [Verilog Crash Course](https://digital.eee.upd.edu.ph/pages/verilogCrashCourse/) on this same site develops the connection from algorithms to hardware descriptions, covering combinational logic, sequential logic, and testbenches. It is complemented by the free, browser-based [Verilog IDE](https://digital.eee.upd.edu.ph/verilog), where you can write and simulate Verilog in a workflow similar to [EDA Playground](https://edaplayground.com/). The [Verilog-based labs](https://digital.eee.upd.edu.ph/exercises) offer further practice in HDL coding and hardware implementation; that collection is intended to grow as more exercises are added.*
+*For students who want to go further into HDL coding, the [Verilog Crash Course](https://digital.eee.upd.edu.ph/pages/verilogCrashCourse/) on this same site develops the connection from algorithms to hardware descriptions, covering combinational logic, sequential logic, and testbenches. It is complemented by the free, browser-based [Verilog IDE](https://digital.eee.upd.edu.ph/verilog), where you can write and simulate Verilog in a workflow similar to [EDA Playground](https://edaplayground.com/). The [Verilog-based labs](https://digital.eee.upd.edu.ph/exercises) offer further practice in HDL coding and hardware implementation.*
 
-That is the payoff of defining the semantics first. The chart, its simulation, and its hardware description need not be three interpretations of an informal drawing. They can be three representations of the same specified machine.
+## From a flowchart to a hardware description
 
-**The ASM is no longer just a picture of the algorithm. It is a specification that can become hardware.**
+A flowchart shows the operations of an algorithm and the decisions that connect them. To build a circuit, we also need to know which operations happen together, which values we need to store, and when those values change.
+
+An ASM bridges the gap between the flowchart and a hardware description. Trace the active path through one state to see which operations run together. Read the variable declarations to see which signals respond during that cycle and which values the registers capture at the next clock edge.
+
+**We can predict how the hardware will behave, cycle by cycle, before we draw a single gate or write a line of HDL.**

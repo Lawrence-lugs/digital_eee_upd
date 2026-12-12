@@ -15,7 +15,7 @@ These five rules follow [Chapter 3](03-semantics.qmd) in the same order. **Boxes
 ## 1. Variable declarations {#declarations-and-assignment}
 
 - Declare external inputs as read-only signals that may change independently of the clock. Declare every assignable variable as **registered**, with a reset value, or **combinational**, with a default. Define one initial/reset state.
-- Declarations, not assignment punctuation (`=` or `←`) or box type, determine storage and timing.
+- The destination’s declaration determines storage and timing for both `=` and `←` in any assignment box.
 
 ## 2. ASM elements and the active path {#the-current-state-and-active-asm-path}
 
@@ -25,7 +25,7 @@ These five rules follow [Chapter 3](03-semantics.qmd) in the same order. **Boxes
 ## 3. Assignment rules {#assignment-rules}
 
 - Each destination may have **at most one assignment per active path per ASM step**, across all state and conditional boxes. Mutually exclusive branches may assign the same destination.
-- Express alternatives and priority through decisions, not the written order of conflicting assignments. An active assignment may override a declared default, but not another assignment on that path.
+- Use decisions to express alternatives and priority. An active assignment may override only a declared default.
 
 ## 4. Combinational variables {#timing-of-combinational-variables}
 

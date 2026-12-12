@@ -41,16 +41,26 @@ include-in-header:
       Course materials, interactive simulation tools, and open-source hardware
       from the Digital Design Group at the University of the Philippines Diliman.
     </p>
-    <div class="flex gap-4 flex-wrap justify-center">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <a href="pages/ASM/index.html"
+         class="inline-block font-semibold px-6 py-3 rounded-lg transition-colors border border-transparent"
+         style="background: #6B0D1A; color: white;">
+        Algorithmic State Machines
+      </a>
       <a href="pages/verilogCrashCourse/index.html"
          class="inline-block font-semibold px-6 py-3 rounded-lg transition-colors border border-transparent"
          style="background: #6B0D1A; color: white;">
         Verilog Crash Course
       </a>
       <a href="kmapgameee"
-         class="inline-block font-semibold px-6 py-3 rounded-lg transition-colors border"
+         class="inline-block font-semibold px-6 py-3 rounded-lg transition-colors border bg-white"
          style="border-color: #6B0D1A; color: #6B0D1A;">
         Try the KMap Game
+      </a>
+      <a href="https://digital.eee.upd.edu.ph/riscv-simulator.html"
+         class="inline-block font-semibold px-6 py-3 rounded-lg transition-colors border bg-white"
+         style="border-color: #6B0D1A; color: #6B0D1A;">
+        Try the RISC-V Simulator
       </a>
     </div>
   </div>
@@ -875,28 +885,53 @@ include-in-header:
 ::: {}
 ```{=html}
 <!-- ─── COURSE MATERIALS ──────────────────────────────────────────────────── -->
-<section class="py-16 px-8 bg-white">
+<section class="py-16 px-0 px-md-4 bg-white">
   <div class="max-w-5xl mx-auto">
     <h2 class="text-2xl font-bold text-gray-800 mb-1">Course Materials</h2>
     <p class="text-gray-500 mb-8 text-sm">Open educational resources for digital design</p>
+
+    <a href="pages/ASM/index.html"
+       class="block rounded-xl border border-gray-200 mb-4
+              hover:shadow-md hover:border-red-300 transition-all overflow-hidden group">
+      <div class="flex flex-col md:flex-row">
+        <div class="p-3 p-md-4 flex-1">
+          <p class="text-xs font-mono tracking-widest uppercase mb-3" style="color: #6B0D1A;">Interactive Article &nbsp;·&nbsp; 5 Chapters</p>
+          <h3 class="text-2xl font-bold text-gray-900 mt-0 mb-3 group-hover:text-red-800 transition-colors">
+            Algorithmic State Machines
+          </h3>
+          <p class="text-gray-500 leading-relaxed mb-4">
+            How does a flowchart become a circuit? Step through an ASM chart and its circuit
+            to see which signals change between clock edges and which values the registers
+            capture at the next edge.
+          </p>
+          <span class="text-sm font-semibold" style="color: #7B0D1E;">Read Article →</span>
+        </div>
+        <div class="d-none d-md-flex items-center justify-center bg-gray-50 p-8"
+             style="min-width: 260px;">
+          <img src="pages/ASM/images/3.2_blocks.png"
+               alt="ASM chart that asserts grant when request is high in the WAIT state"
+               style="max-height: 180px; width: auto; opacity: 0.85;">
+        </div>
+      </div>
+    </a>
 
     <a href="pages/verilogCrashCourse/index.html"
        class="block rounded-xl border border-gray-200
               hover:shadow-md hover:border-red-300 transition-all overflow-hidden group">
       <div class="flex flex-col md:flex-row">
-        <div class="p-8 flex-1">
-          <p class="text-xs font-mono tracking-widest uppercase mb-3" style="color: #6B0D1A;">Course Material &nbsp;·&nbsp; 6 Modules</p>
-          <h3 class="text-2xl font-bold text-gray-900 mb-3 group-hover:text-red-800 transition-colors">
+        <div class="p-3 p-md-4 flex-1">
+          <p class="text-xs font-mono tracking-widest uppercase mb-3" style="color: #6B0D1A;">8 Core Modules &nbsp;·&nbsp; 3 Optional Modules</p>
+          <h3 class="text-2xl font-bold text-gray-900 mt-0 mb-3 group-hover:text-red-800 transition-colors">
             Verilog Crash Course
           </h3>
-          <p class="text-gray-500 leading-relaxed mb-5">
-            A structured introduction to Verilog HDL covering combinational logic,
-            sequential circuits, finite state machines, verification techniques,
-            and coding best practices. Originally deployed on UVLe.
+          <p class="text-gray-500 leading-relaxed mb-4">
+            Turn an algorithm into a state machine in Verilog. Write combinational and sequential
+            logic, build a testbench, and verify your design in simulation. The optional modules
+            cover structural Verilog, advanced syntax, and SystemVerilog.
           </p>
           <span class="text-sm font-semibold" style="color: #7B0D1E;">View Course →</span>
         </div>
-        <div class="hidden md:flex items-center justify-center bg-gray-50 p-8"
+        <div class="d-none d-md-flex items-center justify-center bg-gray-50 p-8"
              style="min-width: 260px;">
           <img src="pages/verilogCrashCourse/images/pattern_detector.png"
                alt="FSM diagram example"

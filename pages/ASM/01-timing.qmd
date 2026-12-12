@@ -8,7 +8,7 @@ format:
 
 A conventional software reading treats assignments as an ordered sequence: one statement updates a variable, and the next statement uses that updated value. Mapping the same statements into hardware requires information that their written order alone does not provide. **Which variables store values in registers, which respond through combinational logic, and which operations are separated by clock edges?** Without explicit descriptions of these properties, the same algorithm can suggest different results or different times at which a result becomes available. 
 
-The following two case studies show why specifying what a circuit computes is not enough; we must also specify when its values change by **explicitly defining the storage types of the variables used**.
+The following two case studies show how **declaring the storage type of each variable** tells us when its value changes.
 
 ## Case Study 1: How to interpret assignments that are written sequentially?
 
@@ -76,7 +76,7 @@ if (C == 1) D = 1;
 
 The first statement changes `C` to 1. The condition then reads that updated value, so the second assignment executes and changes `D` to 1. After the sequence, **`C = D = 1`**. There is no hardware clock-edge requirement in this software interpretation.
 
-For the hardware cases below, imagine enabling a circuit that implements these two statements and leaving it enabled throughout the experiment. The circuit continuously tries to make `C` equal to 1 and checks whether the currently visible `C` is 1 to determine whether to assign 1 to `D`. It does not execute the first line, finish it, and then move on to the second line as a processor would. Both pieces of logic are present and operating together.
+For the hardware cases below, imagine that the circuit stays enabled throughout the experiment. One part of the circuit drives the assignment to `C`. At the same time, the other part tests the visible value of `C` to determine whether to assign 1 to `D`.
 
 ### C and D are registers: D needs two active edges
 
@@ -84,7 +84,7 @@ Before the first edge, `C = 1` prepares 1 at the input of register `C`, but its 
 
 At the **first active edge**, `C` captures 1 while `D` remains 0. The important detail is that both registers capture according to the values available before that edge. `D` cannot use the new output of `C` at the very edge that produces it.
 
-After this edge, the condition can see the stored `C = 1`. The conditional logic responds after some logic propagation delay and selects 1 for the input of register `D`. That input is now ready, but `D` still stores 0 until the **second active edge**, when it captures 1. Thus the visible values progress from `C = 0, D = 0`, to `C = 1, D = 0`, and finally to `C = 1, D = 1`. The two-edge result comes from the two stages of storage, not from deliberately scheduling the statements in separate steps.
+After this edge, the condition can see the stored `C = 1`. The conditional logic responds after some logic propagation delay and selects 1 for the input of register `D`. That input is now ready, but `D` still stores 0 until the **second active edge**, when it captures 1. Thus the visible values progress from `C = 0, D = 0`, to `C = 1, D = 0`, and finally to `C = 1, D = 1`. The two stages of storage account for the two edges.
 
 ![Timing diagram when C and D are both registers.](images/1_regCD.png){#fig-regCD  width=65%}
 
@@ -92,7 +92,7 @@ After this edge, the condition can see the stored `C = 1`. The conditional logic
 
 Now remove the storage associated with `C`, but keep `D` as a register. When the circuit is enabled, `C = 1` makes the visible value of `C` become 1 after some logic propagation delay. There is no need to wait for a clock edge to make that value available to the condition.
 
-The condition becomes true and selects 1 for the input of register `D` before the first edge. `D` still holds its initial 0 during this interval because it is a register. At the **first active edge**, it captures 1. Removing storage from `C` has removed one edge of waiting: the condition can respond within the cycle instead of waiting for a registered update of `C`.
+The condition becomes true and selects 1 for the input of register `D` before the first edge. `D` still holds its initial 0 during this interval because it is a register. At the **first active edge**, it captures 1. Combinational `C` lets the condition respond within the first cycle.
 
 ![Timing diagram when C is combinational and D is registered.](images/1_combiC.png){#fig-combiC  width=45%}
 
@@ -104,17 +104,17 @@ At the **first active edge**, `C` captures 1. Once that new register output is v
 
 ![Timing diagram when C is registered and D is combinational.](images/1_combiD.png){#fig-combiD  width=45%}
 
-Both mixed cases therefore need only one active edge, but the location of the storage changes the timing around that edge. With combinational `C` and registered `D`, the logic prepares `D`'s input before the edge and `D` captures it at the edge. With registered `C` and combinational `D`, the edge updates `C` first, and the logic driving `D` responds afterward. Here `D` changes because the new value propagates from `C`, not because `D` itself is clocked.
+Both mixed cases require one active edge. With combinational `C` and registered `D`, the logic prepares the input of `D` before the edge. With registered `C` and combinational `D`, the edge updates `C` first. The new value then propagates through the logic that drives `D`.
 
 ### C and D are combinational: neither waits for an active edge
 
 Finally, remove storage from both `C` and `D`. Enabling the circuit drives `C` to 1 after some logic propagation delay. The condition responds to that visible value, and its selected assignment drives `D` to 1 after some logic propagation delay through the conditional logic. Neither signal needs a clock edge to change.
 
-Both therefore become 1 **without waiting for an active edge**, although the changes are not instantaneous. The dependence of `D` on `C` is a logic propagation relationship: a change travels through the circuit. It is not a processor executing one instruction after another, nor a pair of registers passing a value across successive clock edges.
+Both signals reach 1 **without waiting for an active edge**. The change in `C` propagates through the decision logic before `D` settles.
 
 ![Timing diagram when C and D are both combinational.](images/1_combiCD.png){#fig-combiCD  width=35%}
 
-The assignment text and condition are identical in all four hardware interpretations. **Changing only the variable interpretations changes whether `D` needs two edges, one edge, or no edge at all—and whether it captures a value at an edge or responds through combinational logic afterward.** The final values alone would inevitably hide this difference: every case eventually reaches `C = D = 1`; however, the timing of those changes depends on the variable declarations and is critical for correct hardware implementation. An ASM must therefore specify timing explicitly, rather than leave the reader to infer when those values become available from the written order of the statements.
+All four cases use the same assignments and eventually reach `C = D = 1`. **The declarations determine whether `D` reaches 1 after two edges, after one edge, or within the current cycle.** They also tell us whether `D` captures a value at an edge or responds after some logic propagation delay.
 
 ## Key idea: Two kinds of change happen around one clock cycle
 
@@ -147,7 +147,7 @@ The proposed standard resolves the ambiguous assignment issue before the chart i
 
 A useful exercise is to predict a timing trace, change an input between clock edges, and compare the prediction with the simulator. Reset returns each run to a known starting point. The same reasoning explains the circuit: which values need storage, which expressions feed the registers, and which decisions select those expressions. The chart, timing trace, and hardware drawing can all be checked against one another. **A truly hardware-mappable ASM contains enough information to make all three interpretations consistent and predictable.**
 
-::: {.callout-note title="Cycle-level timing, not gate-level timing"}
+::: {.callout-note title="What cycle-level timing tells us"}
 
 The standard distinguishes changes that may occur within the current clock period from changes that wait for the active clock edge. Exact nanosecond delays, setup time, hold time, clock skew, and post-route timing remain part of physical implementation and timing analysis.
 

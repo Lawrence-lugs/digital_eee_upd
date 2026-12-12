@@ -104,17 +104,16 @@
     "N": 5
   },
   "combDefaults": {
-    "result": 0,
     "done": 0
   },
-  "forcedRegisters": [],
+  "forcedRegisters": ["A", "B"],
   "forcedCombinational": [
     "done"
   ],
   "signedVars": [],
   "regInitValues": {
-    "a": 0,
-    "result": 0
+    "A": 0,
+    "B": 0
   },
   "varBits": {
     "N": 8

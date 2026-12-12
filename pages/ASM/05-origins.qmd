@@ -5,7 +5,7 @@ format:
     toc: true
     toc-depth: 3
 ---
-After teaching introductory digital design for several years, I became increasingly aware of a gap in the way we introduce students to digital systems. We spend a great deal of time on truth tables, flip-flop excitations, Karnaugh maps, and classical synthesis techniques. Those foundations are essential, but circuits can begin to feel like isolated diagrams rather than machines with behavior, purpose, and flow.
+After teaching introductory digital design for several years, I became increasingly aware of a gap in the way we introduce students to digital systems. We spend a great deal of time on truth tables, flip-flop excitations, Karnaugh maps, and classical synthesis techniques. These foundations are essential. I also want students to see how the individual circuits work together and how a machine behaves over time.
 
 At some point, a student who wants to understand processors, accelerators, controllers, or other larger architectures has to make a conceptual jump. A state diagram can describe control, but it says very little about the arithmetic and data movement happening alongside that control. A software algorithm can describe those operations, but it does not naturally express the clocked storage behavior that makes the algorithm into hardware. I wanted students to encounter a representation that could sit between those worlds and let them see digital design as the process of describing how hardware thinks, decides, stores, and acts over time.
 
