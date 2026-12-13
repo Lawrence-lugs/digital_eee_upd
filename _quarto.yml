@@ -52,6 +52,8 @@ project:
     - cp -r static_apps/ripes _site/
   resources:
     - "pages/ASM/files/embeds/*.html"
+    - "pages/verilogCrashCourse/embed/*.html"
+    - "pages/verilogCrashCourse/embed/*.js"
     - "googleba81d2991a90411e.html"
     - "static_apps/snapshots/*.jpg"
     - "static_apps/snapshots/*.png"
