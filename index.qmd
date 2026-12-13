@@ -1,5 +1,16 @@
 ---
 title: ""
+description: >
+  Free interactive engineering simulators and educational
+  resources for digital logic, computer architecture,
+  RISC-V, embedded systems, AI accelerators, electronics,
+  and electrical engineering. Developed at the University
+  of the Philippines Diliman.
+image: logo.png
+open-graph:
+  title: "EEE Digital | UP Diliman"
+twitter-card:
+  title: "EEE Digital | UP Diliman"
 page-layout: full
 toc: false
 include-in-header:

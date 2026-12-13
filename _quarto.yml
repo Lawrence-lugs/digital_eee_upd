@@ -50,6 +50,8 @@ project:
     - cp static_apps/maxwell_equations.html _site/
     - cp static_apps/ac_motor_simulator.html _site/
     - cp -r static_apps/ripes _site/
+    # Run after all simulator copies so the sitemap includes the published tools.
+    - python scripts/generate_sitemap.py
   resources:
     - "pages/ASM/files/embeds/*.html"
     - "pages/verilogCrashCourse/embed/*.html"
@@ -61,7 +63,17 @@ project:
     - "static_apps/snapshots/under-construction.svg"
 
 website:
-  title: "EEE Digital"
+  title: "EEE Digital | UP Diliman"
+  site-url: "https://digital.eee.upd.edu.ph/"
+  description: >
+    Free interactive engineering simulators and educational
+    resources for digital logic, computer architecture,
+    RISC-V, embedded systems, AI accelerators, electronics,
+    and electrical engineering. Developed at the University
+    of the Philippines Diliman.
+  open-graph: true
+  twitter-card: true
+  search: true
   favicon: logo.png
   page-navigation: true
   bread-crumbs: true
