@@ -56,6 +56,7 @@ project:
     - "pages/ASM/files/embeds/*.html"
     - "pages/verilogCrashCourse/embed/*.html"
     - "pages/verilogCrashCourse/embed/*.js"
+    - "google8a54f1b646bf2fcb.html"
     - "googleba81d2991a90411e.html"
     - "static_apps/snapshots/*.jpg"
     - "static_apps/snapshots/*.png"
