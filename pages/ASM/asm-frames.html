@@ -56,3 +56,54 @@
   .asm-frame, .sim-heading { display: none; }
 }
 </style>
+<script>
+// Some embedded browsers report a MutationObserver error when several
+// same-origin iframes start together. Load nearby demos one at a time.
+window.addEventListener('load', () => {
+  const pending = new Set();
+  let loading = false;
+
+  function loadNext() {
+    if (loading || !pending.size) return;
+    const frame = pending.values().next().value;
+    pending.delete(frame);
+    nearby?.unobserve(frame);
+    loading = true;
+
+    // A stalled request should not block the rest of the lesson.
+    const timeout = setTimeout(finish, 10000);
+    function finish() {
+      clearTimeout(timeout);
+      frame.removeEventListener('load', finish);
+      loading = false;
+      loadNext();
+    }
+    frame.addEventListener('load', finish);
+    frame.src = frame.dataset.src;
+    delete frame.dataset.src;
+  }
+
+  const nearby = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting) pending.add(target);
+      else pending.delete(target);
+    }
+    loadNext();
+  }, {rootMargin: '700px 0px'}) : null;
+
+  for (const frame of document.querySelectorAll('iframe.asm-frame[data-src]')) {
+    const picker = frame.closest('.asm-demo')?.querySelector('select.asm-source');
+    if (picker) {
+      frame.dataset.src = picker.value;
+      picker.addEventListener('change', () => {
+        frame.dataset.src = picker.value;
+        pending.add(frame);
+        loadNext();
+      });
+    }
+    if (nearby) nearby.observe(frame);
+    else pending.add(frame);
+  }
+  loadNext();
+});
+</script>

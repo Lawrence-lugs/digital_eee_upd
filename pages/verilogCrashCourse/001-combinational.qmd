@@ -3,6 +3,7 @@ title: "Module 001: Writing Combinational Logic"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 In programming, you often write a sequence of instructions that run in order. In hardware, however, **combinational logic evaluates everything at the same time**. Verilog models this with the `assign` keyword and logical/arithmetic operators.
@@ -15,7 +16,7 @@ The `assign` statement ties a wire to an expression. Think of it like drawing a 
 
 ---
 
-```
+```verilog
 module simple_and(
     input a,
     input b,
@@ -25,7 +26,20 @@ module simple_and(
 endmodule
 ```
 
-![assign](./Course_ Verilog Crash Course_files/assign_v2.png){width=55%}
+Leave `a` at `1` and switch `b` on. What happens to `y`? Switch `a` off, then try both values of `b` again. Open **Function table** to see all four combinations.
+
+::: {#hardware-simple-and .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Single-bit AND gate</strong>
+<a href="embed/circuit.html?example=simple-and" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=simple-and" title="Single-bit AND gate interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -44,23 +58,29 @@ Verilog supports many operators that can be used for `assign` statements. Here a
 
 ---
 
-```
+```verilog
+wire [3:0] a, b;       // driven by the two input boxes below
+wire [3:0] sum, diff, twice;
+
 assign sum = a + b;    // addition
-```
-
-![arithmetic_add](./Course_ Verilog Crash Course_files/arithmetic_add (1).png){width=40%}
-
-```
 assign diff = a - b;   // subtraction
-```
-
-![arithmetic_sub](./Course_ Verilog Crash Course_files/arithmetic_sub (1).png){width=40%}
-
-```
 assign twice = a * 2;  // multiply by constant
 ```
 
-![arithmetic_mult](./Course_ Verilog Crash Course_files/arithmetic_mult.png){width=40%}
+Each wire here is four bits wide. Enter `12` for `a` and `5` for `b`. The sum is `17`, or `10001` in binary. Which four bits make it onto `sum`?
+
+::: {#hardware-arithmetic .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Three parallel arithmetic operations</strong>
+<a href="embed/circuit.html?example=arithmetic" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=arithmetic" title="Three parallel arithmetic operations interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -74,29 +94,29 @@ assign twice = a * 2;  // multiply by constant
 
 ---
 
-```
+```verilog
+wire [3:0] and_bits, or_bits, xor_bits, not_a;
+
 assign and_bits = a & b;  // bitwise AND
-```
-
-![bitwise_and](./Course_ Verilog Crash Course_files/bitwise_and (2).png){width=40%}
-
-```
 assign or_bits  = a | b;  // bitwise OR
-```
-
-![bitwise_or](./Course_ Verilog Crash Course_files/bitwise_or (2).png){width=40%}
-
-```
 assign xor_bits = a ^ b;  // bitwise XOR
-```
-
-![bitwise_xor](./Course_ Verilog Crash Course_files/bitwise_xor (2).png){width=40%}
-
-```
 assign not_a    = ~a;     // bitwise NOT (inverts every bit)
 ```
 
-![bitwise_not](./Course_ Verilog Crash Course_files/bitwise_not (2).png){width=40%}
+Start with `a = 12` and `b = 10`. Look at just the leftmost bit of each input. Both bits are `1`. What does that give you in the leftmost position of `and_bits`, `or_bits`, and `xor_bits`?
+
+::: {#hardware-bitwise .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Four-bit logic gates</strong>
+<a href="embed/circuit.html?example=bitwise" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=bitwise" title="Four-bit logic gates interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -111,17 +131,27 @@ If `a = 4'b1100` and `b = 4'b1010`:
 
 ---
 
-```
-assign left_shift  = a << 1; // shifts left by 1 (like multiply by 2); 0 padding, upper bit(s) truncated
+```verilog
+wire [3:0] left_shift, right_shift;
+
+assign left_shift  = a << 1; // shift left one place and fill with 0
+assign right_shift = a >> 2; // shift right two places and fill with 0
 ```
 
-![shift_left](./Course_ Verilog Crash Course_files/shift_left (3).png){width=65%}
+Follow `a[3]` in both circuits. In one circuit it gets dropped. In the other, it reaches bit 1 of the output.
 
-```
-assign right_shift = a >> 2; // shifts right by 2 (like divide by 4); 0 padding, lower bit(s) truncated
+::: {#hardware-shifts .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Logical shifts and zero filling</strong>
+<a href="embed/circuit.html?example=shifts" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=shifts" title="Logical shifts and zero filling interactive circuit"></iframe>
+</div>
 ```
 
-![shift_right](./Course_ Verilog Crash Course_files/shift_right (2).png){width=65%}
+:::
 
 ---
 
@@ -134,7 +164,8 @@ If `a = 4'b1010`:
 
 ---
 
-```
+```verilog
+wire [3:0] max;
 assign max = (a > b) ? a : b;
 ```
 
@@ -142,7 +173,20 @@ assign max = (a > b) ? a : b;
 
 Reads: “If `a > b`, then max = a; otherwise, max = b.” This is similar to a multiplexer-type behavior, where the selector value depends on the condition inside the parentheses.
 
-![conditional](./Course_ Verilog Crash Course_files/conditional (1).png){width=38%}
+Try `a = 9` and `b = 6`. Now change `b` to `9`. The result stays at `9`, but look closely at the wire selected by the multiplexer.
+
+::: {#hardware-maximum .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Comparator and multiplexer</strong>
+<a href="embed/circuit.html?example=maximum" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=maximum" title="Comparator and multiplexer interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ## Tip: Assignment upon Declaration
 
@@ -150,21 +194,35 @@ You could actually perform the assignment upon the wire declaration. This skips 
 
 ---
 
-```
+```verilog
 module example_block (
     input  [7:0] a,
     input  [7:0] b,
     input  op,       // operation selector
     output [7:0] y
 );
-    // skip the assign statement by directly putting the operation upon the wire declaration    wire [7:0] and8 = a & b;  // bitwise AND
-    wire [7:0] or8  = a | b;   // bitwise OR
+    // Assign each wire in its declaration.
+    wire [7:0] and8 = a & b;  // bitwise AND
+    wire [7:0] or8  = a | b;  // bitwise OR
     assign y = (op) ? and8 : or8;
 
 endmodule
 ```
 
-![assignment_declaration](./Course_ Verilog Crash Course_files/assignment_declaration.png){width=55%}
+Toggle `op` while keeping `a` and `b` fixed. Watch `and8` and `or8` as the output switches between the two.
+
+::: {#hardware-declaration-select .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Selecting between two eight-bit wires</strong>
+<a href="embed/circuit.html?example=declaration-select" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=declaration-select" title="Selecting between two eight-bit wires interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -207,7 +265,10 @@ Examples:
 ---
 
 ```
-wire [3:0] sum_1, sum_2, a;assign sum_1 = a + 4'b1;    // adds 4-bit vector a to 4-bit constant 0001 (0 padded)assign sum_2 = a + 1;       // adds 4-bit vector a to 32-bit constant 000...001 (upper bits are truncated during operation)// sum_1 and sum_2 are essentially equal
+wire [3:0] sum_1, sum_2, a;
+assign sum_1 = a + 4'b1;  // 4-bit constant 0001
+assign sum_2 = a + 1;     // unsized decimal constant
+// Both outputs keep the low four bits.
 ```
 
 ---
@@ -220,7 +281,7 @@ Verilog provides a powerful `{}` operator for **joining signals together**.
 
 ---
 
-```
+```verilog
 wire [3:0] nibble1 = 4'b1010;     // Note: We can perform assignments right on the wire declarations!
 wire [3:0] nibble2 = 4'b1100;
 wire [7:0] byte;
@@ -228,7 +289,20 @@ wire [7:0] byte;
 assign byte = {nibble1, nibble2}; // byte = 10101100
 ```
 
-![concat](./Course_ Verilog Crash Course_files/concat.png){width=60%}
+A nibble is four bits. Here you can change the two constants in the example. Start with `10` and `12`, then swap them. How does that change the byte?
+
+::: {#hardware-concat .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Joining two nibbles</strong>
+<a href="embed/circuit.html?example=concat" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=concat" title="Joining two nibbles interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -239,17 +313,32 @@ to fix a desired vector length)
 
 ---
 
-```
+```verilog
 wire [3:0] neg1_4b = 4'b1111;   // -1 in 4-bit twos complement is 1111
-wire [7:0] neg1_8b;wire [3:0] sign_4b;
+wire [7:0] neg1_8b;
+wire [3:0] sign_4b;
 
 assign sign_4b = {4{neg1_4b[3]}};    // copy the sign bit of neg1_4b, then replicate it 4 times
 assign neg1_8b = {sign_4b, neg1_4b}; // concatenate the 4-bit sign with the 4-bit number earlier to make it 8 bits. This is now -1 in 8-bit twos complement.
-// Alternatively, you can just perform and concatenation in a single line. Take care of readability!// assign neg1_8b = {{4{neg1_4b[3]}}, neg1_4b};
+// You can also combine the replication and concatenation in one line.
+// assign neg1_8b = {{4{neg1_4b[3]}}, neg1_4b};
 
 ```
 
-![replication](./Course_ Verilog Crash Course_files/replication.png){width=75%}
+The input box takes the unsigned value of the four-bit pattern. Enter `15` for `1111`. Read as a signed two’s complement number, this is `−1`. Now enter `7` for `0111`. What happens to the four copies of bit 3?
+
+::: {#hardware-replicate .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Replicating the sign bit</strong>
+<a href="embed/circuit.html?example=replicate" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=replicate" title="Replicating the sign bit interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -259,14 +348,27 @@ You can also **take slices** of vectors:
 
 ---
 
-```
+```verilog
 wire [7:0] data = 8'b11011010;
 
 wire [3:0] upper = data[7:4]; // top 4 bits
 wire [3:0] lower = data[3:0]; // bottom 4 bits
 ```
 
-![slice](./Course_ Verilog Crash Course_files/slice.png){width=55%}
+The example starts at `218`, or `11011010` in binary. Change `data` to `219`. Follow the bit that changed to see which output receives it.
+
+::: {#hardware-slice .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Splitting a byte into two nibbles</strong>
+<a href="embed/circuit.html?example=slice" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=slice" title="Splitting a byte into two nibbles interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -327,7 +429,7 @@ To *really see* concurrency, let’s make one wire depend on another:
 
 ---
 
-```
+```verilog
 module concurrency_example(
     input a,
     input b,
@@ -358,7 +460,20 @@ assign x = a & b;
 
 The result is exactly the same hardware. Both assignments are always active, so `y` is always the NOT of the AND of `a` and `b`.
 
-![concurrency](./Course_ Verilog Crash Course_files/concurrency.png){width=45%}
+Set both inputs to `1`. Follow `x` from the AND gate to the inverter. Now toggle either input and check both `x` and `y`.
+
+::: {#hardware-assign-chain .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two continuous assignments in series</strong>
+<a href="embed/circuit.html?example=assign-chain" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=assign-chain" title="Two continuous assignments in series interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ::: {.callout-note}
 This is different from software, where order defines execution. In hardware, assignments represent physical connections that exist all at once.
@@ -370,7 +485,7 @@ Here’s a complete example demonstrating a simple arithmetic and logic unit (AL
 
 ---
 
-```
+```verilog
 module alu_demo (
     input  [7:0] a,
     input  [7:0] b,
@@ -381,17 +496,20 @@ module alu_demo (
     // -----------------------------
     // Arithmetic with explicit width extension (to accommodate the carry out without being truncated away)
     // -----------------------------
-    wire [8:0] add9;                          // 8-bit number + 8-bit number = 8-bit number with possible carry out (9 bits total)     assign add9 = {1'b0, a} + {1'b0, b};      // zero-extend the operands (making them 9 bits long) through concatenation, add them
+    wire [8:0] add9;
+    assign add9 = {1'b0, a} + {1'b0, b};     // zero-extend both inputs before adding
 
     // Remember that for simple assign statements, we can have the wire declaration and assignment in one line.
-    wire [7:0] add8 = add9[7:0];              // truncate the 9-bit result and take only the lower 8 bits for the sum.     wire carry_add = add9[8];                 // declare carry_add wire to handle carry out (internal signal only)
+    wire [7:0] add8 = add9[7:0];             // lower eight bits of the sum
+    wire carry_add = add9[8];                 // internal carry out
 
     // -----------------------------
     // Bitwise operations and shifts:
     // -----------------------------
     wire [7:0] and8  = a & b;
     wire [7:0] xor8  = a ^ b;
-    wire [7:0] or8   = a | b;    wire [7:0] nota  = ~a;
+    wire [7:0] or8   = a | b;
+    wire [7:0] nota  = ~a;
 
     wire [7:0] shl1  = a << 1;                // left shift (msb discarded)
     wire [7:0] shr1  = a >> 1;                // right shift (lsb discarded)
@@ -414,9 +532,22 @@ endmodule
 
 ---
 
-This Verilog code would have a corresponding hardware equivalent as shown below.
+Try `a = 173`, `b = 110`, and `op = 000`. The adder produces `283`, so why does `y` show `27`? Follow the ninth bit of `add9` to `carry_add`. Only the lower eight bits reach the multiplexer.
 
-![all_together](./Course_ Verilog Crash Course_files/all_together(1).png){width=100%}
+::: {#hardware-alu .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>8-bit ALU with continuous assignments</strong>
+<a href="embed/circuit.html?example=alu" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" data-src="embed/circuit.html?example=alu" title="8-bit ALU with continuous assignments interactive circuit"></iframe>
+</div>
+```
+
+:::
+
+Change `op` to `111`. The larger operand now appears at `y`. Open **Function table** to compare all eight results for the same two inputs.
 
 Our module is getting bigger and more complex! Notice how there are different assignments happening within the single module. All arithmetic and logic were declared, and all of the corresponding outputs would connect to a final multiplexer (declared as
 a ternary `(condition) ? (true) : (false)` operation).

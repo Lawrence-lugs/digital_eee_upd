@@ -1,0 +1,35 @@
+{
+  "version": 6,
+  "blocks": [
+    {"id": "IDLE", "type": "state", "x": 40, "y": 0, "w": 112, "h": 52, "name": "IDLE", "code": "done = 0"},
+    {"id": "D0", "type": "decision", "x": 46, "y": 78, "w": 100, "h": 64, "name": "D0", "code": "start"},
+    {"id": "LOAD", "type": "state", "x": 40, "y": 186, "w": 112, "h": 60, "name": "LOAD", "code": "result = 0\ncounter = b"},
+    {"id": "ADD", "type": "state", "x": 40, "y": 272, "w": 112, "h": 52, "name": "ADD", "code": ""},
+    {"id": "D1", "type": "decision", "x": 36, "y": 350, "w": 120, "h": 64, "name": "D1", "code": "counter > 0"},
+    {"id": "C0", "type": "output", "x": 0, "y": 456, "w": 192, "h": 46, "name": "C0", "code": "result = result + a\ncounter = counter - 1"},
+    {"id": "DONE", "type": "state", "x": 214, "y": 356, "w": 112, "h": 52, "name": "DONE", "code": "done = 1"}
+  ],
+  "connections": [
+    {"id": "c1", "from": "IDLE", "to": "D0", "label": ""},
+    {"id": "c2", "from": "D0", "to": "IDLE", "label": "false", "mx": 6, "my": 90, "startAngle": 3.141592653589793, "endAngle": 3.141592653589793},
+    {"id": "c3", "from": "D0", "to": "LOAD", "label": "true", "mx": 96, "my": 178},
+    {"id": "c4", "from": "LOAD", "to": "ADD", "label": ""},
+    {"id": "c5", "from": "ADD", "to": "D1", "label": ""},
+    {"id": "c6", "from": "D1", "to": "C0", "label": "true", "mx": 96, "my": 449},
+    {"id": "c7", "from": "D1", "to": "DONE", "label": "false", "mx": 185, "my": 382},
+    {"id": "c8", "from": "C0", "to": "ADD", "label": "", "mx": -32, "my": 335, "startAngle": 3.141592653589793, "endAngle": 3.141592653589793},
+    {"id": "c9", "from": "DONE", "to": "IDLE", "label": "", "mx": 270, "my": 26}
+  ],
+  "startBlockId": "IDLE",
+  "userVars": {"start": 1, "a": 4, "b": 3},
+  "regInitValues": {"counter": 0, "result": 0, "done": 0},
+  "forcedRegisters": ["counter", "result", "done"],
+  "forcedCombinational": [],
+  "combDefaults": {},
+  "signedVars": [],
+  "varBits": {"start": 1, "a": 4, "b": 4, "counter": 4, "result": 8, "done": 1},
+  "varBitDefault": 8,
+  "varOrder": ["start", "a", "b", "counter", "result", "done"],
+  "simDisplayBase": "dec",
+  "idCounter": 10
+}

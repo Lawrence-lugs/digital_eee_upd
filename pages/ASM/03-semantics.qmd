@@ -60,7 +60,7 @@ Both forms prepare a clocked update for `A` and a current-cycle response for `ou
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/declarations.html" title="Variable declarations in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/declarations.html" title="Variable declarations in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -160,7 +160,7 @@ In the left layout, the true branch activates both conditional boxes. The middle
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/decision.html" title="Reading the current value of B in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/decision.html" title="Reading the current value of B in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -176,7 +176,7 @@ The active path can change during a cycle if an input to a decision changes. Com
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/active-path.html" title="An input changes the active path in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/active-path.html" title="An input changes the active path in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -212,7 +212,7 @@ More details regarding the timing intricacies of combinational and registered as
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/hold.html" title="Hold, default and reset in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/hold.html" title="Hold, default and reset in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -298,7 +298,7 @@ With **both outputs declared combinational**, the assignment in `WAIT` keeps `re
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/combinational.html" title="Combinational grant and ready in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/combinational.html" title="Combinational grant and ready in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -344,7 +344,7 @@ Consider the chart from [§3.4](03-semantics.qmd#timing-of-combinational-variabl
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/registered.html" title="Registered grant and ready in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/registered.html" title="Registered grant and ready in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -373,7 +373,7 @@ During `RUN`, an adder forms `count + 1`. When `enable` is 1, the sum is selecte
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/enable.html" title="Counting with an enable input in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/enable.html" title="Counting with an enable input in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -406,13 +406,13 @@ If `A = 3` and `B = 9` before the edge, both versions compute `A_next = 9` and `
 
 ```{=html}
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
-  <label>First assignment <select onchange="this.closest('div').nextElementSibling.querySelector('iframe').src=this.value">
+  <label>First assignment <select class="asm-source">
     <option value="files/embeds/swap.html">A = B</option>
     <option value="files/embeds/swap-reversed.html">B = A</option>
   </select></label>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/swap.html" title="Concurrent register swap in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/swap.html" title="Concurrent register swap in ASM SimulatEEE"></iframe>
 </div>
 ```
 

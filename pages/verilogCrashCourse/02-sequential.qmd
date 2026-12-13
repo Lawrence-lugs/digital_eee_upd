@@ -3,6 +3,7 @@ title: "Module 011: Writing Sequential Logic"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 The previous module already covered how we can implement *complex* combinational logic. Now, move from **combinational logic** (no memory, outputs depend only on inputs) into **sequential logic** (where outputs depend on both current inputs and stored past values). This is where we introduce **flip-flops**, **registers**, and the all-important **clock**. We will use a similar-looking construct from the previous module: the **`always @(posedge clk)` block**.
@@ -35,7 +36,20 @@ module dff(
 endmodule
 ```
 
-![dff](./Course_ Verilog Crash Course_files/dff.png){width=30%}
+The `X` on `q` means we haven’t captured a value yet. Raise **CLK** once, change `d`, then lower **CLK**. Did `q` change on the falling edge? Press **Step** to advance through one rising edge.
+
+::: {#hardware-dff .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>A D flip-flop</strong>
+<a href="embed/circuit.html?example=dff" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=dff" title="A D flip-flop interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -85,7 +99,20 @@ module updown_counter(
 endmodule
 ```
 
-![counter_updown_v2](./Course_ Verilog Crash Course_files/counter_updown.png){width=70%}
+We’ll give the counter a starting value for this experiment. Set **start** to `15` and press **Step**. Where did the extra bit go? Now set `up = 0` and step back down. The starting value is a simulator setting. The module itself has no reset.
+
+::: {#hardware-updown .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Four-bit up/down counter</strong>
+<a href="embed/circuit.html?example=updown" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=updown" title="Four-bit up/down counter interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -101,9 +128,22 @@ Since we are now in the sequential logic domain, assignments such as **count <= 
 On the contrary, **count = count + 1; should not** be done in the combinational logic domain (when using `always@(*)`), as this would infer a combinational loop, which is not realizable in hardware.
 :::
 
-![combinational_loop](./Course_ Verilog Crash Course_files/combinational_loop(1).png){width=45%}
+Try `15` as the value of `count`. In four bits, the adder sends `0` back to its own input. Can any value stay put?
 
-## Inferred Latches in Sequential Logic
+::: {#hardware-loop .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Feedback without a register</strong>
+<a href="embed/circuit.html?example=loop" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=loop" title="Feedback without a register interactive circuit"></iframe>
+</div>
+```
+
+:::
+
+## Holding a Register Value
 
 In **combinational logic** (`always @(*)`), forgetting to assign a signal in all cases leads to an inferred latch, as described in Module 0x2. This is usually
 **unintentional and dangerous** because latches can create feedback loops and unpredictable timing. Combinational feedback loops should not exist in a properly designed digital system.
@@ -111,7 +151,7 @@ In **combinational logic** (`always @(*)`), forgetting to assign a signal in all
 But in **sequential logic** (`always @(posedge clk)`), **holding the old value is expected behavior**. In fact, it’s
 how registers naturally work! Typical registers have *write enable* ports that allow them to either capture new data or hold the previous value every clock trigger. This can be properly modeled in Verilog.
 
-**Example A: Implicit Register Hold (Inferred Latch)**
+**Example A: Implicit Register Hold**
 
 ---
 
@@ -123,7 +163,20 @@ always @(posedge clk) begin
 end
 ```
 
-![](./Course_ Verilog Crash Course_files/dff_enable.png){width=45%}
+Press **Step** to capture `d`. Set `enable = 0`, change `d`, and step again. Follow the highlighted path from `Q` back to `D`.
+
+::: {#hardware-enabled .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>A flip-flop with an enable input</strong>
+<a href="embed/circuit.html?example=enabled" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=enabled" title="A flip-flop with an enable input interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -186,7 +239,7 @@ module counter_with_reset(
 endmodule
 ```
 
-![timing_sync](./Course_ Verilog Crash Course_files/timing_sync.png){width=70%}
+![Synchronous reset. The counter holds 7 until the next rising clock edge clears it to 0.](images/timing_sync.svg){width=85%}
 
 ---
 
@@ -203,7 +256,7 @@ always @(posedge clk or posedge reset) begin
 end
 ```
 
-![timing_async](./Course_ Verilog Crash Course_files/timing_async.png){width=70%}
+![Asynchronous reset. The same reset pulse clears the counter to 0 as soon as reset rises.](images/timing_async.svg){width=85%}
 
 ---
 
@@ -218,7 +271,8 @@ section with the additional asynchronous reset to illustrate the described reset
 
 ```verilog
 module updown_counter(
-    input clk,    input nrst,                         // low-asserted reset
+    input clk,
+    input nrst,                         // low-asserted reset
     input up,                           // 1 = count up, 0 = count down
     output reg [3:0] count              // 4-bit output to hold the current count
 );
@@ -235,7 +289,20 @@ module updown_counter(
 endmodule
 ```
 
-![counter_updown_reset](./Course_ Verilog Crash Course_files/counter_updown_reset.png){width=70%}
+Count up a few times, then set `nrst = 0` without pressing **Step**. Watch `count` clear immediately. Set `nrst = 1` again and check when counting resumes.
+
+::: {#hardware-updown_reset .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Active-low asynchronous reset</strong>
+<a href="embed/circuit.html?example=updown_reset" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=updown_reset" title="Active-low asynchronous reset interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -254,7 +321,20 @@ always @(posedge clk) begin
 end
 ```
 
-![concurrency](./Course_ Verilog Crash Course_files/concurrency(1).png){width=40%}
+Start with `a = 10` and `b = 5`. Press **Step** twice and check **Clock history**. The controls `a0` and `b0` let you try different starting values at edge 0.
+
+::: {#hardware-swap .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two registers on one clock</strong>
+<a href="embed/circuit.html?example=swap" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=swap" title="Two registers on one clock interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -294,7 +374,8 @@ is equivalent to:
 
 ```verilog
 always @(posedge clk) begin
-    b <= a;    a <= b;
+    b <= a;
+    a <= b;
 end
 ```
 
@@ -406,7 +487,22 @@ endmodule
 
 ```
 
-![all_together](./Course_ Verilog Crash Course_files/all_together(3).png){width=100%}
+Let's put two products into the pipeline. Leave `a = 13` and `b = 11`, then press **Step** once. Stage 0 now holds that pair. Change the inputs to `3` and `5` and step again. Can you find both multiplications in the circuit?
+
+::: {#hardware-pipeline .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Pipelined 4-bit multiplier</strong>
+<a href="embed/circuit.html?example=pipeline" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" data-src="embed/circuit.html?example=pipeline" title="Pipelined 4-bit multiplier interactive circuit"></iframe>
+</div>
+```
+
+:::
+
+On edge 5, `p` becomes `143`. On edge 6, it becomes `15`. Open **Clock history** to compare the two edges. To try the synchronous reset, set `rst = 1` and toggle **CLK**. The registers clear on the next rising edge.
 
 ---
 

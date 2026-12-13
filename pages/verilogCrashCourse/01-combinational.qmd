@@ -3,6 +3,7 @@ title: "Module 010: Advanced Combinational Logic"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 So far, we’ve used `assign` to build combinational logic. That works great for simple expressions, but as soon as you want more complicated *conditional statements* (`if`, `else`, `case`), you’ll need another construct: the **`always @(*)` block**.
@@ -37,7 +38,7 @@ module and_gate_always(
     input a,
     input b,
     output reg y       // Note how we added a reg modifier to y, since it will be assigned inside the always block
-);    // You can also declare the same port as a reg here. Already commented since it was modified in the port declaration earlier.    // reg y;
+);
     always @(*) begin // A good practice is to use begin...end statements to mark the start and end of the declaration
         y = a & b;    // No need to use the assign keyword if we are inside the always block.
     end
@@ -46,9 +47,20 @@ endmodule
 
 ---
 
-Both modules, **and_gate_assign** and **and_gate_always**, describe the same hardware.
+Both modules describe the same hardware. Start with `a = 1` and `b = 0`, then toggle `b`. Which gate produces a 1? Open **Function table** to compare the outputs for all four input pairs.
 
-![assign](./Course_ Verilog Crash Course_files/assign.png){width=45%}       ![always](./Course_ Verilog Crash Course_files/always.png){width=45%}
+::: {#hardware-and_styles .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two ways to describe an AND gate</strong>
+<a href="embed/circuit.html?example=and_styles" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=and_styles" title="Two ways to describe an AND gate interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 The difference:
 
@@ -76,14 +88,26 @@ module concurrent_blocks(
 endmodule
 ```
 
-![concurrent_blocks](./Course_ Verilog Crash Course_files/concurrent_blocks.png){width=70%}
+Start with `c = 0` and change `b`. Follow the output of the AND gate. Where does `x` go?
+
+::: {#hardware-one_block .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two gates in one always block</strong>
+<a href="embed/circuit.html?example=one_block" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=one_block" title="Two gates in one always block interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
-Even though `y` depends on `x`, the hardware works fine regardless of the order these lines of code appear. Both blocks are continuously active as we are describing
-hardware.
+Inside this block, **the order of blocking assignments matters**. First, `x = a & b` updates `x`. The next line uses that new value to calculate `y`. If we swap those lines, the simulation can use the old value of `x`.
 
-You can also declare two separate always blocks. Of course, those two blocks are also concurrently operating with each other.
+Now let’s put each assignment in its own `always @(*)` block.
 
 Example:
 
@@ -104,19 +128,30 @@ module separate_always_blocks(
 endmodule
 ```
 
-![separate_always_blocks](./Course_ Verilog Crash Course_files/separate_always_blocks.png){width=70%}
+::: {#hardware-two_blocks .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two gates in separate always blocks</strong>
+<a href="embed/circuit.html?example=two_blocks" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=two_blocks" title="Two gates in separate always blocks interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
- Again, just like earlier, the order of these `always@(*)` blocks does not matter in the order of evaluation. We are describing hardware and the interconnection of different wires.Conditional logic for `always@(*)` blocks
+Try the same inputs in both circuits. Do the outputs agree? The two separate blocks run concurrently, so you can swap the blocks in the file. Whenever `x` changes, the second block reevaluates `y`.
 
-The main benefit of using `always@(*)` blocks is that we can use the `if-else` and `case-endcase` constructs inside, which are similar to programming languages. The previous module described a multiplexer using only
-ternary
-`(condition) ? (true) : (false)` operations. While this is fine for single-level selection, it becomes harder to read if we want to have hierarchical conditional statements (e.g., nested `if-else` statements)
+## Conditional logic in `always @(*)` blocks
+
+In the previous module, we used the ternary operator to describe a multiplexer. When we have several conditions to check, nested ternary expressions can get hard to read. Inside an `always @(*)` block, we can use `if-else` and `case` to describe the same choices.
 
 ### The `if-else` Statement
 
-Inside `always @(*)`blocks, you can use `if-else` just like in programming.
+Inside `always @(*)` blocks, you can use `if-else` just like in programming.
 
 Example: 2-to-1 Multiplexer
 
@@ -133,12 +168,24 @@ module mux_if(
         if (sel == 0) begin
             y = a;
         end else begin
-            y = b;        end
+            y = b;
+        end
     end
 endmodule
 ```
 
-![conditional_if](./Course_ Verilog Crash Course_files/conditional_if.png){width=35%}
+::: {#hardware-mux_if .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two inputs and one select bit</strong>
+<a href="embed/circuit.html?example=mux_if" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=mux_if" title="Two inputs and one select bit interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -168,7 +215,9 @@ module mux_case(
 );
     always @(*) begin
         case (sel)
-            2'b00: begin    // Note: if there are multiple assignments per case, put a begin...end enclosure               y = a;             end
+            2'b00: begin    // Use begin and end to group multiple statements.
+                y = a;
+            end
             2'b01: y = b;   // If there is only a single assignment to be evaluated, you can opt not to enclose with begin...end
             2'b10: y = c;
             2'b11: y = d;
@@ -192,7 +241,8 @@ always @(*) begin
     else if (sel == 2'b10)
         y = c;
     else
-        y = d;end
+        y = d;
+end
 ```
 
 ---
@@ -201,11 +251,22 @@ always @(*) begin
 Both `if-else` and `case-endcase` variants would map to the same hardware. Whichever you use is a matter of readability.
 :::
 
-![conditional_case](./Course_ Verilog Crash Course_files/conditional_case.png){width=35%}
+::: {#hardware-mux_case .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Four inputs and two select bits</strong>
+<a href="embed/circuit.html?example=mux_case" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=mux_case" title="Four inputs and two select bits interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ## Avoid combinational loops
 
-Avoid creating **combinational loops** (signals feeding back through purely combinational logic), because they can oscillate, produce unknown `X` values in simulation, and confuse synthesis/timing tools, often leading to unstable hardware. The assignment where the output depends on the same signal, such as **count = count + 1;****should not**be done in the combinational logic domain (when using `always@(*)`), as this would infer a combinational loop, which is not realizable in hardware.
+A **combinational loop** feeds the output of a circuit back to its input without a register in the path. Consider this attempt to build a counter.
 
 ---
 
@@ -215,7 +276,22 @@ always @(*) begin
 end
 ```
 
-![loop](./Course_ Verilog Crash Course_files/combinational_loop.png){width=45%}
+Suppose `count` is four bits wide. For the circuit to settle, the input and output of the adder would have to agree. Try `7` as the input. The adder returns `8`. What happens if you try `15`?
+
+::: {#hardware-loop .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Testing a value in a feedback loop</strong>
+<a href="embed/circuit.html?example=loop" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=loop" title="Testing a value in a feedback loop interactive circuit"></iframe>
+</div>
+```
+
+:::
+
+Check all 16 rows in **Function table**. Each proposed count disagrees with the value fed back to the input. A clocked register gives us a place to hold the current count while we calculate the next one.
 
 ---
 
@@ -239,11 +315,24 @@ always @(*) begin
 end
 ```
 
-![latch](./Course_ Verilog Crash Course_files/latch.png){width=40%}
+With `sel = 0`, toggle `a` a few times. Now set `sel = 1` and toggle `a` again. What value did the latch remember?
+
+::: {#hardware-latch .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>How sel controls a D latch</strong>
+<a href="embed/circuit.html?example=latch" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=latch" title="Interactive D latch enabled when sel is low"></iframe>
+</div>
+```
+
+:::
 
 ---
 
-The fix: **always cover all cases**.
+For a combinational circuit, **assign a value on every path**. Let’s add the missing `else` branch.
 
 ---
 
@@ -256,11 +345,22 @@ always @(*) begin
 end
 ```
 
-![latch_soln](./Course_ Verilog Crash Course_files/latch_soln.png){width=35%}
+::: {#hardware-mux_if_fix .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Replacing the latch with a multiplexer</strong>
+<a href="embed/circuit.html?example=mux_if" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=mux_if" title="Replacing the latch with a multiplexer interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
-Or add a `default` in a `case`:
+For a two-bit selector, we can use a `default` branch. Here we choose zero for both `10` and `11`.
 
 ---
 
@@ -272,21 +372,28 @@ case (sel)
 endcase
 ```
 
-![latch_soln_default](./Course_ Verilog Crash Course_files/latch_soln_default.png){width=35%}
+::: {#hardware-mux_default .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Selecting zero by default</strong>
+<a href="embed/circuit.html?example=mux_default" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=mux_default" title="Selecting zero by default interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
 ::: {.callout-note}
-Inferred latches might be fine for sequential logic (more about this in the next module), as memory that holds the previous value can be safely inferred using flip-flops. However, in the combinational logic domain, there is no place for memory. **Therefore, the rule of thumb is to always fully cover all possible cases when assigning signals for combinational logic.** This can be done either through the `else` statement for `if-else` constructs, or the `default` statement for `case-endcase` constructs.
+A latch follows its input while its enable is high. A flip-flop samples its input at a clock edge. We’ll try the flip-flop in the next module.
 :::
 
-### Double Drivers (Illegal)
+### Double Drivers
 
-If you drive the same signal in two places, the resulting hardware equivalent can be unpredictable.
-
-::: {.callout-warning}
-The simulation tool may or may not warn you about double driver issues. Sometimes, it will just consider the last assignment done on the signal towards the end of the file. Sometimes, it will consider the assignment that will lead to a simpler hardware implementation. **Therefore, avoid double drivers as much as possible!**
-:::
+Suppose two `always @(*)` blocks both write to `x`. If they calculate different values, which one should we keep?
 
 Example:
 
@@ -302,21 +409,35 @@ always @(*) begin
 end
 ```
 
-![double_driver_ex1](./Course_ Verilog Crash Course_files/double_driver_ex1.png){width=50%}
+Try `a = 170` and `b = 204`. The first block writes `136`, while the second writes `238`.
 
----
+::: {#hardware-drivers .asm-demo}
 
-::: {.callout-note}
-Always remember the simple rule:
-A signal should only be assigned in **one `assign` OR one `always` block**, never both.
+```{=html}
+<div class="sim-heading"><strong>Two blocks writing to the same signal</strong>
+<a href="embed/circuit.html?example=drivers" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=drivers" title="Two blocks writing to the same signal interactive circuit"></iframe>
+</div>
+```
+
 :::
 
-Double driver issues can happen in different ways, particularly when writing the code in a programming mindset. Consider the following example.
+::: {.callout-warning}
+Both blocks can run in the same simulation time step. The final value of `x` can depend on which block runs last. This is a **race**. Synthesis tools can also reject the design because it has multiple drivers.
+
+Set `b = 170`. The results agree for this input pair, but we still have two writers. Give one block responsibility for `x`.
+:::
+
+### Which assignment has priority?
+
+Now move all the assignments into **one** block. What happens when both `use_and` and `use_or` are high?
 
 ---
 
 ```verilog
-// Problematic: conditional overwrites inside one always block
+// Two conditions inside one always block
 module conditional_overwrite_example (
     input  [7:0] a, b,
     input  use_and,
@@ -324,7 +445,7 @@ module conditional_overwrite_example (
     output reg  [7:0] x
 );
     always @(*) begin
-        x = 8'h00;                // 'default' value?
+        x = 8'h00;                // default when both controls are low
 
         if (use_and) x = a & b;   // write #1 (may execute if use_and = 1)
         if (use_or)  x = a | b;   // write #2 (may also execute if use_or = 1)
@@ -332,35 +453,54 @@ module conditional_overwrite_example (
 endmodule
 ```
 
-![double_driver_ex2](./Course_ Verilog Crash Course_files/double_driver_ex2.png){width=60%}
+::: {#hardware-or_priority .asm-demo}
 
----
+```{=html}
+<div class="sim-heading"><strong>Two if statements give OR priority</strong>
+<a href="embed/circuit.html?example=or_priority" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=or_priority" title="Two if statements give OR priority interactive circuit"></iframe>
+</div>
+```
 
-::: {.callout-warning}
-There are a bunch of double-driver problems in this code. While it may look fine in a programming mindset (where every line is sequentially executing), this is problematic if we're thinking in the hardware domain.
-
-- The assignment **x = 8'h00** that is not inside any conditional statement is problematic since it basically says "*No matter what happens, **x** is fixed to **8'h00***".
-- The assignment **if (use_and) x = a & b;** assigns **x** to something else if the condition is met. However, remember that the previous statement says that **x** is always fixed to **8'h00**.
-    What happens now? Double driver issue!
-- The assignment **if (use_or) x = a | b;** assigns **x** to another thing if a separate, non-related condition is met. As with the previous one, this conflicts with the **8'h00** assignment earlier.
-    Moreover, what happens if **use_and** and **use_or** both become 1? That's another double driver issue!
-
-:::
-
-::: {.callout-note}
-A better solution is to think about **mutual exclusivity**. **All assignments to the same signal must always be mutually exclusive!** A fixed version of the previous code that guarantees mutual exclusivity (with explicit priority) is shown below.
 :::
 
 ---
 
-```
-    always @(*) begin
-        if (use_and) x = a & b;        // write #1 (will execute if use_and = 1)
-        else if (use_or)  x = a | b;   // write #2 (will execute if use_and = 0 and use_or = 1)        else x = 8'h00;                // 'default' value (will execute if use_and = use_or = 0)
-    end
+The block starts with a default value of zero. If `use_and` is high, the first `if` replaces zero with `a & b`. If `use_or` is high, the second `if` replaces the current value with `a | b`.
+
+The assignments have **one driver** because they belong to one block. The last blocking assignment that executes determines the output. With both controls high, OR wins and `x = 238`.
+
+What if we want AND to win instead? We can make that choice explicit with `if` and `else if`.
+
+---
+
+```verilog
+always @(*) begin
+    if (use_and)
+        x = a & b;
+    else if (use_or)
+        x = a | b;
+    else
+        x = 8'h00;
+end
 ```
 
-![double_driver_soln](./Course_ Verilog Crash Course_files/double_driver_soln.png){width=60%}
+::: {#hardware-and_priority .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Giving AND priority with else if</strong>
+<a href="embed/circuit.html?example=and_priority" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=and_priority" title="Giving AND priority with else if interactive circuit"></iframe>
+</div>
+```
+
+:::
+
+Keep both controls high and compare the two circuits. This time `x = 136`. Turn off `use_and`, then turn off `use_or`. Can you trace the path from the default value to `x`?
 
 ## Putting It All Together
 
@@ -379,16 +519,40 @@ module alu_demo_conditional (
     // -----------------------------
     // Creating a large multiplexer using nested if-else and case-endcase statements
     // -----------------------------
-    always@(*) begin      if(op[2]) begin            // Check if op[2] (the MSB of 3-bit op) is 1         case(op[1:0])           // Using the lower 2 bits of op, select the corresponding arithmetic/logic operation            2'b00: y = a + b;            2'b01: y = a - b;
-            2'b10: y = a & b;
-            2'b11: y = a | b;    // can also use 'default:', but every value of op[1:0] is already fully covered
-         endcase      end else begin             // If op[2] (the MSB of 3-bit op) is 0, do the following         case(op[1:0])           // Using the lower 2 bits of op, select the corresponding shift operation            2'b00: y = a << 1;            2'b01: y = b << 1;
-            2'b10: y = a >> 1;
-            2'b11: y = b >> 1;    // can also use 'default:', but every value of op[1:0] is already fully covered         endcase      end    end
+    always @(*) begin
+        if (op[2]) begin
+            case (op[1:0])      // Arithmetic and logic
+                2'b00: y = a + b;
+                2'b01: y = a - b;
+                2'b10: y = a & b;
+                2'b11: y = a | b;
+            endcase
+        end else begin
+            case (op[1:0])      // Shifts
+                2'b00: y = a << 1;
+                2'b01: y = b << 1;
+                2'b10: y = a >> 1;
+                2'b11: y = b >> 1;
+            endcase
+        end
+    end
 endmodule
 ```
 
-![all_together](./Course_ Verilog Crash Course_files/all_together(2).png){width=100%}
+Start with `a = 45`, `b = 83`, and `op = 101`. The subtraction gives us `-38`, which appears as `218` on the unsigned eight-bit output. Now change just the most significant bit by choosing `001`. Both `case` statements still see `01`. Follow the last multiplexer to see why `y` now gives us `83 << 1`, or `166`.
+
+::: {#hardware-conditional .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>ALU with nested if and case statements</strong>
+<a href="embed/circuit.html?example=conditional" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" data-src="embed/circuit.html?example=conditional" title="ALU with nested if and case statements interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -397,7 +561,7 @@ Just like in programming, you can create nests of conditional logic. You can eve
 
 You can flatten nested `if-else` chains by combining guards with logical operators (e.g., `if (en && (mode==ADD) && (a>b)) ...` instead of `if(en) if(mode==ADD) if(a>b) ...`), which reduces indentation and nesting of conditional statements, but can hurt code readability as expressions grow.
 
-Note how we avoided the common pitfalls. All assignments to `y` are mutually exclusive (no double driver issues), covering all possible values of the 3-bit `op` signal (no inferred latch problems).
+One block drives `y`, and each of the eight possible values of `op` selects a result. This avoids both multiple drivers and an inferred latch.
 :::
 
 ::: {.callout-note title="Summary"}

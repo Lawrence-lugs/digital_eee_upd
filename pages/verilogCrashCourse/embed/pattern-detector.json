@@ -1,0 +1,38 @@
+{
+  "version": 6,
+  "blocks": [
+    {"id": "IDLE", "type": "state", "x": 127, "y": 0, "w": 116, "h": 52, "name": "IDLE", "code": "found = 0"},
+    {"id": "D0", "type": "decision", "x": 137, "y": 76, "w": 96, "h": 64, "name": "D0", "code": "in"},
+    {"id": "GOT1", "type": "state", "x": 127, "y": 182, "w": 116, "h": 52, "name": "GOT1", "code": "found = 0"},
+    {"id": "D1", "type": "decision", "x": 137, "y": 258, "w": 96, "h": 64, "name": "D1", "code": "in"},
+    {"id": "GOT10", "type": "state", "x": 127, "y": 364, "w": 116, "h": 52, "name": "GOT10", "code": ""},
+    {"id": "D2", "type": "decision", "x": 137, "y": 440, "w": 96, "h": 64, "name": "D2", "code": "in"},
+    {"id": "MISS", "type": "output", "x": 0, "y": 452, "w": 90, "h": 40, "name": "MISS", "code": "found = 0"},
+    {"id": "MATCH", "type": "output", "x": 280, "y": 452, "w": 90, "h": 40, "name": "MATCH", "code": "found = 1"}
+  ],
+  "connections": [
+    {"id": "c1", "from": "IDLE", "to": "D0", "label": ""},
+    {"id": "c2", "from": "D0", "to": "IDLE", "label": "false", "mx": 92, "my": 85, "startAngle": 3.141592653589793, "endAngle": 2.96},
+    {"id": "c3", "from": "D0", "to": "GOT1", "label": "true", "mx": 185, "my": 175},
+    {"id": "c4", "from": "GOT1", "to": "D1", "label": ""},
+    {"id": "c5", "from": "D1", "to": "IDLE", "label": "true", "mx": 299, "my": 158, "startAngle": 0, "endAngle": 0.19},
+    {"id": "c6", "from": "D1", "to": "GOT10", "label": "false", "mx": 185, "my": 357},
+    {"id": "c7", "from": "GOT10", "to": "D2", "label": ""},
+    {"id": "c8", "from": "D2", "to": "MISS", "label": "false", "mx": 112, "my": 472},
+    {"id": "c9", "from": "D2", "to": "MATCH", "label": "true", "mx": 256, "my": 472},
+    {"id": "c10", "from": "MISS", "to": "IDLE", "label": "", "mx": 14, "my": 26, "startAngle": -1.5707963267948966, "endAngle": 3.36},
+    {"id": "c11", "from": "MATCH", "to": "IDLE", "label": "", "mx": 365, "my": 26, "startAngle": -1.5707963267948966, "endAngle": -0.22}
+  ],
+  "startBlockId": "IDLE",
+  "userVars": {"in": 1},
+  "regInitValues": {"found": 0},
+  "forcedRegisters": ["found"],
+  "forcedCombinational": [],
+  "combDefaults": {},
+  "signedVars": [],
+  "varBits": {"in": 1, "found": 1},
+  "varBitDefault": 8,
+  "varOrder": ["in", "found"],
+  "simDisplayBase": "dec",
+  "idCounter": 20
+}

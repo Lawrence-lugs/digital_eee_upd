@@ -3,6 +3,7 @@ title: "Module 000: Basic Structure and Syntax"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 In this first module, we’ll set the foundation for writing Verilog code. Just like every program in a traditional language begins with a certain structure (e.g., `main()` in C), every Verilog design starts
@@ -29,7 +30,20 @@ module my_first_module(
 endmodule
 ```
 
-![declaration](./Course_ Verilog Crash Course_files/declaration.png){width=90%}
+Try changing `a` and `b`. Why does `c` stay at `Z`? We declared an output wire, but nothing drives it yet. `Z` means high impedance. Choose an `assign` statement under **body** to put some logic inside the module, then try the inputs again.
+
+::: {#hardware-ports .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Input and output ports</strong>
+<a href="embed/circuit.html?example=ports" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=ports" title="Input and output ports interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -112,7 +126,20 @@ Modules can be reused by instantiating them inside other modules. Think of this 
 
 Consider the example below, where one module is instantiated inside another module. Instantiation can be in **two ways**:
 
-![instantiation](./Course_ Verilog Crash Course_files/instantiation.png){width=80%}
+Change `x` and `y` and follow each wire to both copies of `adder`. Each copy computes the one-bit sum with XOR. Switch **ports** from **Ordered** to **Named**. Which wires changed?
+
+::: {#hardware-instances .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two copies of the same module</strong>
+<a href="embed/circuit.html?example=instances" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=instances" title="Two copies of the same module interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ### Ordered Port Connection
 
@@ -128,14 +155,16 @@ module adder(
 assign sum = a ^ b; // pretend XOR (^ operator) is our adder
 endmodule
 
-module top(    input x,
+module top(
+    input x,
     input y,
-    output sum1,    output sum2
+    output sum1,
+    output sum2
 );
 
     // We will now instantiate the adder module and give it a local name, my_adder
     adder my_adder(x, y, sum1); // ports connected in the same order as defined
-    // We can instantiate more than one copy of the same module as long as it has a different local name.    // This time, we will instantiate the adder module again and give it a local name, my_extra_adder
+    // A second copy needs a different instance name.
     adder my_extra_adder(x, y, sum2); // ports connected in the same order as defined
 
 endmodule
@@ -157,9 +186,11 @@ module adder(
 assign sum = a ^ b; // pretend XOR (^ operator) is our adder
 endmodule
 
-module top(    input x,
+module top(
+    input x,
     input y,
-    output sum1,    output sum2
+    output sum1,
+    output sum2
 );
     // We will now instantiate the adder module and give it a local name, my_adder
     adder my_adder(    // Note the order of assignment here:
@@ -167,7 +198,8 @@ module top(    input x,
         .b(y),         // port b of the adder submodule is assigned to the input y of top module
         .sum(sum1)     // port sum of the adder submodule is assigned to the output sum1 of top module
     );
-    // We can instantiate more than one copy of the same module as long as it has a different local name.    // This time, we will instantiate the adder module again and give it a local name, my_extra_adder    adder my_extra_adder( // Note the order of assignment here:
+    // The second copy also receives x and y, and drives its own output.
+    adder my_extra_adder(
         .a(x),         // port a of the adder submodule is assigned to the input x of top module
         .b(y),         // port b of the adder submodule is assigned to the input y of top module
         .sum(sum2)     // port sum of the adder submodule is assigned to the output sum2 of top module
@@ -266,12 +298,22 @@ endmodule
 
 ---
 
-This Verilog code would have a corresponding hardware equivalent as shown below.
+Let's follow the two wires going into `local_mux`. With `input1 = 170` and `input2 = 204`, the AND module gives us `136` while the OR module gives us `238`. Click **sel** to switch between them. Which wire changes when you do that?
 
-![all_together](./Course_ Verilog Crash Course_files/all_together.png){width=100%}
+::: {#hardware-logic .asm-demo}
 
-Notice how we needed to declare internal wires for the **bitwise_and** and **bitwise_or** module outputs to be later connected to the **mux2** module. As the number of submodules to be instantiated increases, more
-internal wires needs to be declared. Always be careful when assigning wires to ports, as they need to be of the same size to avoid unintentional truncation problems!
+```{=html}
+<div class="sim-heading"><strong>8-bit logic unit</strong>
+<a href="embed/circuit.html?example=logic" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" data-src="embed/circuit.html?example=logic" title="8-bit logic unit interactive circuit"></iframe>
+</div>
+```
+
+:::
+
+Only `y` changes. Both `and_bus` and `or_bus` carry their results the whole time. We declared both wires as eight bits wide to match the input ports of `mux2`. Now change one of the inputs and see what happens to the two buses.
 
 ::: {.callout-note title="Summary"}
 

@@ -1,5 +1,22 @@
 /* Verilog Crash Course mini-site styles */
 
+/* Reserve room for the circuit controls and the diagram's aspect ratio. */
+.asm-demo .asm-frame.hardware { height: calc(57cqw + 222px); }
+#hardware-logic .asm-frame.hardware { height: calc(45cqw + 203px); }
+/* Reserve space before each smaller diagram measures its own controls. */
+.asm-demo .asm-frame.hardware.compact { height: calc(34cqw + 215px); }
+@container (max-width: 630px) {
+  .asm-demo .asm-frame.hardware,
+  #hardware-logic .asm-frame.hardware { height: 650px; }
+  .asm-demo .asm-frame.hardware.compact { height: 495px; }
+}
+
+/* The shared ASM frame scales to 82% in the article's narrower columns. */
+@container (min-width: 640px) {
+  .asm-demo .asm-frame.chart { min-width: 0; }
+  .asm-demo .sim-heading:has(+ .sim-window .chart)::after { content: none; }
+}
+
 /* === Top nav – Tailwind-inspired pill buttons === */
 .vcc-nav {
   margin: 0 0 1.5rem 0;

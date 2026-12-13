@@ -1,0 +1,7 @@
+{
+  "signal": [
+    {"name": "clk", "wave": "p.....", "period": 2},
+    {"name": "reset", "wave": "0..1...0...."},
+    {"name": "count", "wave": "=.=3....=.=.", "data": "6 7 0 1 2"}
+  ]
+}

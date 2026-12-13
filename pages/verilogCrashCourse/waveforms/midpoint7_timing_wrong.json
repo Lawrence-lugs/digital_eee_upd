@@ -1,0 +1,8 @@
+{
+  "signal": [
+    {"name": "clk", "wave": "p.....", "period": 2},
+    {"name": "up_down", "wave": "1....0......"},
+    {"name": "out", "wave": "=.3.=.3.=.=.", "data": "6 7 8 7 6 5"},
+    {"name": "midpoint", "wave": "0...1.0.1.0."}
+  ]
+}

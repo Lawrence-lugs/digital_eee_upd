@@ -3,6 +3,7 @@ title: "Extra Module 01: Advanced Verilog Syntax"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 This module gives you higher-level tools for building **bigger, more reusable** blocks without losing the “algorithm → HDL” mindset. We’ll cover parameters, arrays, `for` loops in clocked blocks, file-driven initialization (simulation), `generate`/`genvar`, and conditional compilation. These topics complement the “fast prototype → verify” flow you’ve been using and build on ideas already introduced.
@@ -24,7 +25,7 @@ module flex_counter #(
     input              reset,
     input              enable,
     output reg [WIDTH-1:0] count,
-    output reg         tick        // 1-cycle pulse when count == MAX
+    output reg         tick        // high for one cycle when the enabled counter wraps
 );
     always @(posedge clk) begin
         if (reset) begin
@@ -53,10 +54,14 @@ endmodule
 
 ```verilog
 module top (
-    input clk,    input rst,    input en,    output [15:0] c16,
+    input         clk,
+    input         rst,
+    input         en,
+    output [15:0] c16,
     output        t16,
     output [3:0]  c4,
-    output        t4);
+    output        t4
+);
 
     // 16-bit counter to 50000
     flex_counter #(.WIDTH(16), .MAX(16'd50000)) u_cnt16 (
@@ -70,7 +75,22 @@ module top (
 endmodule
 ```
 
-![Parameter overrides for two counter instances](images/extra01-parameter.png){width=90%}
+Let's skip ahead by 49,998 enabled clock cycles after reset. The 16-bit counter holds `49998`, and the 4-bit counter holds `8`. Leave `en` high and press **Step** three times. Which counter raises its `tick` first?
+
+::: {#hardware-counters .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two instances of flex_counter</strong>
+<a href="embed/circuit.html?example=counters" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=counters" title="Interactive 16-bit and 4-bit counters with shared controls"></iframe>
+</div>
+```
+
+:::
+
+Check **Clock history**. On the second edge, `c4` wraps from `9` to `0` and `t4` goes high. On the third edge, `c16` wraps from `50000` to `0` and `t16` goes high. The two counters share the same clock. Their different values of `MAX` determine when each one wraps.
 
 ---
 
@@ -110,7 +130,22 @@ module matrix_3x5(
 endmodule
 ```
 
-![Organization of a multi-dimensional register array](images/extra01-multidim_array.png){width=90%}
+Let's write `42` into `mat[1][2]`. Leave `we = 1` and press **Step** once. The cell now holds `42`, but `data_out` shows `X`. Why?
+
+::: {#hardware-matrix .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Reading and writing a 3 × 5 byte array</strong>
+<a href="embed/circuit.html?example=matrix" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=matrix" title="Interactive 3 by 5 register array with a registered read port"></iframe>
+</div>
+```
+
+:::
+
+Both `<=` assignments read the values from just before the clock edge. The old byte was unknown (`X`). Set `we = 0` and step again to read back `42`. Now raise `reset` for one edge. Which line in the code explains why `data_out` clears while the cell keeps its value?
 
 ---
 
@@ -221,6 +256,8 @@ TB like above. (Keep file I/O in TBs; it’s non-synthesizable.)
 
 **Why:** When you need N repeated lanes/slices, `generate` keeps code compact and consistent. Combine with parameters for configurable replication.
 
+For the next two examples, save your code as a `.sv` file and enable SystemVerilog in your simulator. The `generate` loop works in Verilog, too. We need SystemVerilog here because we pass unpacked arrays like `a [0:N-1]` through module ports.
+
 ### Example A: Replicate N identical lanes of an adder slice
 
 ---
@@ -252,7 +289,22 @@ module vector_add #(
 endmodule
 ```
 
-![Parallel adder lanes instantiated with generate](images/extra01-generate_adder.png){width=90%}
+The loop creates four adders. Each one has its own inputs and output. Look at lane 1. If `250 + 10 = 260`, why is `y[1]` only `4`?
+
+::: {#hardware-lanes .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Four parallel 8-bit adders</strong>
+<a href="embed/circuit.html?example=lanes" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=lanes" title="Interactive vector adder with four independent lanes"></iframe>
+</div>
+```
+
+:::
+
+Each `y[k]` keeps only the low eight bits of the sum. Try changing `b[1]` from `10` to `5`, then to `6`. Watch `y[1]` wrap from `255` to `0`. Did any of the other three outputs change?
 
 ---
 
@@ -292,7 +344,22 @@ module reg_bank #(
 endmodule
 ```
 
-![Register slices instantiated with generate](images/extra01-generate_register.png){width=90%}
+Here the loop creates eight registers. With `load_all = 1`, press **Step** once. How many bytes did we just load in one clock cycle?
+
+::: {#hardware-bank .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Eight register slices with a shared load enable</strong>
+<a href="embed/circuit.html?example=bank" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=bank" title="Interactive bank of eight generated 8-bit register slices"></iframe>
+</div>
+```
+
+:::
+
+Lower `load_all`, change `din[0]` to `99`, and step again. The first register still holds `2`. Raise `load_all` and step once more. All eight registers load together, even though only `dout[0]` changes.
 
 ---
 

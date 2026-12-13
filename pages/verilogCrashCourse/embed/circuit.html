@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verilog hardware explorer</title>
+<style>
+:root{color-scheme:light;--ink:#19354e;--grey:#526981;--line:#d5dfeb;--blue:#1559b8;--high:#007862;--mono:Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fc;color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;background:white}
+button,select,input{font:600 14px system-ui,sans-serif;border:1px solid #bdcddd;border-radius:6px;padding:6px 10px;background:#fff;color:var(--ink)}
+button,select{cursor:pointer}
+button:hover,select:hover{background:#edf5ff;border-color:var(--blue)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #78b7ff;outline-offset:1px}
+button[aria-pressed=true]{color:white;background:var(--high);border-color:var(--high)}
+button:disabled{opacity:.55;cursor:default}
+button#step{background:var(--blue);border-color:var(--blue);color:white}
+button#step:hover{background:#103b82}
+header,.controls,nav,.group,.readout,.strip,footer{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+header,.controls,footer,.strip{padding:9px 14px;border-bottom:1px solid var(--line)}
+header{justify-content:space-between}
+h1,#examples{font-size:16px;letter-spacing:-.3px;margin:0}
+header small{color:var(--grey);font-size:13px}
+.controls{background:#f5f8fc;justify-content:space-between}
+.controls label{display:flex;align-items:center;gap:6px;font:600 15px var(--mono)}
+input{font:600 16px var(--mono);width:68px;padding:6px;text-align:right}
+#inputs button,#clock{display:flex;align-items:center;gap:8px}
+#inputs .input-label{color:#224569;font-weight:650;display:flex;align-items:center;gap:5px;margin-right:4px}
+#inputs :is(input,select,button[aria-pressed=false]){
+  color:#113e73;background:#dceeff;border:1.5px solid #4a87c8;
+  box-shadow:0 1px 2px #14395a18
+}
+#inputs :is(input,select,button[aria-pressed=false]):hover{background:#c8e5ff;border-color:#195aa0}
+#inputs input:focus{background:#edf7ff;outline:3px solid #77b8fa}
+#inputs input:invalid{border-color:#b5231d;background:#fff1ef}
+#inputs input{width:76px}
+#inputs button span,#clock span{font:600 15px var(--mono)}
+#inputs button span{width:19px;background:#fff;color:#1c3f61;border-radius:3px}
+#inputs [aria-pressed=true] span{background:white;color:var(--high)}
+#clock{min-width:76px;justify-content:center}
+#clock svg{width:16px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.strip{justify-content:space-between;font-size:13px}
+.readout{gap:6px 16px;font-family:var(--mono);font-size:15px}
+.readout strong{color:var(--high)}
+#edge{color:var(--blue)}
+nav button{font-size:13px;border-color:transparent;color:var(--grey)}
+nav button[aria-current=true]{background:#eaf2ff;color:var(--blue);border-color:#c3d8fb}
+main{display:flex;flex-direction:column;max-height:100dvh}
+main.embedded{height:100dvh}
+header,.controls,.strip,footer{flex-shrink:0}
+#viewport{flex:1 1 auto;overflow:auto;display:grid;grid-template-columns:100%;align-items:safe center;background:radial-gradient(#dfe6ee .8px,transparent .9px) 0 0 / 16px 16px}
+#drawing{display:block;width:max(100%,630px);margin:auto}
+#drawing .band{fill:#eaf0f6}
+#drawing text{font-family:system-ui,sans-serif;font-size:14px;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
+#drawing .sm{font-size:12px;fill:var(--grey)}
+#drawing .section{font-weight:700;font-size:14px;text-anchor:start;letter-spacing:1.4px}
+#drawing .sub{font-size:13px;fill:var(--grey);text-anchor:start}
+#drawing .name{font-weight:650}
+#drawing .operator{font:bold 24px var(--mono)}
+#drawing .operation{font:600 13px var(--mono);fill:#2f506d}
+#drawing .value{font:bold 16px var(--mono);fill:var(--blue)}
+#drawing .pintext{font:600 13px var(--mono)}
+#drawing .compact{font:600 12px var(--mono)}
+#drawing .wire{stroke:#536980;stroke-width:2;fill:none;stroke-linejoin:round}
+#drawing .bus{stroke:#274a73;stroke-width:2.5}
+#drawing .hi{stroke:#00806c;stroke-width:2.6}
+#drawing .feedback{stroke:#076d9d;stroke-width:2.6}
+#drawing .active-path{stroke:#00806c;stroke-width:3.4}
+#drawing .pin{fill:#fff;stroke:#689197;stroke-width:1.4}
+#drawing .on{fill:#e1f8ef;stroke:#00806c}
+#drawing .storage{stroke:#416e9f;fill:#edf5ff;stroke-width:1.8}
+#drawing .chip{stroke:#375875;fill:#fff;stroke-width:1.6}
+#drawing .mux{stroke:#ac690c;fill:#fff4d8;stroke-width:1.7}
+#drawing .gate{stroke:#087565;fill:#ecf8f5;stroke-width:1.7}
+#drawing .tap{cursor:help}
+#drawing .tap:hover :is(.mux,.storage,.chip,.pin,.gate),#drawing .tap:focus-visible :is(.mux,.storage,.chip,.pin,.gate){stroke:#1358ce;stroke-width:2.5}
+#drawing .tap:focus{outline:none}
+#drawing .selected{fill:#96520c;font-weight:800}
+#drawing .inactive{fill:#576a80}
+#drawing .key{font:600 13px var(--mono)}
+#drawing .key-active{fill:#075a4d;font-weight:700}
+#drawing .port{font:600 12px var(--mono)}
+table{border-collapse:collapse;font:15px var(--mono);width:100%;text-align:center;white-space:nowrap}
+th,td{padding:6px 12px;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;color:var(--grey);font:600 13px system-ui,sans-serif;background:#f1f5fb}
+tr.current{background:#daefe9;color:#005d4a;font-weight:700}
+caption{font:14px system-ui,sans-serif;padding:12px;text-align:left}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);border-bottom:0;color:var(--grey);font-size:13px;background:#f8fafc;min-height:46px}
+#probe{flex:1}
+#zoom{white-space:nowrap}
+#zoom button{padding:3px 9px}
+@media(max-width:740px){
+  header,.controls,footer,.strip{padding:7px 9px}
+  header small{display:none}
+  header,nav,.controls,.strip{gap:4px}
+  h1,#examples{font-size:14px}
+  .group{gap:4px}
+  button,select{font-size:13px;padding:6px 8px}
+  #inputs,#pulses{gap:8px}
+  #pulses{margin-left:auto}
+  #inputs .input-label{display:none}
+  #inputs input{width:65px}
+  .readout{font-size:14px;gap:4px 10px}
+  #viewport{border-bottom:1px solid var(--line)}
+  footer{font-size:12px}
+}
+@media(max-width:365px){#pulses button,#inputs button{padding:6px 4px}#clock{min-width:60px}}
+#inputs select{max-width:205px}
+#inputs label{max-width:100%}
+#inputs label:has(select){flex-wrap:wrap}
+#probe{min-width:160px}
+#viewport:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#trace{align-self:start;background:white;min-width:max-content}
+#edge{white-space:nowrap}
+#examples{max-width:100%}
+#inputs input:disabled{opacity:.65;cursor:default}
+.compact .readout{font-size:14px}
+.compact #drawing .pintext{font-size:15px}
+.compact #drawing .name{font-size:16px}
+.compact #drawing .value{font-size:18px}
+.compact #drawing .operation{font-size:15px}
+.compact #drawing .sub{font-size:14px}
+.compact footer{min-height:58px}
+#values span{white-space:nowrap}
+@media(max-width:560px){
+  #inputs,#pulses{gap:5px}
+  #inputs{width:100%}
+  #inputs button{flex:auto;justify-content:space-between}
+  #pulses{width:100%;justify-content:space-between}
+  #inputs label{font-size:14px}
+  #inputs select{max-width:175px}
+  #probe{font-size:12px}
+  #inputs:has(label:nth-of-type(5)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+  #inputs:has(label:nth-of-type(5)) label{justify-content:space-between}
+  #inputs:has(label:nth-of-type(5)) input{width:60px}
+}
+</style>
+<script defer src="circuit.js"></script>
+<script defer src="datapaths.js"></script>
+<script defer src="controllers.js"></script>
+<script defer src="testbench.js"></script>
+<script defer src="fundamentals.js"></script>
+<script defer src="operators.js"></script>
+<script defer src="combinational.js"></script>
+<script defer src="sequential.js"></script>
+<script defer src="arrays.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <h1 id="title"></h1>
+  <select id="examples" aria-label="Circuit example" hidden></select>
+  <small id="explain"></small>
+  <nav aria-label="Inspect the hardware">
+    <button id="circuit" aria-current="true">Circuit</button>
+    <button id="table" aria-current="false"></button>
+  </nav>
+</header>
+<div class="controls">
+  <div class="group" id="inputs" role="group" aria-label="Edit inputs">
+    <span class="input-label"><svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true"><path d="m3 13 11-11 4 4L7 17l-5 1zM12 4l4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Inputs</span>
+  </div>
+  <div class="group" id="pulses">
+    <button id="reset" title="Restore the original inputs and initial values">↺ Restart</button>
+    <button id="back" title="Restore the previous rising edge and inputs">← Back</button>
+    <button id="clock" title="Toggle CLK. Only a rising edge captures data."><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M0 12H5V2H13V12H18"/></svg>CLK <span>0</span></button>
+    <button id="step" title="Advance one rising edge and return CLK to 0">→ Step</button>
+  </div>
+</div>
+<div class="strip" aria-live="polite">
+  <div class="readout"><b id="edge"></b></div>
+  <div class="readout" id="values"></div>
+</div>
+<div id="viewport" tabindex="0" role="region" aria-label="Explore the circuit">
+  <svg id="drawing" role="group" aria-label="Live hardware schematic">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#536980"/></marker>
+      <marker id="active" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#00806c"/></marker>
+    </defs>
+    <g id="schematic"></g>
+  </svg>
+  <table id="trace" hidden></table>
+</div>
+<footer>
+  <span id="probe"></span>
+  <div id="zoom"><button id="minus" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="plus" aria-label="Zoom in">+</button></div>
+</footer>
+</main>
+</body>
+</html>

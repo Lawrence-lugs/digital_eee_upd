@@ -19,16 +19,16 @@ format:
 
 ### Course Vision and Content Development
 
-![](./Course_ Verilog Crash Course_files/347409833_2550246041820970_4016644941828545081_n.jpg)
+![](images/adelson-chua.jpg)
 
 ## Fredrick Angelo Galapon
 
 ### Visual Design
 
-![](./Course_ Verilog Crash Course_files/fred.jpg)
+![](images/fredrick-galapon.jpg)
 
 ## Lawrence Roman Quizon
 
 ### Assessment Development
 
-![](./Course_ Verilog Crash Course_files/image (1).png){width=80%}
+![](images/lawrence-quizon.png){width=80%}

@@ -3,6 +3,7 @@ title: "Module 111: Best Practices and Wrap-Up"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 We're at the end of this crash course. Let's summarize what we have covered so far. This module distills the habits that keep your “algorithm → single `always @(posedge clk)` block” designs readable, predictable, and bug-resistant: clear names, the golden assignment rule, reset priority, width discipline, no double drivers, and keeping simulation-only tricks in the testbench. Think of these as the guardrails that let you prototype fast **without** stepping on classic HDL landmines like accidental latches, off-by-one flags, or hidden truncations. We’ll illustrate each rule with small, descriptive examples and call out the pitfalls they prevent, so your first-pass hardware works more like your mental model, with fewer surprises later.
@@ -115,14 +116,28 @@ That will have the same hardware as this:
 ---
 
 ```verilog
-always @(posedge clk) begin    b <= a;  // gets old a
+always @(posedge clk) begin
+    b <= a;  // gets old a
     a <= b;  // gets old b
 end
 ```
 
 ---
 
-![concurrency](./Course_ Verilog Crash Course_files/concurrency(1).png){width=40%}
+Try a pair of different starting values. Step once and compare both outputs with the previous row in **Clock history**.
+
+::: {#hardware-swap .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two registers on one clock</strong>
+<a href="embed/circuit.html?example=swap" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=swap" title="Two registers on one clock interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 The order of the statements inside the block **does not change the hardware**. Each line creates a register, and all registers are updated together on the clock edge.
 
@@ -176,7 +191,7 @@ module counter_with_reset(
 endmodule
 ```
 
-![timing_sync](./Course_ Verilog Crash Course_files/timing_sync.png){width=70%}
+![Synchronous reset clears the count on the first rising clock edge with reset high.](images/timing_sync.svg){width=85%}
 
 ---
 
@@ -193,7 +208,7 @@ always @(posedge clk or posedge reset) begin
 end
 ```
 
-![timing_async](./Course_ Verilog Crash Course_files/timing_async.png){width=70%}
+![Asynchronous reset clears the count between clock edges, as soon as reset rises.](images/timing_async.svg){width=85%}
 
 ---
 
@@ -221,7 +236,7 @@ assign wide = 8'hA5;
 
 ## 6) Avoid combinational loops
 
-Avoid creating **combinational loops** (signals feeding back through purely combinational logic), because they can oscillate, produce unknown `X` values in simulation, and confuse synthesis/timing tools, often leading to unstable hardware. The assignment where the output depends on the same signal, such as **count = count + 1;****should not**be done in the combinational logic domain (when using `always@(*)`), as this would infer a combinational loop, which is not realizable in hardware.
+Avoid **combinational loops**. When you feed the adder's output straight back to its input, the circuit has no stable count. You may see an unknown value in simulation or a warning during synthesis.
 
 ---
 
@@ -231,7 +246,20 @@ always @(*) begin
 end
 ```
 
-![](./Course_ Verilog Crash Course_files/combinational_loop.png){width=45%}
+Choose a trial value, then follow the feedback path. Open **Function table** and look for a value that the adder could feed back unchanged.
+
+::: {#hardware-loop .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Feedback without a register</strong>
+<a href="embed/circuit.html?example=loop" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=loop" title="Feedback without a register interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -248,7 +276,20 @@ always @(posedge clk) begin
 end
 ```
 
-![sequential_loop](./Course_ Verilog Crash Course_files/sequential_loop.png){width=55%}
+Step from `6` to `7`, then raise `reset`. When does `count` actually become `0`?
+
+::: {#hardware-increment .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Feedback through a register</strong>
+<a href="embed/circuit.html?example=increment" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=increment" title="Feedback through a register interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -267,7 +308,20 @@ always @(*) begin
 end
 ```
 
-![latch](./Course_ Verilog Crash Course_files/latch.png){width=40%}
+Set `sel = 1` and change `a`. Now lower `sel` and watch `y` follow `a` again.
+
+::: {#hardware-latch .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>A level-sensitive latch</strong>
+<a href="embed/circuit.html?example=latch" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=latch" title="A level-sensitive latch interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -284,7 +338,20 @@ always @(*) begin
 end
 ```
 
-![latch_soln](./Course_ Verilog Crash Course_files/latch_soln.png){width=35%}
+Toggle `sel`. Which input drives `y` in each case?
+
+::: {#hardware-mux_if .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Covering both branches</strong>
+<a href="embed/circuit.html?example=mux_if" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=mux_if" title="Covering both branches interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -300,7 +367,20 @@ case (sel)
 endcase
 ```
 
-![latch_soln_default](./Course_ Verilog Crash Course_files/latch_soln_default(1).png){width=35%}
+Set both data inputs to `1`. Try `10` and `11` on `sel` and check which value the default branch supplies.
+
+::: {#hardware-mux_default .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>A default for unused cases</strong>
+<a href="embed/circuit.html?example=mux_default" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=mux_default" title="A default for unused cases interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -318,7 +398,20 @@ always @(posedge clk) begin
 end
 ```
 
-![latch_seq](./Course_ Verilog Crash Course_files/dff_enable.png){width=45%}
+Capture `d` with **Step**. Lower `enable`, toggle `d`, and step again. The feedback path keeps `q` unchanged.
+
+::: {#hardware-enabled .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>An enabled flip-flop</strong>
+<a href="embed/circuit.html?example=enabled" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=enabled" title="An enabled flip-flop interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -336,7 +429,20 @@ always @(*) x = a | b;  // conflict
 
 ```
 
-![double_driver_ex1](./Course_ Verilog Crash Course_files/double_driver_ex1.png){width=50%}
+Try `a = 170` and `b = 204`. The two blocks try to write different values to `x`. A simulator can run these blocks in either order.
+
+::: {#hardware-drivers .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Two blocks writing the same signal</strong>
+<a href="embed/circuit.html?example=drivers" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=drivers" title="Two blocks writing the same signal interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -345,19 +451,34 @@ always @(*) x = a | b;  // conflict
 ---
 
 ```verilog
-// GOOD: one block owns 'x' and decides based on 'sel'always @(*) begin    if (sel)
+// One block owns x and chooses the result using sel.
+always @(*) begin
+    if (sel)
         x = (a & b);
     else
         x = (a | b);
 end
 ```
 
-![](./Course_ Verilog Crash Course_files/double_driver_soln(1).png){width=55%}
+Keep the same inputs and toggle `sel`. Both gates still compute their results, and the multiplexer chooses which result reaches `x`.
+
+::: {#hardware-driver_mux .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>One driver with a selector</strong>
+<a href="embed/circuit.html?example=driver_mux" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware compact" data-src="embed/circuit.html?example=driver_mux" title="One driver with a selector interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
 ::: {.callout-note}
-Always think about **mutual exclusivity**. **All assignments to the same signal must always be mutually exclusive.** At any given time, no two assignments to the same signal must take place. Use `else` to ensure mutual exclusivity.
+Keep the assignments to `x` in **one block**. Here, `if` and `else` make the two choices mutually exclusive. You can also give `x` a default value and override it later in that same block, as we did in Module 010.
 :::
 
 ## 9) Keep non-synthesizable constructs in the testbench
@@ -467,17 +588,19 @@ always @(posedge clk) begin
     if (reset) begin
         out <= 0;
         midpoint <= 0;
-    end else begin        if (up) begin
+    end else begin
+        if (up_down) begin
             out <= out + 1;
-            mid <= (out == 4'd7);
+            midpoint <= (out == 4'd7);
         end else begin
             out <= out - 1;
-            mid <= (out == 4'd7);         end
+            midpoint <= (out == 4'd7);
+        end
     end
 end
 ```
 
-![midpoint7_timing_wrong](./Course_ Verilog Crash Course_files/midpoint7_timing_wrong.png){width=70%}
+![Testing the previous count makes midpoint go high one clock cycle after each 7.](images/midpoint7_timing_wrong.svg){width=85%}
 
 ---
 
@@ -497,12 +620,14 @@ always @(posedge clk) begin
     if (reset) begin
         out <= 0;
         midpoint <= 0;
-    end else begin        if (up) begin
+    end else begin
+        if (up_down) begin
             out <= out + 1;
-            mid <= (out == 4'd6);  // anticipates increment to 7
+            midpoint <= (out == 4'd6);  // anticipates increment to 7
         end else begin
             out <= out - 1;
-            mid <= (out == 4'd8);  // anticipates decrement to 7        end
+            midpoint <= (out == 4'd8);  // anticipates decrement to 7
+        end
     end
 end
 ```
@@ -517,14 +642,16 @@ Fix B: Cleaner (separate tiny combinational check just for the flag):
 always @(posedge clk) begin
     if (reset)
         out <= 0;
-    else begin         if (up)
+    else begin
+        if (up_down)
             out <= out + 1;
         else
-            out <= out - 1;    end
+            out <= out - 1;
+    end
 end
 
 always @(*) begin
-    mid = (out == 4'd7);
+    midpoint = (out == 4'd7);
 end
 ```
 
@@ -532,7 +659,7 @@ end
 
  Use Fix B when the off-by-one would otherwise confuse readers or cascade timing surprises; it keeps the algorithm in one clocked block while correcting the observable timing of the flag.
 
-![midpoint7_timing](./Course_ Verilog Crash Course_files/midpoint7_timing.png){width=70%}
+![Both fixes align the midpoint pulse with the count of 7 in either direction.](images/midpoint7_timing.svg){width=85%}
 
 ## Course Wrap-Up
 

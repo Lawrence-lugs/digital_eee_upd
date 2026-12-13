@@ -3,6 +3,7 @@ title: "Module 100: Advanced Sequential Logic"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 In the last module, we built registers and counters, then capped it off with a pipelined multiplier design. Such designs are very structural, meaning we can already imagine what the hardware would look like; we are merely describing the hardware connections.
@@ -39,14 +40,24 @@ This is not limited to states. `localparam` can be used to assign meaningful nam
 
 Suppose we want to detect the bit pattern `101`. Whenever the pattern breaks, we have to start all over. The algorithm is:
 
-1. **At s****tate IDLE:** If we then see a `0`, we remain in **IDLE**. If we see a `1`,
-   go to state **GOT1**.
-2. **At s**tate GOT1:****If we then see a `0`, go to state **GOT10**. If we see a
-   `1`, the pattern is broken, we go back to **IDLE**to start over.
-3. **At state GOT10:**If we then see a `0`, the pattern is broken, go back to **IDLE**. If we see a `1`,
-   the pattern is complete, assert output (set it to 1), and go back to **IDLE** to start all over again.
+1. In **IDLE**, a `0` keeps us here. A `1` takes us to **GOT1**.
+2. In **GOT1**, a `0` takes us to **GOT10**. A second `1` breaks the pattern and sends us back to **IDLE**.
+3. In **GOT10**, a `1` completes the pattern and sets `found` to `1`. A `0` leaves `found` at `0`. Either way, we return to **IDLE**.
 
-![pattern_detector](./Course_ Verilog Crash Course_files/pattern_detector.png){width=40%}
+Try feeding in `101` one bit at a time. Set `in` to `1`, then `0`, then `1`, pressing **Step** after each bit. On the third clock edge, we're back in `IDLE` with `found = 1`. Step once more. What happens to `found`?
+
+::: {#asm-pattern-detector .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>101 pattern detector</strong>
+<a href="embed/pattern-detector.html" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" data-src="embed/pattern-detector.html" title="101 pattern detector in ASM SimulatEEE"></iframe>
+</div>
+```
+
+:::
 
 Let’s implement it.
 
@@ -75,7 +86,8 @@ module pattern_detector(
             case (state)
                 IDLE: begin                   // if state = 00 (IDLE)
                     found <= 1'b0;            // pattern is not yet detected, found = 0
-                    if (in) state <= GOT1;    // if the input is 1, go to state 01 (GOT1)                                              // no explicit else statement, so remain in state 00 (IDLE) if ever
+                    if (in) state <= GOT1;    // if the input is 1, go to state 01 (GOT1)
+                                              // otherwise, remain in IDLE
                 end
 
                 GOT1: begin                   // if state = 01 (GOT1)
@@ -145,11 +157,17 @@ module counter (
                 out <= out + 1;              // counting up
                 if (out == 4'd7) begin       // check if out == 7
                     midpoint <= 1'b1;        // set midpoint = 1
-                end else begin                    midpoint <= 1'b0;        // else midpoint = 0                end
+                end else begin
+                    midpoint <= 1'b0;
+                end
             end else begin
                 out <= out - 1;              // counting down
                 if (out == 4'd7) begin       // check if out == 7
-                    midpoint <= 1'b1;        // set midpoint = 1                end else begin                    midpoint <= 1'b0;        // else midpoint = 0                endend
+                    midpoint <= 1'b1;
+                end else begin
+                    midpoint <= 1'b0;
+                end
+            end
         end
     end
 endmodule
@@ -161,7 +179,7 @@ endmodule
 At first glance, it looks like `midpoint` should become `1` exactly when `out` equals 7. But in simulation (and hardware), you’ll find `midpoint` actually goes high when `out` reaches **8** instead of 7 when counting up (`up_down` = 1). When counting down (`up_down` = 0), `midpoint` actually goes high when `out` reaches **6** instead of 7.
 :::
 
-![midpoint7_timing_wrong](./Course_ Verilog Crash Course_files/midpoint7_timing_wrong.png){width=70%}
+![The highlighted intervals show a count of 7. The midpoint pulses arrive one cycle later, at 8 and 6.](images/midpoint7_timing_wrong.svg){width=85%}
 
 ### Why Does This Happen?
 
@@ -196,11 +214,17 @@ always @(posedge clk or negedge nrst) begin
         if (up_down) begin
             out <= out + 1;
             if (out == 4'd6) begin     // anticipate increment
-                midpoint <= 1'b1;            end else begin                midpoint <= 1'b0;            end
+                midpoint <= 1'b1;
+            end else begin
+                midpoint <= 1'b0;
+            end
         end else begin
             out <= out - 1;
             if (out == 4'd8) begin     // anticipate decrement
-                midpoint <= 1'b1;            end else begin                midpoint <= 1'b0;            end
+                midpoint <= 1'b1;
+            end else begin
+                midpoint <= 1'b0;
+            end
         end
     end
 end
@@ -212,7 +236,7 @@ end
 - When counting down: if `out == 8`, then after decrement, `out` will become 7.
 - This works correctly, but feels a little inelegant since the logic has to be “shifted” to match the update timing. It can make the code harder to interpret by eye.
 
-![midpoint7_timing](./Course_ Verilog Crash Course_files/midpoint7_timing.png){width=70%}
+![Testing for 6 on the way up and 8 on the way down raises midpoint as the count reaches 7.](images/midpoint7_timing.svg){width=85%}
 
 ### Fix 2: Separate Combinational Check
 
@@ -225,10 +249,12 @@ A cleaner approach is to decouple the `midpoint` logic from the clocked process.
 always @(posedge clk or negedge nrst) begin
     if (!nrst)
         out <= 4'b0000;
-    else begin                 // this block just handles the up and down counting        if (up_down)
+    else begin
+        if (up_down)
             out <= out + 1;
         else
-            out <= out - 1;    end
+            out <= out - 1;
+    end
 end
 
 always @(*) begin             // combinational check, not clock dependent!
@@ -245,7 +271,7 @@ end
 - But `midpoint` is evaluated in a separate **combinational block**, so it immediately reflects whether `out` is equal to 7, without waiting an extra clock cycle.
 - This makes the code cleaner and separates **storage (sequential)** from **logic (combinational)**. It can make the code easier to interpret by eye.
 
-![midpoint7_timing](./Course_ Verilog Crash Course_files/midpoint7_timing.png){width=70%}
+![The combinational comparison makes midpoint high whenever the current count is 7.](images/midpoint7_timing.svg){width=85%}
 
 ## FSM Design Example 2: Multiplication by Repeated Addition
 
@@ -278,7 +304,20 @@ We can capture this with states:
 - **ADD (state = 10)**: Add `a` to `result`, decrement counter.
 - **DONE (state = 11)**: When counter = 0, raise `done` flag and return to IDLE.
 
-![mult_asm](./Course_ Verilog Crash Course_files/mult_asm.png){width=55%}
+Let's multiply `4` by `3`. Press **Step** once with `start = 1`, then set `start` to `0`. Step through `LOAD` and watch `result` climb from `0` to `4`, `8`, and `12` as `counter` counts down. How many more edges does it take for `done` to go high?
+
+::: {#asm-multiplier .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Multiplication by repeated addition</strong>
+<a href="embed/multiplier.html" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart large" data-src="embed/multiplier.html" title="Multiplication by repeated addition in ASM SimulatEEE"></iframe>
+</div>
+```
+
+:::
 
 ### Step 3. Verilog Implementation
 
@@ -368,16 +407,29 @@ endmodule
 
   - `result` gets one more `a`.
   - `counter` counts down.
-- Once `counter = 0`, FSM goes to **DONE** and asserts `done`.
-- The algorithm finishes after `b` clock cycles (with an extra 3 cycles as we transitioned from **IDLE** to **LOAD**, and later to **DONE**).
+- Once `counter = 0`, the next edge takes us to **DONE**. The following edge sets `done = 1` and returns us to **IDLE**.
+- Counting the edge that accepts `start`, that gives us `b + 4` edges in all. For `b = 3`, we see `done = 1` on the seventh edge.
 
 ## Putting It All Together: Controller + Datapath
 
-Here’s a complete example demonstrating a Hamming weight counter using a **controller + datapath** approach. The controller is implemented as an FSM, while the datapath simply performs the data transfer and calculations per clock cycle. The FSM is in a single `a``lways @(posedge clk)` block, and the datapath registers are in another single `always @(posedge clk)` block.
+Here’s a complete example demonstrating a Hamming weight counter using a **controller + datapath** approach. The controller is implemented as an FSM, while the datapath simply performs the data transfer and calculations per clock cycle. The FSM is in a single `always @(posedge clk)` block, and the datapath registers are in another single `always @(posedge clk)` block.
 
-This is the **last design** that we will be covering for this crash course! Take your time to trace how the **controller (FSM)** communicates with the **datapath**: the controller issues registered control signals on each clock edge, and the datapath responds on the **next** edge with register updates. Notice we keep them in **two separate `always @(posedge clk)` blocks:**one for the FSM, one for the datapath, to make responsibilities crystal clear. This “controller + datapath” pattern is how **larger digital systems** are built: CPUs, accelerators, and I/O engines are essentially many small datapaths steered by coordinating FSMs. If you can follow the handshakes (start/busy/done), control signals (load/shift/add/etc.), and the timing of when values become valid, you’re reading the same blueprint used in real-world designs. Take it slow and step through a few clock cycles; you’ll see the whole machine come alive.
+The controller sets a control register on one rising edge. The datapath reads that register on the **next** rising edge. In the other direction, the datapath tells the controller when `bit_ctr` reaches zero. Let's trace both directions in the circuit.
 
-![](./Course_ Verilog Crash Course_files/datapath_control.png){width=75%}
+Press **Step** once with `start = 1`, then lower `start`. See how `ld_inputs` goes high on edge 1, but `shift_reg` only takes in `45` on edge 2? Watch for the same delay between `hold_result` and `ones_out` near the end.
+
+::: {#hardware-hamming .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Hamming weight controller and datapath</strong>
+<a href="embed/circuit.html?example=hamming" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" data-src="embed/circuit.html?example=hamming" title="Hamming weight controller and datapath interactive circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -430,7 +482,8 @@ module hamming_weight (
     localparam IDLE = 3'd0,
                LOAD = 3'd1,
                LOOP = 3'd2,
-               HOLD = 3'd3,               DONE = 3'd4;
+               HOLD = 3'd3,
+               DONE = 3'd4;
 
     // ==============================================================
     // Datapath registers: respond to *registered* controls
@@ -446,8 +499,8 @@ module hamming_weight (
                 shift_reg  <= data_in;
                 ones_accum <= 5'd0;
                 bit_ctr    <= 5'd16;
-            end else begin
-                // Use current-cycle flags for the updates
+            end else if (!ctr_is_zero) begin
+                // Stop at zero even while the registered enables are still high.
                 if (add_lsb && lsb_is_one) ones_accum <= ones_accum + 5'd1;
                 if (shift_en)              shift_reg  <= {1'b0, shift_reg[15:1]}; // logical right shift
                 if (dec_ctr)               bit_ctr    <= bit_ctr - 5'd1;
@@ -464,8 +517,14 @@ module hamming_weight (
     // ==============================================================
     always @(posedge clk) begin
         if (rst) begin
-            state <= IDLE;            ld_inputs <= 1'b0;             shift_en <= 1'b0;             dec_ctr <= 1'b0;             add_lsb <= 1'b0;             hold_result <= 1'b0;
-            busy  <= 1'b0;             done  <= 1'b0;
+            state       <= IDLE;
+            ld_inputs   <= 1'b0;
+            shift_en    <= 1'b0;
+            dec_ctr     <= 1'b0;
+            add_lsb     <= 1'b0;
+            hold_result <= 1'b0;
+            busy        <= 1'b0;
+            done        <= 1'b0;
         end else begin
             case (state)
                 IDLE: begin
@@ -473,10 +532,12 @@ module hamming_weight (
                         ld_inputs <= 1'b1;  // load inputs next cycle
                         busy      <= 1'b1;
                         state     <= LOAD;
-                    end                 end
+                    end
+                end
 
                 LOAD: begin
-                    state <= LOOP;     // Move into loop on next cycle                    ld_inputs <= 1'b0; // set ld_inputs back to 0
+                    state     <= LOOP;
+                    ld_inputs <= 1'b0;
                 end
 
                 LOOP: begin
@@ -492,14 +553,18 @@ module hamming_weight (
                     end
                 end
 
-                HOLD: begin                     state <= DONE;
-                    add_lsb  <= 1'b0;     // set add_lsb back to 0
-                    shift_en <= 1'b0;     // set shift_en back to 0
-                    dec_ctr  <= 1'b0;     // set dec_ctr back to 0                    hold_result <= 1'b0;  // set hold_result back to 0                    done  <= 1'b1;        // result valid now
+                HOLD: begin
+                    state       <= DONE;
+                    add_lsb     <= 1'b0;
+                    shift_en    <= 1'b0;
+                    dec_ctr     <= 1'b0;
+                    hold_result <= 1'b0;
+                    done        <= 1'b1;   // result valid now
                 end
 
                 DONE: begin
-                    busy <= 1'b0;     // set busy back to 0, was set to 1 during IDLE earlier                    done <= 1'b0;     // set done back to 0
+                    busy <= 1'b0;
+                    done <= 1'b0;
                     if (!start) state <= IDLE; // wait for start to drop
                 end
 
@@ -511,7 +576,22 @@ module hamming_weight (
 endmodule
 ```
 
-![all_together](./Course_ Verilog Crash Course_files/all_together(4).png){width=100%}
+How many `1`s are there in `45`? Write it out in binary and you'll get `0000 0000 0010 1101`. Let's trace the same four set bits on the ASM chart.
+
+Leave `dataIn` at `45`, press **Step** once, then set `start` to `0`. In `LOOP`, watch `shiftEn` go high one edge before the first shift. Each shift drops the rightmost bit. If that bit was a `1`, `onesAccum` goes up by one. Keep stepping until `done = 1` and check `onesOut`.
+
+::: {#asm-hamming-weight .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>16-bit Hamming weight counter</strong>
+<a href="embed/hamming-weight.html" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart large" data-src="embed/hamming-weight.html" title="16-bit Hamming weight counter in ASM SimulatEEE"></iframe>
+</div>
+```
+
+:::
 
 ---
 

@@ -3,6 +3,7 @@ title: "Extra Module 00: Structural Verilog Coding"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 Up to now, you’ve been prototyping quickly with a **single `always @(posedge clk)`** that reads like your algorithm. That’s great for small/medium blocks. As designs grow, teams often shift to a **structural style** that mirrors real digital methodology: **each register has a single point of ownership** (its own clocked block), with tiny combinational helpers to express “next” intent. This improves readability, timing clarity, and scalability, without abandoning your algorithmic flow.
@@ -44,7 +45,22 @@ We will implement it in two styles:
 
 A single `always @(posedge clk)` owns the state machine, counters, accumulators, outputs, and pulses. This is close to our earlier “algorithm-in-one-block” style, presented in the previous modules. (*This is also affectionally referred to as Adel-style coding, reflecting his preferred way of describing algorithms, enabling very rapid, 'in-just-one-sitting' implementations)*
 
-![ASM for the monolithic eight-sample statistics design](images/extra00-asm.png){width=70%}
+Let's send in eight copies of `5`. Press **Step** once to start the batch, then set `start` to `0`. Leave `sampleValid = 1` and `sampleIn = 5` for eight steps. We're now in `S_LATCH`. Step once more to see `done = 1`, `sumOut = 40`, and both `minOut` and `maxOut` equal to `5`.
+
+Try another batch with different values. Halfway through, set `sampleValid` to `0` for a cycle. Watch what happens to `countReg` and `sumReg` on that edge.
+
+::: {#asm-stats8 .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Sum, minimum, and maximum of eight samples</strong>
+<a href="embed/stats8.html" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart large" data-src="embed/stats8.html" title="Sum, minimum, and maximum of eight samples in ASM SimulatEEE"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -138,7 +154,22 @@ endmodule
 Here, **each register has its own `always @(posedge clk)`**; small wires express “next” intent cleanly. This clarifies **who owns what**,
 and makes timing/dataflow explicit. (*This, on the other hand, is referred to as Fred-style coding, reflecting his preferred way of describing digital systems like a true digital designer.)*
 
-*![Block diagram of the structured eight-sample statistics design](images/extra00-block_diagram.png)*
+Let's trace a batch through the actual registers. Press **Step** once to start, then lower `start`. Give the circuit seven samples of `5`, one per step. Before the eighth step in `S_RUN`, change `sample_in` to `12`.
+
+::: {#hardware-stats .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Eight-sample statistics circuit</strong>
+<a href="embed/circuit.html?example=stats" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" data-src="embed/circuit.html?example=stats" title="Interactive eight-sample statistics circuit"></iframe>
+</div>
+```
+
+:::
+
+The last sample brings `sum_reg` to `47`, but `sum_out` still holds the previous result. Step through `S_LATCH`. The outputs now show `47`, `5`, and `12` together, and `done` goes high. Which wire in the code below tells all three output registers to capture their values?
 
 ---
 

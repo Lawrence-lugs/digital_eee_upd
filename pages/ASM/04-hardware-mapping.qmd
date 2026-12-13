@@ -53,7 +53,7 @@ Try a positive `N` from 1 through 5 for an exact result. Larger factorials overf
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart large" src="files/embeds/factorial.html" title="Factorial in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart large" data-src="files/embeds/factorial.html" title="Factorial in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -122,7 +122,7 @@ The controller selects the mux inputs and the next state. The table shows the re
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=factorial" title="Factorial circuit" loading="lazy"></iframe>
+<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=factorial" title="Factorial circuit"></iframe>
 </div>
 ```
 
@@ -157,7 +157,7 @@ Reset establishes `state = IDLE` and `count = 0`. Starting a run is a separate o
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart large" src="files/embeds/request.html" title="Request counter in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart large" data-src="files/embeds/request.html" title="Request counter in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -227,7 +227,7 @@ Reading across a row shows what happens together: the outputs describe the curre
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=request" title="Request counter circuit" loading="lazy"></iframe>
+<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=request" title="Request counter circuit"></iframe>
 </div>
 ```
 
@@ -262,13 +262,13 @@ Reset establishes `state = INIT`, `a = 0`, and `b = 0`. Algorithmic initializati
 
 ```{=html}
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
-  <label>Product width <select onchange="this.closest('div').nextElementSibling.querySelector('iframe').src=this.value">
+  <label>Product width <select class="asm-source">
     <option value="files/embeds/multiplier.html">16 bits</option>
     <option value="files/embeds/multiplier-eight.html">8 bits</option>
   </select></label>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart large" src="files/embeds/multiplier.html" title="Repeated-addition multiplier in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart large" data-src="files/embeds/multiplier.html" title="Repeated-addition multiplier in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -337,7 +337,7 @@ The last row captures the timing distinction particularly clearly: `result = a` 
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=multiplier" title="Repeated-addition multiplier circuit" loading="lazy"></iframe>
+<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=multiplier" title="Repeated-addition multiplier circuit"></iframe>
 </div>
 ```
 
@@ -395,7 +395,7 @@ The same conditional box assigns `accepted` and `count`. When `request` rises, `
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" src="files/embeds/verilog.html" title="Single-state request counter in ASM SimulatEEE" loading="lazy"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/verilog.html" title="Single-state request counter in ASM SimulatEEE"></iframe>
 </div>
 ```
 
@@ -438,7 +438,7 @@ The circuit connects `request` directly to `accepted`. When `reset` is high, the
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" src="files/embeds/circuit.html?example=verilog" title="Single-state request counter circuit" loading="lazy"></iframe>
+<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=verilog" title="Single-state request counter circuit"></iframe>
 </div>
 ```
 

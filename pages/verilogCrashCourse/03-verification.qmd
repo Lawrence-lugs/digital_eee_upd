@@ -3,6 +3,7 @@ title: "Module 101: Testbench Basics and Verification"
 format:
   html:
     css: vcc-v2.css
+    include-in-header: ../ASM/asm-frames.html
 ---
 
 So far, we’ve been writing synthesizable Verilog — the kind that represents hardware. But before we ever put a design on an FPGA or chip, we **must test it in simulation**. That’s where **testbenches** come in.
@@ -124,7 +125,8 @@ To control inputs, we use an `initial begin ... end` block:
         start = 1;     // set start to 1
         #10 start = 0; // after 10 ns, set start to 0 (pulse start)
 
-        // Wait for completion by waiting for the posedge of done to happen        // The testbench essentially halts at this point and will only proceed once done becomes 1        @(posedge done);
+        // Wait for the rising edge of done.
+        @(posedge done);
         // Display result
         $display("3 * 5 = %d (expected 15)", result);
 
@@ -133,7 +135,22 @@ To control inputs, we use an `initial begin ... end` block:
     end
 ```
 
-![initial](./Course_ Verilog Crash Course_files/initial (1).png){width=25%}
+Let's walk through the stimulus. In this chart, each **Step** stands for one 10 ns clock period. Press it twice to release `reset` and raise `start`. One more step brings `start` back down. We're now in `WAIT`.
+
+Here's where you play the part of the multiplier. Leave `done = 0` and step a few times. See how the testbench waits? Set `result` to `15`, raise `done` to `1`, then step once. The register `shown` holds the value that `$display` would print. Two more steps take us to `FINISH`, where the chart stays until you reset it.
+
+::: {#asm-testbench .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Multiplier testbench stimulus</strong>
+<a href="embed/testbench.html" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame chart" data-src="embed/testbench.html" title="Multiplier testbench stimulus in ASM SimulatEEE"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -165,7 +182,8 @@ Here’s the complete testbench for the multiplier FSM:
 `timescale 1ns/1ps             // timescale directive for time units
 module tb_multiplier;          // module declaration. A testbench does not have explicit input and output ports!
 
-    // declare internal signals that will be used by the testbench    // these are the input and output ports of the design we are planning to test    reg clk;
+    // Signals connected to the input and output ports of the DUT
+    reg clk;
     reg reset;
     reg start;
     reg [3:0] a, b;
@@ -187,7 +205,8 @@ module tb_multiplier;          // module declaration. A testbench does not have 
     initial clk = 0;
     always #5 clk = ~clk;  // toggle every 5 ns, so 10 ns clock period
 
-    // Test sequence    initial begin
+    // Test sequence
+    initial begin
         // Initialize signals
         reset = 1; start = 0; a = 0; b = 0;
         #20 reset = 0; // Hold reset for 20 ns before setting it to 0
@@ -197,14 +216,32 @@ module tb_multiplier;          // module declaration. A testbench does not have 
         start = 1;     // set start to 1
         #10 start = 0; // after 10 ns, set start to 0 (pulse start)
 
-        // Wait for completion by waiting for the posedge of done to happen        // The testbench essentially halts at this point and will only proceed once done becomes 1        @(posedge done);        $display("3 * 5 = %d (expected 15)", result); // Display result
+        // Wait for the rising edge of done.
+        @(posedge done);
+        $display("3 * 5 = %d (expected 15)", result);
 
         // Wait for 20ns more then finish simulation
         #20 $finish;
-    endendmodule
+    end
+endmodule
 ```
 
-![testbench](./Course_ Verilog Crash Course_files/testbench.png){width=100%}
+Now the multiplier is connected. You drive the inputs, and the circuit produces `result` and `done`. The explorer starts just after reset. To replay the testbench from time zero, set `reset = 1` and `start = 0`, then press **Step** twice.
+
+Release `reset`, set `start = 1`, and keep `a = 3` and `b = 5`. Step once, then lower `start`. How soon does `result` reach `15`? Check **Clock history** to see how much longer the testbench waits for `done`.
+
+::: {#hardware-testbench .asm-demo}
+
+```{=html}
+<div class="sim-heading"><strong>Testbench and multiplier circuit</strong>
+<a href="embed/circuit.html?example=testbench" target="_blank" rel="noopener">Open in a new tab</a>
+</div>
+<div class="sim-window">
+<iframe class="asm-frame hardware" data-src="embed/circuit.html?example=testbench" title="Interactive testbench and multiplier circuit"></iframe>
+</div>
+```
+
+:::
 
 ---
 
@@ -234,11 +271,13 @@ This records all signals so you can open them in a waveform viewer.
 Waveforms let you see the step-by-step values of `a`, `b`, `result`, `state`,
 and `done`.
 
-![simulation_draw](./Course_ Verilog Crash Course_files/simulation_draw (2).png){width=85%}
+![Multiplying 3 by 5. Time is in nanoseconds, and the shaded region before the first rising edge marks unknown values.](images/simulation_draw.svg){width=100%}
+
+Follow the five additions on the rising edges from 45 ns through 85 ns. The last addition gives us `result = 15`. At 95 ns, the FSM sees that the counter is zero and enters `DONE`. At 105 ns, it raises `done` for one clock cycle and returns to `IDLE`.
 
 If you insert the code above into the testbench for the multiplier FSM and run it on a simulator tool, you would see the following waveforms:
 
-![simulation](./Course_ Verilog Crash Course_files/simulation (1).png){width=100%}
+![simulation](images/simulation.png){width=100%}
 
 ::: {.callout-note}
 For Verilog simulations using Vivado, you don't need to add these lines anymore, as Vivado automatically sets up the waveform viewer using your testbench signals.
