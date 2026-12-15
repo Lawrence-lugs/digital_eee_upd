@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floating Point Explorer · IEEE 754</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232c5ce6'/%3E%3Ctext x='2' y='22' font-family='sans-serif' font-size='18' font-weight='bold' fill='white'%3E1.0%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --ink:#152138; --muted:#61718b; --border:#dce3ee; --soft:#f5f7fb;
+  --blue:#2c5ce6; --deep:#204cc6; --wash:#edf3ff;
+  --sign:#d94365; --exp:#7746d5; --frac:#00877f; --entered:#bb500b;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:Inter,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+* {box-sizing:border-box}
+body {margin:0; background:#f4f7fc; color:var(--ink); font:15px/1.45 var(--sans); -webkit-font-smoothing:antialiased}
+button,input {font:inherit; color:inherit; min-width:0; margin:0}
+button, summary {cursor:pointer; user-select:none}
+button {border:0; background:none; padding:0; display:inline-flex; align-items:center; justify-content:center; gap:8px; white-space:nowrap; border-radius:8px; font-weight:550}
+button:hover {background:var(--soft); color:var(--blue)}
+button:active:not(:disabled) {transform:translateY(1px)}
+button:disabled {cursor:default; opacity:.45; color:inherit; background:transparent}
+input {border:0; padding:0; outline:0; background:transparent; font-family:var(--mono); font-variant-ligatures:none}
+:focus-visible:not(input),.field:focus-within, .bit input:focus-visible + .digit {outline:3px solid #4672f696; outline-offset:2px}
+button, input {touch-action:manipulation}
+[hidden] {display:none!important}
+svg {display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0}
+.icon {width:19px; height:19px}
+svg.defs {width:0; height:0; position:absolute}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {line-height:1.25}
+h1 {font-size:23px; font-weight:700; letter-spacing:-.8px}
+h2 {font-size:19px; font-weight:650; letter-spacing:-.45px; display:flex; align-items:center; gap:10px}
+h2 .icon {color:var(--blue); width:22px; height:22px}
+code {font:inherit; font-family:var(--mono); font-variant-ligatures:none}
+sup,sub {font-size:.72em; line-height:0}
+.wrap {width:min(1240px,92%); margin-inline:auto}
+header {background:white; border-bottom:1px solid var(--border)}
+.header,.brand,.tools,.row,.cluster,.heading,.label,.field {display:flex; align-items:center}
+.header,.row {justify-content:space-between; gap:12px}
+.header {min-height:76px}
+.brand {gap:13px}
+.mark {height:40px; width:40px; background:var(--blue); border-radius:11px; display:grid; place-items:center; box-shadow:inset 0 -2px 4px #123ab330}
+.standard {border:1px solid #d7e3fc; color:#355bc4; background:#f1f5ff; border-radius:6px; font:600 13px var(--mono); padding:5px 8px; white-space:nowrap}
+.tools {gap:8px; position:relative}
+.tools>button {height:38px; padding:0 12px; color:#3e5069; font-size:14px}
+.tools>button:hover {color:var(--deep); background:var(--wash)}
+.outlined,.joined,.field {box-shadow:0 1px 2px #152a4e06; border:1px solid #d4ddeb; background:white; border-radius:8px}
+.tools #examples {color:var(--deep); border-color:#cbdafa; gap:9px}
+.tools .divider {height:22px; width:1px; background:var(--border)}
+#menu {position:absolute; top:calc(100% + 9px); z-index:10; right:0; width:min(340px,90vw); border:1px solid var(--border); border-radius:13px; box-shadow:0 12px 40px #12224020; padding:7px; background:white}
+#menu button {display:flex; justify-content:space-between; width:100%; font-size:14px; text-align:left; padding:9px 11px; white-space:normal}
+#menu button:hover {background:var(--wash)}
+#menu code {font-size:13px; color:var(--muted)}
+main {padding:24px 0 40px; display:grid; gap:18px}
+.panel {min-width:0; border-radius:16px; background:white; border:1px solid var(--border); box-shadow:0 2px 4px #1f386505,0 4px 12px #1f386503}
+.inputs {display:grid; grid-template-columns:1fr 1.25fr; gap:clamp(22px,3.2vw,54px); padding:22px 28px 24px}
+.inputs>div {min-width:0}
+.label {font-size:15px; font-weight:620; color:#2b3a53; margin-bottom:10px; min-height:23px; gap:10px}
+.precision-wrap {display:flex; align-items:center; gap:14px}
+.precision-wrap .label {margin:0; font-size:14px}
+#precision {display:grid; grid-template-columns:repeat(3,1fr); width:325px; background:#eef2f8; border-radius:10px; padding:4px; height:52px; gap:3px}
+#precision button {font-size:14px; font-weight:620; flex-direction:column; gap:0; color:#465672; line-height:1.35; border-radius:7px}
+#precision small {font-size:12px; font-weight:480; color:#64748c}
+#precision button:hover {background:#fff9}
+#precision button[aria-pressed=true] {background:var(--blue); color:white; box-shadow:0 2px 4px #2845ac30}
+#precision button[aria-pressed=true] small {color:#edf3ff}
+.badge {padding:3px 9px; border-radius:20px; font-size:12px; letter-spacing:0; background:var(--wash); line-height:1.4; font-weight:600; color:#355dc7; display:inline-flex; align-items:center; gap:4px}
+#accuracy {color:#087564; background:#e4f7f0}
+#accuracy.rounded {background:#fff2dc; color:#945201}
+#accuracy .icon {width:14px; height:14px; stroke-width:2.4}
+.field {border-radius:10px; border-color:#cbd6e6; height:58px}
+.field:hover {border-color:#92a8c7}
+.field input {width:100%; text-align:center; height:100%; font-size:24px; letter-spacing:-.5px; font-weight:550}
+.field input:not(:focus) {text-overflow:ellipsis}
+.field:has(input[aria-invalid=true]) {border-color:var(--sign)}
+#decimal {font-size:clamp(22px,1.92vw,29px); padding:0 3px}
+.step {height:100%; width:40px; flex-shrink:0; color:#5c6e87}
+.step:hover {background:var(--wash)}
+.step .icon {width:21px; height:21px}
+.info {color:#73839c; width:20px; height:20px; border-radius:50%}
+.info .icon {width:17px; height:17px}
+.scientific {display:flex; height:58px; align-items:center; gap:10px}
+.sign {--color:var(--sign); --tint:#fff0f3; --edge:#f5b7c4}
+.exp {--color:var(--exp); --tint:#f3efff; --edge:#ccbbf9}
+.frac {--color:var(--frac); --tint:#e9f9f7; --edge:#a4dfd9}
+.scientific .field {height:50px; background:var(--tint); border-color:var(--edge); color:var(--color); border-radius:8px; position:relative}
+.scientific .field:hover {border-color:var(--color)}
+.scientific .field:has(input[aria-invalid=true]) {outline-color:var(--sign)}
+#polarity {flex-shrink:0; width:45px; font:500 27px var(--mono)}
+.scientific .frac {flex:1; min-width:56px; padding:0 24px 0 10px}
+.scientific .frac sub {position:absolute; right:11px; bottom:14px; font:550 14px/1 var(--mono)}
+#mantissa {font-size:clamp(18px,1.7vw,25px)}
+.product {display:flex; gap:10px; align-items:center; font:500 24px var(--mono)}
+.scientific .exp {height:37px; width:57px; margin-left:-6px; align-self:flex-start; margin-top:-2px}
+#exponent {font-size:17px; letter-spacing:-1px}
+#special {display:flex; height:58px; align-items:center; gap:12px; color:var(--muted)}
+#special strong {font:600 23px var(--mono); color:var(--ink)}
+#notice,#error {margin:0 var(--pad,28px) 18px; border-radius:8px; padding:10px 14px; font-size:14px; background:var(--wash)}
+#notice {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:center; padding:7px 9px 7px 14px; gap:0 12px}
+#notice>div {display:flex; align-items:center; height:28px; min-width:0; gap:10px}
+#notice>div+div {border-left:1px solid #cedcf5; padding-left:16px}
+#notice code {display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; line-height:26px; letter-spacing:-.4px; user-select:all}
+#notice b {color:#344868; font-weight:600; white-space:nowrap}
+#notice .full,#digits .full {color:var(--frac)}
+#notice sup,#digits sup {color:var(--exp)}
+#inspect {width:30px; height:30px; color:var(--deep)}
+#inspect:hover {background:#dae6ff}
+#digits {width:min(720px,92vw)}
+#digits code {display:block; overflow-wrap:anywhere; user-select:all; font-size:16px; line-height:1.65; margin:8px 0 14px; background:var(--soft); padding:10px 13px; border-radius:8px}
+#error {background:#fff1f3; color:#b22147}
+.line {border-top:1px solid #e3e8f0; padding:18px 28px 13px}
+.heading,.cluster {gap:12px}
+.hint {display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:13px}
+.hint .icon {width:16px; height:16px}
+.heading .hint {margin-left:5px}
+#viewTools,#freezeTools,#scaleTools {gap:8px}
+#viewTools button,.square,.joined button {height:33px; color:#465674; font-size:13px; font-weight:550}
+#viewTools .outlined {height:35px}
+#viewTools button:hover,.joined button:hover {background:var(--wash); color:var(--deep)}
+#viewTools button[aria-pressed=true] {border-color:#aec5ff; color:var(--deep); background:var(--wash)}
+#neighbors,#freeze {padding:0 11px; gap:7px}
+#panControls {flex-shrink:0}
+#panControls button {color:var(--deep)}
+#viewTools button:disabled {opacity:.36; cursor:default}
+#plot .return {position:absolute; top:8px; max-width:calc(100% - 24px); padding:7px 12px; color:white; background:var(--blue); font:600 14px var(--mono)}
+#plot .return.left {left:12px}
+#plot .return.right {right:12px}
+#plot .return:hover {background:var(--deep)}
+#plot .return span {overflow:hidden; text-overflow:ellipsis}
+#viewTools .icon,.square .icon {height:17px; width:17px}
+.joined {display:inline-flex; align-items:center}
+.square,.joined button {width:35px; flex-shrink:0}
+.joined button+button {border-left:1px solid var(--border); border-radius:0 7px 7px 0}
+.joined button:first-child {border-radius:7px 0 0 7px}
+#plot {position:relative; margin:6px -12px 0; height:138px; border-radius:10px; cursor:grab; touch-action:none; user-select:none; overflow:hidden; background:radial-gradient(ellipse 52% 67% at 50% 57%,#f0f6ff 0%,#f7faff80 64%,transparent)}
+#plot:active {cursor:grabbing}
+#plot svg {width:100%; height:100%; pointer-events:none}
+#plot text {stroke:none; fill:#4d617f; font:14px var(--mono); text-anchor:middle}
+#plot .selected {font-size:16px; font-weight:600; fill:white}
+#plot .gap {fill:var(--deep); font-size:12px}
+#plot .axis {stroke:#8597b1; stroke-width:1.5}
+#plot .rounding-range {fill:#cbdfff; stroke:none}
+#plot .midpoint {stroke:var(--deep); stroke-width:2; stroke-dasharray:1 4; stroke-linecap:round}
+#plot .midpoint.other {stroke:#91a5ca; stroke-width:1.5}
+#lineHint::before {content:""; width:21px; height:13px; border-inline:2px dotted var(--deep); background:#cbdfff}
+#plot .major {stroke:#657c9b; stroke-width:1.65}
+#plot .minor {stroke:#adbed2; stroke-width:1.25}
+#plot .guide {stroke:#e1eaf7; stroke-width:1}
+#plot .blue {stroke:var(--blue); stroke-width:2}
+#plot .dot {fill:white; stroke:var(--blue); stroke-width:1.8}
+#plot [fill] {stroke:none}
+#plot .pointer {stroke:white; stroke-width:3; fill:var(--blue)}
+#plot .entered-point {fill:white; stroke:var(--entered); stroke-width:3}
+#plot .input-grab {pointer-events:all; cursor:ew-resize}
+#plot .pointer {pointer-events:all}
+#plot .grip {stroke:var(--entered); stroke-width:2.4}
+#plot:has(.input-grab:hover) .entered-point,#plot.drag-input .entered-point {fill:#ffedd5; stroke-width:4}
+#plot.drag-input {cursor:ew-resize}
+#plot .entered-label {font-size:16px; font-weight:600; fill:white}
+#plot .input-leader {stroke:var(--entered); stroke-width:2}
+#plot .error-span {stroke:var(--entered); stroke-width:3}
+#comparison {display:grid; align-items:center; grid-template-columns:.88fr 1.14fr 1.16fr; gap:14px; padding:10px 0 3px; border-top:1px solid #e5eaf2}
+#comparison>div,#errorDetails {display:flex; min-width:0; align-items:center; gap:10px; height:34px}
+#comparison>div+div,#errorDetails {border-left:1px solid var(--border); padding-left:18px}
+#comparison b,.intervalEnd {display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:620; white-space:nowrap}
+.enteredKey {color:var(--entered)}
+.storedKey {color:var(--deep)}
+.enteredKey::before,.storedKey::before {content:""; display:inline-block; width:11px; height:11px; box-sizing:border-box; border-radius:50%; flex:none}
+.enteredKey::before {border:2.5px solid var(--entered); background:white}
+.storedKey::before {background:var(--blue)}
+#comparison code {font:500 14px var(--mono); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:-.25px}
+#comparison code:has(span),#storedDecimal:has(span) {display:flex; white-space:pre}
+#comparison code span,#storedDecimal span {overflow:hidden; text-overflow:ellipsis}
+#errorDetails {justify-content:flex-start; border-radius:0 6px 6px 0; padding-right:6px}
+#errorDetails .icon {margin-left:auto; color:var(--deep); width:16px}
+#errorDetails:hover {background:var(--wash)}
+#errorInterval {display:flex; align-items:center; gap:12px; margin:10px 0 18px; background:#f6f9fd; border-radius:9px; padding:14px}
+#errorInterval.reverse {flex-direction:row-reverse}
+#errorInterval .direction {flex:1; position:relative; height:2px; background:#758aab}
+#errorInterval .direction::after {content:""; position:absolute; right:0; top:-3px; width:7px; height:7px; border-top:2px solid #758aab; border-right:2px solid #758aab; transform:rotate(45deg)}
+#errorInterval.reverse .direction {transform:scaleX(-1)}
+#roundingNote {overflow-wrap:anywhere}
+#plot .hover {stroke:var(--blue); stroke-width:2.7}
+#plot.special {display:flex; align-items:center; justify-content:center; gap:14px; cursor:default; color:var(--muted); flex-wrap:wrap; align-content:center; text-align:center}
+.link {color:var(--deep); font-weight:600; font-size:14px; padding:4px 7px}
+.pattern,.places {padding:20px 28px 0}
+.hex {gap:10px}
+.hex label {font:550 14px var(--sans); color:var(--muted)}
+.hex .field {height:35px; border-radius:8px; background:#f8faff; border-color:var(--border)}
+.hex input {font:550 14px var(--mono); width:calc(var(--hex-chars) * 1ch + 17px); padding-left:9px; letter-spacing:0}
+.hex button {color:#536783}
+#bits {margin:21px 0 19px; display:grid; gap:15px; --space:5px}
+.bitRow {display:grid; gap:var(--space); grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+.group {grid-column:span var(--span); min-width:0}
+.group+.group {margin-left:6px}
+.bracket {position:relative; display:flex; align-items:center; justify-content:center; gap:10px; font:620 14px/1.3 var(--sans); color:var(--color); margin-bottom:12px; white-space:nowrap; min-height:19px}
+.bracket::before,.bracket::after {content:""; flex:1; height:7px; border:1.5px solid var(--edge); border-bottom:0; transform:translateY(3px)}
+.bracket::before {border-radius:4px 0 0; border-right:0}
+.bracket::after {border-radius:0 4px 0 0; border-left:0}
+.bracket small {font-size:12.5px; font-weight:480}
+.bracket small::before {content:"·"; margin-right:9px}
+.sign .bracket {gap:0}
+.sign .bracket::before,.sign .bracket::after {display:none}
+.cells {display:grid; grid-template-columns:repeat(var(--span),minmax(0,1fr)); gap:var(--space)}
+.bit {min-width:0; display:flex; position:relative; flex-direction:column; align-items:stretch; gap:6px; text-align:center; cursor:pointer; font:12px var(--mono); color:var(--muted); user-select:none}
+.bit input {cursor:pointer; position:absolute; inset:0; width:100%; height:100%; opacity:0}
+.digit {display:grid; place-items:center; height:43px; border-radius:7px; color:var(--color); font:550 19px/1 var(--mono); border:1px solid var(--edge); background:var(--tint); transition:background .1s}
+.bit input:checked+.digit {background:var(--color); color:white; border-color:var(--color); box-shadow:inset 0 -2px 2px #0b193511}
+.bit:hover .digit,.bit.related .digit {outline:2px solid var(--color); outline-offset:1px}
+.bit:hover {color:var(--color)}
+.bit.inView::after {content:""; position:absolute; height:3px; bottom:-6px; left:0; width:100%; border-radius:3px; background:#7094ed; pointer-events:none}
+.bitInfo {position:fixed; z-index:20; background:#192844; border-radius:7px; color:white; pointer-events:none; padding:8px 11px; width:max-content; max-width:min(315px,92vw); font-size:13px; text-align:center; box-shadow:0 3px 12px #18274124}
+.readouts {border-top:1px solid #e5eaf2; display:grid; grid-template-columns: .85fr 1.15fr 1.45fr; padding:16px 0 18px; gap:18px}
+.readouts>div {display:flex; align-items:center; gap:5px 12px; font-size:14px; min-width:0}
+.readouts>div+div {border-left:1px solid var(--border); padding-left:clamp(16px,2.4vw,38px)}
+.readouts b {font-weight:620; color:var(--color); display:inline-flex; align-items:center; gap:8px}
+.readouts b::before {content:""; width:9px; height:9px; border-radius:3px; background:var(--color)}
+.readouts code {font:500 15px var(--mono); min-width:0; max-width:100%; white-space:nowrap; overflow-x:auto; scrollbar-width:none}
+.places {padding-bottom:20px}
+.places .row {min-height:30px; flex-wrap:nowrap}
+.places h2 {flex-shrink:0}
+.equation {display:flex; gap:6px; font:550 17px/1.65 var(--mono); min-width:0; letter-spacing:-.2px; white-space:nowrap; overflow-x:auto; scrollbar-width:none}
+.equation .bin {color:var(--blue); overflow:hidden; text-overflow:ellipsis}
+.equation sub {color:var(--muted)}
+.equation span {margin:0 5px}
+#magnifier {margin-top:14px; --gap:12px; --cell-height:96px; --radix:#c4550b}
+.track {display:flex; align-items:center; gap:10px}
+.track button {height:34px; color:var(--deep)}
+.track button:disabled {color:#8392ab; background:var(--soft)}
+#overview {flex:1; min-width:0; height:34px; position:relative; background:#f5f8fd; border-radius:7px; box-shadow:inset 0 0 0 1px var(--border); cursor:crosshair; touch-action:pan-y; user-select:none}
+#mini {display:flex; align-items:stretch; position:absolute; inset:0; pointer-events:none}
+#mini span {position:relative; flex:1 1 0; display:grid; place-items:center; min-width:0; color:#6d7e99; font:500 14px var(--mono)}
+#mini span.selected {color:var(--deep); font-weight:650}
+#mini span.on {font-weight:700; color:var(--frac)}
+#mini span.radix::after {content:""; position:absolute; left:100%; top:63%; width:7px; height:7px; background:var(--radix); box-shadow:0 0 0 1.5px white; border-radius:50%; transform:translateX(-50%); z-index:1}
+#mini.bars span {display:flex; align-items:center; justify-content:center; font-size:0}
+#mini.bars span::before {content:""; height:8px; width:clamp(2px,48%,6px); border-radius:2px; background:currentColor; opacity:.55}
+#mini.bars span.on::before {height:19px; opacity:1}
+#mini.bars span.radix::after {width:4px; height:4px; top:80%}
+#lens {position:absolute; inset-block:0; border:2px solid var(--blue); border-radius:7px; background:#2c5ce614; cursor:grab}
+#overview:active,#overview:active #lens {cursor:grabbing}
+#connector {display:block; width:100%; height:24px; overflow:visible; pointer-events:none}
+#connector path {stroke:#779af1; stroke-width:1.35; fill:#2c5ce610}
+#placeGrid {display:flex; gap:var(--gap); overflow-x:auto; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain}
+.place {position:relative; flex:0 0 var(--place-width); height:var(--cell-height); scroll-snap-align:start; flex-direction:column; gap:4px; background:var(--soft); border:1px solid #e4eaf3; color:#5a6c87; padding:9px 0; white-space:nowrap; font-family:var(--mono)}
+.place.on {background:var(--wash); color:var(--deep); border-color:#c9dbff}
+.place:hover,.place.related,.place:focus-visible {outline:2px solid var(--blue); outline-offset:-2px; color:var(--blue)}
+.place:active:not(:disabled) {transform:none}
+.place .power {font-size:14px; font-weight:480}
+.place strong {font-size:21px; line-height:1.25; font-weight:620}
+.place small {font-size:13px; font-weight:450}
+#radixRail {position:relative; height:43px; color:var(--radix); pointer-events:none}
+#radixGuide {position:absolute; top:8px; left:clamp(0px,calc(var(--point) - 49px),calc(100% - 98px)); width:98px; text-align:center; padding:3px 10px; border-radius:7px; background:#fff1df; color:#974006; font-weight:650; font-size:13px; line-height:19px; white-space:nowrap}
+#radixGuide[data-side=left],#radixGuide[data-side=right] {width:max-content; max-width:100%; display:flex; gap:7px; align-items:center}
+#radixGuide[data-side=left] {left:0}
+#radixGuide[data-side=right] {left:auto; right:0}
+#radixGuide[data-side=left]::before,#radixGuide[data-side=right]::after {content:"←"; font-size:19px; line-height:17px}
+#radixGuide[data-side=right]::after {content:"→"}
+#radixPin {position:absolute; bottom:34px; left:var(--point); width:2px; transform:translateX(-50%); height:calc(.48 * var(--cell-height) + 9px); background:currentColor}
+#radixPin::before,#radixPin::after {position:absolute; content:""; left:50%}
+#radixPin::before {top:0; width:10px; height:10px; transform:translate(-50%,-50%); border-radius:50%; background:currentColor; box-shadow:0 0 0 2px white}
+#radixPin::after {top:10px; width:6px; height:6px; border-top:2px solid; border-left:2px solid; transform:translateX(-50%) rotate(45deg)}
+#sum {font:500 16px/1.7 var(--mono); min-height:1.7em; text-align:center; overflow-wrap:anywhere}
+#sum strong {color:var(--deep)}
+#placeNote {margin:10px 0 0; text-align:center; color:var(--muted); font-size:14px}
+#sum details summary {cursor:pointer; font:550 14px var(--sans); color:var(--deep)}
+#sum details div {margin-top:10px}
+dialog {width:min(540px,92vw); border:0; border-radius:15px; padding:24px; color:var(--ink); box-shadow:0 25px 80px #10203e30}
+dialog::backdrop {background:#15284c55; backdrop-filter:blur(3px)}
+dialog h3 {margin:19px 0 5px; font-size:16px}
+dialog p {line-height:1.55; color:#465674; margin-bottom:6px}
+dialog p code {color:var(--deep)}
+dialog .row {margin-bottom:12px}
+#toast {position:fixed; inset:auto 50% 25px auto; transform:translateX(50%); background:var(--ink); color:white; font-size:14px; padding:9px 17px; border-radius:9px; z-index:30}
+#toast:empty {display:none}
+@media(max-width:1310px) {
+  #notice {grid-template-columns:minmax(0,1fr) auto}
+  #notice>div+div {border:0; padding:0}
+  #notice b {min-width:85px}
+  #inspect {grid-row:1/3; grid-column:2}
+}
+@media(max-width:1240px) {
+  .precision-wrap .label {display:none}
+  #precision {width:280px}
+}
+@media(max-width:1150px) {
+  #comparison {gap:8px; grid-template-columns:.82fr 1fr 1.12fr}
+  #comparison>div+div,#errorDetails {padding-left:10px}
+  #comparison>div,#errorDetails {gap:8px}
+  #comparison code {font-size:13px}
+  .wrap {width:94%}
+  .inputs {gap:22px}
+  .standard {display:none}
+  #precision {width:255px}
+  .tools {gap:4px}
+  .tools>button {padding-inline:8px}
+  .panel,.inputs,.line {--pad:21px}
+  .inputs,.line,.pattern,.places {padding-inline:var(--pad)}
+  #bits {--space:4px}
+  .digit {height:39px; font-size:17px; border-radius:5px}
+  .bit {font-size:11px}
+  .readouts {grid-template-columns:.81fr 1fr 1.25fr}
+  .readouts>div {gap:4px 10px}
+  .readouts>div+div {padding-left:18px}
+  .readouts code {font-size:14px}
+  .scientific,.product {gap:7px}
+  .step {width:32px}
+}
+@media(max-width:960px) {
+  #comparison>div,#errorDetails {flex-direction:column; align-items:flex-start; height:50px; gap:4px; justify-content:center; position:relative}
+  #errorDetails .icon {position:absolute; right:3px; top:4px}
+  #comparison code {max-width:100%}
+  .header {min-height:66px}
+  .brand {gap:9px}
+  .tools {gap:3px}
+  .tools>button {padding:0 9px}
+  main {padding-top:16px; gap:14px}
+  h1 {font-size:20px}
+  h2 {font-size:18px}
+  .inputs {grid-template-columns:1fr 1.24fr; gap:16px 28px; padding-block:17px}
+  #guide span,#reset span {display:none}
+  .tools .divider {display:none}
+  #precision {width:230px; height:48px}
+  .field {height:52px}
+  .scientific {height:52px}
+  .scientific .field {height:46px}
+  .scientific .exp {height:34px}
+  .readouts {grid-template-columns:.85fr 1fr 1.35fr}
+  .readouts>div {flex-direction:column; align-items:flex-start}
+  #special {height:52px}
+  .bit {font-size:12px}
+  .digit {height:42px; font-size:18px}
+  .heading .hint {display:none}
+  .line {padding-block:14px 7px}
+  .group+.group {margin-left:5px}
+  #bits {--space:5px; margin-top:17px}
+  .equation {font-size:15px}
+}
+@media(max-width:805px) {
+  .header {flex-wrap:wrap; padding-block:11px}
+  .precision-wrap {order:3; width:100%}
+  .precision-wrap .label {display:flex}
+  #precision {flex:1; height:42px}
+  #precision button {flex-direction:row; gap:7px}
+}
+@media(max-width:760px) {
+  #viewTools,#freezeTools,#scaleTools {gap:6px}
+  #freeze,#neighbors {font-size:12px; padding:0 7px; gap:5px}
+  #viewTools .square,#viewTools .joined button {width:32px}
+}
+@media(max-width:660px) {
+  #comparison {grid-template-columns:minmax(0,1fr); gap:0; padding-top:6px}
+  #comparison>div,#errorDetails {flex-direction:row; align-items:center; height:28px; justify-content:flex-start}
+  #comparison>div+div,#errorDetails {padding-left:0; border:0}
+  #comparison b {width:102px; flex-shrink:0; font-size:13px}
+  #errorDetails .icon {position:static}
+  #errorInterval {padding-inline:7px; gap:7px}
+  .line .row {flex-wrap:wrap; gap:10px}
+  #viewTools {display:contents}
+  #scaleTools {flex-basis:100%}
+  #neighbors {margin-right:auto}
+}
+@media(max-width:720px) {
+  .header {padding-block:11px; flex-wrap:wrap}
+  .tools>button {height:33px; font-size:13px}
+  .tools .divider {display:none}
+  .tools .icon {width:17px; height:17px}
+  .standard {display:none}
+  .mark {width:34px; height:34px; border-radius:9px}
+  #guide span,#reset span {display:none}
+  .panel,.inputs,.line {--pad:16px}
+  .inputs {gap:12px 16px}
+  .label {font-size:14px; gap:7px; margin-bottom:6px}
+  .step {width:25px}
+  #decimal {font-size:21px}
+  #polarity {width:34px}
+  .scientific .exp {width:48px}
+  .product {gap:5px; font-size:20px}
+  .scientific {gap:6px}
+  .scientific .frac {padding-inline:6px 17px}
+  .scientific .frac sub {right:6px; font-size:12px}
+  .places .row {flex-direction:column; gap:6px; align-items:flex-start}
+  .equation {font-size:14px; text-align:left; width:100%}
+  .pattern,.places {padding-top:15px}
+  #bits {--space:4px; gap:12px; margin-block:16px}
+  .digit {font-size:16px; height:37px}
+  .bracket {margin-bottom:8px; font-size:13px; gap:6px}
+  .bit {gap:4px; font-size:11px}
+  .hex {gap:6px}
+  .hex input {font-size:13px}
+  .hex label {font-size:13px}
+  .heading {gap:8px}
+  .readouts {gap:12px}
+  .readouts>div+div {padding-left:12px}
+  .readouts code {font-size:13px}
+  #magnifier {--gap:10px}
+  .track {gap:6px}
+  .track button {width:28px}
+  #error,#notice {margin-inline:var(--pad)}
+  #plot {margin:5px -7px 0}
+  #plot text {font-size:12px}
+  #plot .selected,#plot .entered-label {font-size:14px}
+  #plot .gap {font-size:10px}
+}
+@media(max-width:560px) {
+  .wrap {width:calc(100% - 24px)}
+  .header {gap:10px 6px; justify-content:space-between}
+  .brand {gap:7px}
+  h1 {font-size:17px; letter-spacing:-.45px}
+  .tools>button {padding:0 5px; gap:4px}
+  .tools #examples {padding:0 7px; gap:4px}
+  #examples .icon:first-child {display:none}
+  .tools .icon {width:16px; height:16px}
+  .mark {width:30px; height:30px}
+  .mark svg {width:26px}
+  .panel,.inputs,.line {--pad:14px; border-radius:12px}
+  .inputs {grid-template-columns:minmax(0,1fr); gap:12px; padding-block:14px 16px}
+  .precision-wrap .label {display:none}
+  #precision {height:47px}
+  #precision button {font-size:14px; gap:4px}
+  #precision small {font-size:11px}
+  .label {margin-bottom:5px}
+  .step {width:42px}
+  .field,.scientific {height:46px}
+  #polarity {width:42px}
+  #mantissa {font-size:21px}
+  .scientific {gap:9px}
+  .scientific .field {height:43px}
+  .scientific .exp {height:32px; width:54px}
+  .line {border-radius:0}
+  #notice {font-size:13px; padding-inline:10px 4px; column-gap:4px; margin-bottom:12px}
+  #notice>div {gap:6px}
+  #notice b {min-width:76px}
+  #special {height:46px}
+  .square,.joined button {width:29px}
+  .row {gap:6px; flex-wrap:wrap}
+  h2 {font-size:16px; gap:6px}
+  h2 .icon {width:18px; height:18px}
+  #plot {height:127px}
+  .badge {font-size:11px; padding:3px 7px}
+  .hex {margin-left:auto}
+  .hex input {font-size:12px; width:calc(var(--hex-chars) * 1ch + 12px)}
+  .hex .field {height:31px}
+  .hex label {display:none}
+  #bits {--space:3px}
+  .bit {font-size:10px}
+  .digit {height:34px; border-radius:5px; font-size:15px}
+  .bracket {font-size:12px}
+  .bracket small {font-size:11px}
+  .readouts {grid-template-columns:1fr; gap:10px; padding:13px 0}
+  .readouts>div,.readouts>div+div {flex-direction:row; align-items:center; border:0; padding:0; font-size:13px; gap:6px}
+  .readouts b {width:98px}
+  .readouts code {flex:1}
+  #connector {height:18px}
+  #magnifier {--cell-height:88px}
+  .place {gap:3px}
+  .place small {font-size:12px}
+  #placeNote {font-size:13px}
+  #sum {font-size:14px}
+  main {padding-top:12px; gap:12px}
+}
+@media(max-width:410px) {
+  h1 {font-size:15px}
+  #precision button {flex-direction:column; gap:0}
+  .tools #examples {font-size:12px; padding:0 4px}
+  .tools>button {padding:0 3px}
+  .line h2 .icon {display:none}
+  #freeze .icon {display:none}
+}
+@media(max-width:355px) {
+  .mark {display:none}
+  #viewTools .square,#viewTools .joined button {width:29px}
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15"/></symbol>
+  <symbol id="i-examples" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 10a8.6 8.6 0 1 1 1 7"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.5v.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M2 14h20M2 10v8M7 12v4m5-8v10m5-6v4m5-6v8"/><path d="m10 4 2 2 2-2z"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="m5 12 3 7q1 2 3 2h5q4 0 4-5v-5a1.5 1.5 0 0 0-3 0v-1a1.5 1.5 0 0 0-3 0V9a1.5 1.5 0 0 0-3 0V5a1.5 1.5 0 0 0-3 0v9l-2-3q-2-2-3 .5L5 15"/></symbol>
+  <symbol id="i-neighbors" viewBox="0 0 24 24"><path d="M3 5v14m18-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0M12 14v3"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M2 12h3m14 0h3M12 2v3m0 14v3"/></symbol>
+  <symbol id="i-bits" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5q0-2-2-2H5q-2 0-2 2v9q0 2 2 2"/></symbol>
+  <symbol id="i-place" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 9v12m6-12v12"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header>
+  <div class="wrap header">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 32 32" style="stroke:white;stroke-width:2.6">
+          <path d="m3.5 12 4-3v14m-3.6 0h7"/><rect x="20" y="9" width="8" height="14" rx="4"/>
+          <circle cx="15.3" cy="21.5" r="1.9" style="stroke:none;fill:#a2f6ee"/>
+        </svg>
+      </div>
+      <h1>Floating Point Explorer</h1><span class="standard">IEEE 754</span>
+    </div>
+    <div class="precision-wrap">
+      <div class="label" id="precLabel">Precision</div>
+      <div id="precision" role="group" aria-labelledby="precLabel">
+        <button data-width="16" aria-pressed="false">Half <small>16-bit</small></button>
+        <button data-width="32" aria-pressed="true">Single <small>32-bit</small></button>
+        <button data-width="64" aria-pressed="false">Double <small>64-bit</small></button>
+      </div>
+    </div>
+    <nav class="tools" aria-label="Explorer tools">
+      <button id="examples" class="outlined" aria-expanded="false" aria-controls="menu"><svg class="icon"><use href="#i-examples"/></svg>Examples<svg class="icon"><use href="#i-drop"/></svg></button>
+      <div id="menu" hidden></div>
+      <button id="reset" title="Reset explorer" aria-label="Reset explorer"><svg class="icon"><use href="#i-reset"/></svg><span>Reset</span></button>
+      <div class="divider"></div>
+      <button id="guide" title="Guide" aria-label="Guide"><svg class="icon"><use href="#i-book"/></svg><span>Guide</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-label="Explore a floating-point value">
+    <div class="inputs">
+      <div>
+        <div class="label"><label for="decimal">Decimal value</label><span id="accuracy" class="badge" title="Rounds to nearest. If two values are equally close, the one with an even last bit wins."></span></div>
+        <div class="field">
+          <button class="step" id="prev" aria-label="Previous representable value" title="Previous representable value"><svg class="icon"><use href="#i-prev"/></svg></button>
+          <input id="decimal" aria-describedby="notice" spellcheck="false" autocomplete="off" maxlength="4096">
+          <button class="step" id="next" aria-label="Next representable value" title="Next representable value"><svg class="icon"><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+      <div>
+        <div class="label">Binary scientific notation<button class="info" id="notationHelp" aria-label="How binary scientific notation works" title="How binary scientific notation works"><svg class="icon"><use href="#i-info"/></svg></button></div>
+        <div id="notation" class="scientific">
+          <button id="polarity" class="field sign" title="Flip sign" aria-label="Negative sign" aria-pressed="false">+</button>
+          <div class="field frac"><input id="mantissa" aria-label="Binary significand" maxlength="4096" autocomplete="off" spellcheck="false"><sub>2</sub></div>
+          <div class="product">× <span>2</span></div>
+          <div class="field exp"><input id="exponent" aria-label="Power of two (decimal exponent)" maxlength="7" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div id="special" hidden></div>
+      </div>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <div id="notice" aria-live="polite">
+      <div><b>Stored value</b><code id="storedDecimal"></code></div>
+      <div><b>Binary</b><code id="storedBinary"></code></div>
+      <button id="inspect" aria-label="Show all stored digits" title="Show all stored digits" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+      </button>
+    </div>
+    <div class="line">
+      <div class="row">
+        <div class="heading"><h2><svg class="icon"><use href="#i-line"/></svg>Number line</h2><span class="hint" id="lineHint"></span></div>
+        <div class="cluster" id="viewTools">
+          <div class="cluster" id="freezeTools">
+            <div class="joined" id="panControls" hidden>
+              <button id="panLeft" aria-label="Pan left toward smaller values" title="Pan left · Move points right"><svg class="icon"><use href="#i-left"/></svg></button>
+              <button id="panRight" aria-label="Pan right toward larger values" title="Pan right · Move points left"><svg class="icon"><use href="#i-right"/></svg></button>
+            </div>
+            <button class="outlined" id="freeze" aria-label="Freeze number line" aria-pressed="false" aria-controls="plot panControls" title="Keep the scale still while moving the point"><svg class="icon"><use id="lockIcon" href="#i-unlock"/></svg><span id="lockText">Freeze line</span></button>
+          </div>
+          <div class="cluster" id="scaleTools">
+            <button class="outlined" id="neighbors" title="Show neighboring floats and the range that rounds to the blue point" aria-pressed="false"><svg class="icon"><use href="#i-neighbors"/></svg>Adjacent floats</button>
+            <div class="joined">
+              <button id="out" aria-label="Zoom out" title="Zoom out"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <button id="in" aria-label="Zoom in" title="Zoom in"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+            <button id="center" class="square outlined" aria-label="Reset zoom" title="Reset zoom"><svg class="icon"><use href="#i-target"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="plot" tabindex="0" role="group" aria-label="Number line. Use left and right arrows to move. Use plus and minus to zoom."></div>
+      <div id="comparison" aria-live="polite">
+        <div><b id="enteredKey">Entered</b><code id="enteredValue"></code></div>
+        <div><b class="storedKey">Stored</b><code id="roundedValue"></code></div>
+        <button id="errorDetails" title="Stored minus entered. Click to see the exact difference." aria-haspopup="dialog">
+          <b>Rounding error</b><code id="roundError"></code>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel pattern" aria-labelledby="bitHeading">
+    <div class="row">
+      <div class="heading"><h2 id="bitHeading"><svg class="icon"><use href="#i-bits"/></svg>Bit pattern</h2><span class="badge" id="kind"></span><span class="hint">Click any bit to flip it</span></div>
+      <div class="cluster hex">
+        <label for="hex">Hex</label>
+        <div class="field"><input id="hex" aria-label="Hexadecimal bit pattern" autocomplete="off" spellcheck="false">
+          <button class="square" id="copy" title="Copy hexadecimal value" aria-label="Copy hexadecimal value"><svg class="icon"><use href="#i-copy"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="bits"></div>
+    <div class="readouts">
+      <div class="sign"><b>Sign</b><code id="signValue"></code></div>
+      <div class="exp"><b>Exponent</b><code id="expValue"></code></div>
+      <div class="frac"><b>Significand</b><code id="sigValue"></code></div>
+    </div>
+  </section>
+
+  <section class="panel places" aria-labelledby="placeHeading">
+    <div class="row">
+      <h2 id="placeHeading"><svg class="icon"><use href="#i-place"/></svg>Binary place values</h2>
+      <div class="equation" id="equation"></div>
+    </div>
+    <div id="magnifier">
+      <div class="track">
+        <button id="earlier" class="square outlined" aria-label="Show higher powers of two" title="Show higher powers"><svg class="icon"><use href="#i-prev"/></svg></button>
+        <div id="overview" role="slider" aria-label="Magnified binary places" aria-controls="placeGrid" aria-valuemin="0" tabindex="0" title="Click a digit or drag the blue frame to magnify a different group">
+          <div id="lens"></div>
+          <div id="mini" aria-hidden="true"></div>
+        </div>
+        <button id="later" class="square outlined" aria-label="Show lower powers of two" title="Show lower powers"><svg class="icon"><use href="#i-next"/></svg></button>
+      </div>
+      <svg id="connector" aria-hidden="true"><path id="zoomLines"/></svg>
+      <div id="placeGrid" role="group" aria-label="Magnified binary place values"></div>
+      <div id="radixRail">
+        <span id="radixPin" aria-hidden="true"></span>
+        <span id="radixGuide" data-side="inside">Radix point</span>
+      </div>
+    </div>
+    <div id="sum"></div>
+    <p id="placeNote"></p>
+  </section>
+</main>
+<div class="bitInfo" id="tooltip" role="tooltip" hidden></div>
+<div id="toast" role="status"></div>
+<dialog id="digits" aria-labelledby="digitsTitle">
+  <div class="row"><h2 id="digitsTitle">Stored representation</h2><button class="square" id="closeDigits" aria-label="Close stored digits"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div id="errorInterval" hidden>
+    <span class="intervalEnd enteredKey">Entered</span><span class="direction"></span><span class="intervalEnd storedKey">Stored</span>
+  </div>
+  <div id="originalDecimal">
+    <h3>Entered value</h3>
+    <code id="exactEntered"></code>
+  </div>
+  <h3>Stored value</h3>
+  <code id="exactDecimal"></code>
+  <div id="errorCalculation">
+    <h3>Rounding error = stored − entered</h3>
+    <code id="exactError"></code>
+  </div>
+  <h3>Binary</h3>
+  <code id="exactBinary"></code>
+  <p id="roundingNote"></p>
+</dialog>
+<dialog id="help" aria-labelledby="guideTitle">
+  <div class="row"><h2 id="guideTitle">Using the explorer</h2><button class="square" id="close" aria-label="Close guide"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <p>Start with <code>13.625</code>. The digits after the binary point have weights ½, ¼, ⅛, and so on. The fractional part <code>.101₂</code> adds ½ and ⅛.</p>
+  <h3>Change the notation</h3>
+  <p>Enter a decimal value, or edit the green binary significand and the purple power of two. Use decimal digits for the exponent. Press Enter to normalize the result. Press Escape to cancel an edit.</p>
+  <p>For example, <code>1.101101₂ × 2³</code> moves the binary point three places to the right to give <code>1101.101₂</code>.</p>
+  <h3>Read the fields</h3>
+  <p>For normal numbers, subtract the bias from the stored exponent. The significand starts with an implicit 1. The fraction bits store the digits after that 1.</p>
+  <p>A zero exponent field gives an implicit 0 and a scale of 2<sup>1 − bias</sup>. An all-ones field represents infinity or NaN.</p>
+  <h3>Compare nearby values</h3>
+  <p>Choose <b>Adjacent floats</b> to see the blue rounding range. Every value inside the shaded band rounds to the blue dot. The dotted lines mark midpoints between floats. At a midpoint the float whose last bit is 0 wins.</p>
+  <p>Try <code>1</code>. The gap on the left is half the gap on the right. Near zero, inputs that round to zero keep their sign, so −0 and +0 each have a one-sided range.</p>
+  <p>Enter <code>0.1</code> and drag the orange ring across a dotted line. Watch the blue dot snap and the shaded range move with it. The ring appears only for a decimal input that needs rounding. Select <b>Rounding error</b> for the full calculation.</p>
+  <p>If the points overlap, grab the orange rim or the orange number above it. The scale holds still while you drag and recenters on release unless it is frozen.</p>
+  <p>Subtract the entered value from the stored value. A positive error means the stored value is larger. An exact input gives zero error. Editing a bit or picking a point starts a new selection.</p>
+  <p>The decimal field accepts powers of ten such as <code>1.25 × 10⁵</code>. While editing, you can use the letter E before the exponent.</p>
+  <p>Drag the line or click a tick to select a value. Scroll up to zoom in and down to zoom out. The arrows beside the decimal value step one float at a time.</p>
+  <p>Choose <b>Freeze line</b> to hold the scale still. Drag the blue point or click a tick. The right arrow beside the lock shows larger values and moves the points left. The left arrow does the reverse. The target button centers the blue point again.</p>
+  <p>Choose <b>Adjacent floats</b> to see the spacing. Each Δ label shows the signed distance from the selected value.</p>
+  <h3>Magnify the place values</h3>
+  <p>Drag the blue frame or use the arrows beside it to inspect a group of digits. The large boxes show those same digits and their weights. On small screens, tall bars represent 1 and short bars represent 0.</p>
+  <p>Blue lines under the fraction bits mark the places in view. The implicit leading digit has no checkbox. Flip a fraction bit to bring its place into view.</p>
+  <p>The orange radix point separates 2<sup>0</sup> from 2<sup>−1</sup>. When it lies outside the boxes, the arrow counts the hidden digits between the point and the nearest edge.</p>
+  <p>Use the expand button beside the stored value to see every digit.</p>
+  <p>Try <code>0.1</code> and switch precision. Each format rounds the original input to its nearest value. At a tie, it selects the value with an even last bit.</p>
+</dialog>
+
+<script id="ieee754">
+const FP = (() => {
+  function format(width) {
+    if (![16, 32, 64].includes(width)) throw new RangeError("Choose 16, 32 or 64 bits.");
+    const e = { 16: 5, 32: 8, 64: 11 }[width];
+    const f = width - e - 1;
+    const bias = 2 ** (e - 1) - 1;
+    const signMask = 1n << BigInt(width - 1);
+    const fracMask = (1n << BigInt(f)) - 1n;
+    return { width, e, f, bias, emin: 1 - bias, emax: bias,
+             signMask, fracMask, inf: signMask - 1n - fracMask };
+  }
+
+  function clean(text) {
+    const s = String(text).trim().replaceAll("−", "-");
+    if (s.length > 4096) throw new RangeError("Use at most 4096 characters.");
+    return s;
+  }
+
+  function fromDecimal(text, fmt) {
+    const s = clean(text);
+    const sign = s.startsWith("-") ? fmt.signMask : 0n;
+    if (/^[+-]?(?:inf(?:inity)?|∞)$/i.test(s)) return { bits: sign | fmt.inf, exact: true };
+    if (/^[+-]?nan$/i.test(s)) {
+      return { bits: sign | fmt.inf | (1n << BigInt(fmt.f - 1)), exact: true };
+    }
+    const match = s.match(/^[+-]?(\d+(?:\.\d*)?|\.\d+)(?:e([+-]?\d+))?$/i);
+    if (!match) throw new SyntaxError("Enter a decimal number, infinity or NaN.");
+    return encode(sign, match[1], Number(match[2] || 0), 10n, fmt);
+  }
+
+  function fromBinary(negative, mantissaText, exponentText, fmt) {
+    const m = clean(mantissaText);
+    const e = clean(exponentText);
+    if (!/^(?:[01]+(?:\.[01]*)?|\.[01]+)$/.test(m)) {
+      throw new SyntaxError("Use binary digits and at most one point.");
+    }
+    if (!/^[+-]?\d+$/.test(e)) throw new SyntaxError("Enter a whole-number exponent.");
+    return encode(negative ? fmt.signMask : 0n, m, Number(e), 2n, fmt);
+  }
+
+  // Convert the typed digits directly to a ratio. Rounding via a JS Number
+  // first can move a value across a midpoint in a narrower format.
+  function encode(sign, mantissa, power, base, fmt) {
+    const [whole, part = ""] = mantissa.split(".");
+    const digits = whole + part;
+    const scale = power - part.length;
+    let n = BigInt((base === 2n ? "0b" : "") + digits);
+    if (n === 0n) return { bits: sign, exact: true };
+    const overflow = { bits: sign | fmt.inf, exact: false };
+    // Bound powers before constructing them, even for inputs like 1e999999.
+    if (scale > fmt.emax) return overflow;
+    if (scale + digits.length < fmt.emin - fmt.f) return { bits: sign, exact: false };
+    let d = 1n;
+    if (scale >= 0) n *= base ** BigInt(scale);
+    else d = base ** BigInt(-scale);
+
+    // Find floor(log2(n/d)) exactly, then scale so the last bit has weight 1.
+    let exponent = n.toString(2).length - d.toString(2).length;
+    if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent--;
+    if (exponent > fmt.emax) return overflow;
+    exponent = Math.max(exponent, fmt.emin);
+    const shift = fmt.f - exponent;
+    if (shift >= 0) n <<= BigInt(shift);
+    else d <<= BigInt(-shift);
+
+    let q = n / d;
+    const remainder = n % d;
+    if (2n * remainder > d || (2n * remainder === d && (q & 1n))) q++;
+    // q includes the leading bit. Adding it also handles carries into the
+    // next exponent and the transition from subnormals to normal numbers.
+    const field = BigInt(exponent + fmt.bias - 1) << BigInt(fmt.f);
+    return { bits: sign | (field + q), exact: remainder === 0n };
+  }
+
+  // A dyadic fraction n / 2^k is exactly n * 5^k divided by 10^k.
+  function plainDecimal(n, power) {
+    if (!n) return "0";
+    if (power >= 0) return (n << BigInt(power)).toString();
+    const k = -power;
+    const digits = (n * 5n ** BigInt(k)).toString().padStart(k + 1, "0");
+    const tail = digits.slice(-k).replace(/0+$/, "");
+    return digits.slice(0, -k) + (tail ? "." + tail : "");
+  }
+
+  function decode(bits, fmt) {
+    const negative = Boolean(bits & fmt.signMask);
+    const expField = Number((bits & fmt.inf) >> BigInt(fmt.f));
+    const frac = bits & fmt.fracMask;
+    const prefix = negative ? "-" : "";
+    if (expField === 2 ** fmt.e - 1) {
+      const value = frac ? NaN : negative ? -Infinity : Infinity;
+      return { negative, expField, frac, kind: frac ? "nan" : "infinity",
+               exponent: null, significand: "", value, decimal: String(value) };
+    }
+    const kind = expField ? "normal" : frac ? "subnormal" : "zero";
+    const exponent = (expField || 1) - fmt.bias;
+    const tail = frac.toString(2).padStart(fmt.f, "0").replace(/0+$/, "");
+    const significand = (expField ? "1." : "0.") + (tail || "0");
+    const n = expField ? fmt.fracMask + 1n + frac : frac;
+    const power = exponent - fmt.f;
+    const value = (negative ? -1 : 1) * Number(n) * 2 ** power;
+    const decimal = prefix + plainDecimal(n, power);
+    return { negative, expField, frac, kind, exponent, significand, value, decimal };
+  }
+
+  function step(bits, direction, fmt) {
+    const magnitude = bits & (fmt.signMask - 1n);
+    const negative = Boolean(bits & fmt.signMask);
+    const outward = negative === (direction < 0);
+    if (magnitude > fmt.inf || (magnitude === fmt.inf && outward)) return bits;
+    if (magnitude === 0n) return direction < 0 ? fmt.signMask | 1n : 1n;
+    return outward ? bits + 1n : bits - 1n;
+  }
+
+  return { format, fromDecimal, fromBinary, decode, step };
+})();
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const names = {normal:'Normal',subnormal:'Subnormal',zero:'Zero',infinity:'Infinity',nan:'NaN'};
+const superscripts = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const superNumber = n => String(n).replace(/[-0-9]/g,c=>c==='-'?'⁻':superscripts[Number(c)]);
+const scientific = text => String(text).replace(/[eE]\+?(-?\d+)$/,(_,power)=>' × 10'+superNumber(power));
+const minus = s => scientific(s).replaceAll('-', '−');
+function editableDecimal(text) {
+  return text.trim().replaceAll('−','-')
+    .replace(/\s*[x×*]\s*10\s*\^?\s*([⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/i,(_,power)=>
+      'e'+[...power].map(c=>c==='⁻'?'-':c==='⁺'?'+':superscripts.indexOf(c)).join(''))
+    .replace(/\s*[x×*]\s*10\s*\^\s*([+-]?\d+)$/i,'e$1');
+}
+
+// Keep each finite decimal as coefficient × 10^power. In particular, using a
+// Number for the typed value would erase the rounding error in binary64.
+function baseTen(text) {
+  const [mantissa,exponent='0'] = text.replaceAll('−','-').toLowerCase().split('e');
+  const [whole,tail=''] = mantissa.split('.');
+  return {coefficient:BigInt(whole+tail),power:BigInt(exponent)-BigInt(tail.length)};
+}
+function difference(stored,entered) {
+  if (stored.coefficient===0n) return {coefficient:-entered.coefficient,power:entered.power};
+  const power = stored.power<entered.power ? stored.power : entered.power;
+  const scaled = n=>n.coefficient*10n**(n.power-power);
+  return {coefficient:scaled(stored)-scaled(entered),power};
+}
+function exactText({coefficient,power}) {
+  if (!coefficient) return '0';
+  const sign = coefficient<0n?'-':'';
+  const digits = String(coefficient).replace('-','');
+  // Underflow inputs may have arbitrarily large negative exponents.
+  if (power < -6000n || power > 6000n) return coefficient+' × 10'+superNumber(power);
+  const point = digits.length+Number(power);
+  if (power>=0n) return sign+digits+'0'.repeat(Number(power));
+  const result = point<=0 ? '0.'+'0'.repeat(-point)+digits : digits.slice(0,point)+'.'+digits.slice(point);
+  return sign+result.replace(/0+$/,'').replace(/\.$/,'');
+}
+// Round only the label. All digits stay available in the detail dialog.
+function compactDecimal({coefficient,power},limit=19) {
+  if (!coefficient) return '0';
+  const negative = coefficient<0n;
+  const digits = String(coefficient).replace('-','');
+  const significant = digits.replace(/0+$/,'');
+  let order = power+BigInt(digits.length-1);
+  let shown = significant;
+  const shortened = significant.length>limit;
+  if (shortened) {
+    shown = String(BigInt(significant.slice(0,limit))+(significant[limit]>='5'?1n:0n));
+    if (shown.length>limit) order++;
+    shown = shown.replace(/0+$/,'');
+  }
+  const label = order>=BigInt(limit) || order < -4n
+    ? shown[0]+(shown.length>1?'.'+shown.slice(1):'')+' × 10'+superNumber(order)
+    : exactText({coefficient:BigInt(shown),power:order-BigInt(shown.length-1)});
+  return (shortened?'≈ ':'')+(negative?'−':'')+label;
+}
+function signedError(error) {
+  const label = compactDecimal(error,9);
+  return error.coefficient>0n ? label.replace(/^((?:≈ )?)/,'$1+') : label;
+}
+// Project the signed difference into the same power-of-two units as the
+// ruler. Scale before converting to Number so even subnormal gaps survive.
+function errorInUnits({coefficient,power},unitPower) {
+  if (!coefficient || power < -6000n) return 0;
+  let n = coefficient, d = 1n;
+  if (power<0n) d = 10n**(-power);
+  else n *= 10n**power;
+  if (unitPower<0) n <<= BigInt(-unitPower);
+  else d <<= BigInt(unitPower);
+  return Number((n<<60n)/d) / 2**60;
+}
+const hexCode = () => '0x' + bits.toString(16).toUpperCase().padStart(fmt.width/4, '0');
+const finite = () => Number.isFinite(data.value);
+const decimalInput = text => ({type:'decimal',text});
+const rawInput = word => ({type:'word',word,width:fmt.width});
+const inputs = ['decimal','mantissa','exponent','hex'].map($);
+let fmt = FP.format(32);
+let bits, data, origin, exact, saved, editing, pending, errorTimer, rounding, enteredLabel, storedLabel;
+let near = false, zoom = null, geometry, drag, fieldLayout, placeLayout;
+let frozen = false, frame = null;
+
+// Keep the original input across format changes, even if one format overflowed.
+function convert(source) {
+  if (source.type === 'decimal') return FP.fromDecimal(source.text,fmt);
+  if (source.type === 'binary') return FP.fromBinary(source.negative,source.sig,source.exp,fmt);
+  if (source.width === fmt.width) return {bits:source.word,exact:true};
+  const original = FP.decode(source.word,FP.format(source.width));
+  if (original.kind === 'nan') {
+    const shift = fmt.f - FP.format(source.width).f;
+    return {bits:(original.negative ? fmt.signMask : 0n) | fmt.inf | ((original.frac << BigInt(shift)) || 1n),exact:true};
+  }
+  return FP.fromDecimal(original.decimal,fmt);
+}
+function select(source,keepZoom=false) {
+  const result = convert(source);
+  const sameWord = drag?.input && result.bits===bits && frame?.width===fmt.width;
+  origin = source;
+  bits = result.bits;
+  exact = result.exact;
+  data = FP.decode(bits,fmt);
+  const stored = finite()?baseTen(data.decimal):null;
+  const entered = origin.type==='decimal' && stored ? baseTen(origin.text) : null;
+  rounding = entered ? difference(stored,entered) : null;
+  enteredLabel = origin.type!=='decimal' ? '—' :
+    entered && origin.text.length>30 ? compactDecimal(entered,21) : minus(origin.text);
+  const fits = data.decimal.length<=30 && Math.abs(data.value)>=1e-4 && Math.abs(data.value)<1e8;
+  storedLabel = !stored || data.kind==='zero' || fits ? minus(data.decimal) : compactDecimal(stored,21);
+  if (!finite() || frame?.width!==fmt.width) frame = null;
+  if (!keepZoom && !frame) zoom = null;
+  clearError();
+  render(sameWord);
+}
+function showError(message) {
+  clearTimeout(errorTimer);
+  $('error').hidden = false;
+  $('error').textContent = message;
+  if (editing) editing.setAttribute('aria-invalid','true');
+}
+function clearError() {
+  clearTimeout(errorTimer);
+  $('error').hidden = true;
+  for (const input of inputs) input.removeAttribute('aria-invalid');
+}
+function read(input) {
+  if (input === $('decimal')) return decimalInput(editableDecimal(input.value));
+  if (input === $('hex')) {
+    const s = input.value.trim().replace(/^0x/i,'');
+    if (!/^[a-f0-9]+$/i.test(s) || s.length > fmt.width/4)
+      throw Error('Use 1 to '+fmt.width/4+' hexadecimal digits, with an optional 0x prefix.');
+    return rawInput(BigInt('0x'+s));
+  }
+  return {type:'binary',negative:$('polarity').getAttribute('aria-pressed')==='true',
+          sig:$('mantissa').value.trim(),exp:$('exponent').value.trim()};
+}
+for (const input of inputs) {
+  input.addEventListener('focus',()=>{
+    editing = input;
+    saved = origin;
+    pending = false;
+    clearError();
+    if (input === $('decimal') && input.value.includes('×')) {
+      input.value = origin.type==='decimal' ? origin.text : editableDecimal(input.value);
+      input.select();
+    }
+  });
+  input.addEventListener('input',()=>{
+    pending = true;
+    try { select(read(input)); }
+    catch (error) { showError(error.message); }
+  });
+  input.addEventListener('keydown',event=>{
+    if (event.key === 'Escape') {
+      pending = false;
+      select(saved);
+      input.blur();
+    } else if (event.key === 'Enter' && !input.hasAttribute('aria-invalid')) input.blur();
+  });
+  input.addEventListener('blur',()=>{
+    const invalid = input.hasAttribute('aria-invalid');
+    editing = null;
+    if (invalid) {
+      const message = $('error').textContent;
+      select(saved);
+      showError(message+' The previous value was restored.');
+      errorTimer = setTimeout(clearError,4200);
+    } else {
+      renderFields();
+      if (pending) renderNotice();
+    }
+  });
+}
+function abbreviatedDecimal() {
+  return origin.type!=='decimal' && finite() && data.decimal.length>19;
+}
+function displayDecimal() {
+  const input = $('decimal');
+  if (editing===input) return;
+  const text = origin.type==='decimal' ? origin.text :
+    data.decimal.length <= 19 ? data.decimal : String(data.value);
+  // A dragged subnormal can start with hundreds of zeros. Reserve room
+  // for the exponent at the current font size. Focus restores all digits.
+  const exponent = enteredLabel.indexOf(' × 10');
+  if (text.length>30 && exponent>=0) {
+    const charWidth = parseFloat(getComputedStyle(input).fontSize)*.61;
+    const room = Math.floor((input.clientWidth-6)/charWidth);
+    const reserved = enteredLabel.length-exponent+(text.startsWith('-')?4:3);
+    input.value = compactDecimal(baseTen(text),Math.max(1,Math.min(21,room-reserved)));
+  } else input.value = scientific(text);
+  input.scrollLeft = 0;
+}
+function renderFields() {
+  for (const button of $('precision').children)
+    button.setAttribute('aria-pressed', Number(button.dataset.width)===fmt.width);
+  const binaryEdit = editing === $('mantissa') || editing === $('exponent');
+  const showSpecial = !finite() && !binaryEdit;
+  displayDecimal();
+  $('decimal').title = 'Stored value  '+data.decimal;
+  $('accuracy').hidden = exact && !finite();
+  $('accuracy').classList.toggle('rounded',!exact);
+  $('accuracy').innerHTML = exact && abbreviatedDecimal() ? '≈ Shortened' :
+    exact ? '<svg class="icon"><use href="#i-check"/></svg>Exact' :
+    data.kind==='infinity' ? 'Overflow' : data.kind==='zero' ? 'Rounded to zero' : 'Rounded';
+  $('notation').hidden = showSpecial;
+  $('special').hidden = !showSpecial;
+  if (showSpecial) $('special').innerHTML = '<strong>'+(data.kind==='nan'?'NaN':data.negative?'−∞':'+∞')+'</strong> No finite binary expansion';
+  $('polarity').textContent = data.negative?'−':'+';
+  $('polarity').setAttribute('aria-pressed',data.negative);
+  if (!binaryEdit) {
+    $('mantissa').value = data.significand;
+    $('mantissa').scrollLeft = 0;
+    $('exponent').value = data.exponent ?? '';
+  }
+  $('mantissa').title = 'Binary significand  '+data.significand;
+  $('hex').parentNode.style.setProperty('--hex-chars',fmt.width/4+2);
+  if (editing !== $('hex')) $('hex').value = hexCode();
+  $('kind').textContent = names[data.kind];
+  $('prev').disabled = FP.step(bits,-1,fmt)===bits;
+  $('next').disabled = FP.step(bits,1,fmt)===bits;
+}
+// When a label must be shortened, keep the power of ten in view.
+function comparisonValue(id,label) {
+  const field = $(id);
+  const split = label.indexOf(' × 10');
+  if (split<0) field.textContent = label;
+  else {
+    const digits = document.createElement('span');
+    digits.textContent = label.slice(0,split);
+    field.replaceChildren(digits,label.slice(split));
+  }
+  field.title = id==='roundError' && rounding ? 'Stored minus entered  '+label : label;
+}
+function renderNotice() {
+  const raw = bits.toString(2).padStart(fmt.width,'0');
+  const binary = finite()
+    ? '<span class="full">'+(data.negative?'−':'')+data.significand+'<sub>2</sub></span> × 2<sup>'+minus(data.exponent)+'</sup>'
+    : raw[0]+' '+raw.slice(1,1+fmt.e)+' '+raw.slice(1+fmt.e);
+  comparisonValue('storedDecimal',data.decimal.length>64 ? storedLabel : data.decimal);
+  $('storedBinary').innerHTML = binary;
+  $('exactDecimal').textContent = data.decimal;
+  $('exactBinary').innerHTML = binary;
+  const entered = origin.type==='decimal' ? minus(origin.text) : '—';
+  const fullError = rounding ? exactText(rounding) : '';
+  $('enteredKey').classList.toggle('enteredKey',Boolean(rounding?.coefficient));
+  comparisonValue('enteredValue',enteredLabel);
+  comparisonValue('roundedValue',storedLabel);
+  comparisonValue('roundError',rounding ? signedError(rounding) : '—');
+  $('roundError').dataset.exact = fullError;
+  $('exactEntered').textContent = entered;
+  $('originalDecimal').hidden = origin.type!=='decimal';
+  $('errorCalculation').hidden = !rounding;
+  $('exactError').textContent = (rounding?.coefficient>0n?'+':'')+minus(fullError);
+  $('errorInterval').hidden = !rounding?.coefficient;
+  $('errorInterval').classList.toggle('reverse',rounding?.coefficient<0n);
+  $('roundingNote').textContent = !finite() ? (exact ? 'The binary word shows the sign, exponent and fraction.' : 'The input exceeds the finite range.') :
+    exact ? 'The stored value represents the input exactly.' :
+    data.kind==='zero' ? 'The input rounds to signed zero.' : 'The input rounds to the nearest representable value in this precision.';
+}
+$('inspect').onclick = $('errorDetails').onclick = ()=>{
+  $('digits').showModal();
+  $('digits').scrollTop = 0;
+};
+$('closeDigits').onclick = ()=>$('digits').close();
+function render(sameWord=false) {
+  renderFields();
+  renderNotice();
+  // Between snaps, only the input, its error and the line have changed.
+  if (!sameWord) {
+    renderBits();
+    renderPlaces();
+  }
+  drawLine();
+}
+$('precision').addEventListener('click',event=>{
+  const button = event.target.closest('button');
+  if (!button || fmt.width===Number(button.dataset.width)) return;
+  fmt = FP.format(Number(button.dataset.width));
+  select(origin);
+});
+$('polarity').onclick = ()=>{
+  if (origin.type==='decimal') {
+    const text = origin.text;
+    select(decimalInput(/^[−-]/.test(text) ? text.slice(1) : '-'+text.replace(/^\+/,'')));
+  } else if (origin.type==='binary') select({...origin,negative:!origin.negative});
+  else select(rawInput(bits ^ fmt.signMask));
+};
+function step(direction) {
+  const word = FP.step(bits,direction,fmt);
+  if (word!==bits) select(rawInput(word),true);
+}
+$('prev').onclick = ()=>step(-1);
+$('next').onclick = ()=>step(1);
+$('reset').onclick = ()=>{
+  fmt = FP.format(32);
+  frozen = false;
+  frame = null;
+  near = false;
+  select(decimalInput('13.625'));
+};
+let toastTimer;
+function toast(message) {
+  $('toast').textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>$('toast').textContent='',2000);
+}
+$('copy').onclick = async ()=>{
+  try {
+    await navigator.clipboard.writeText(hexCode());
+    toast('Hex value copied');
+  } catch {
+    $('hex').select();
+    toast('Press Ctrl+C to copy the selected hex value');
+  }
+};
+
+const examples = [
+  ['Exact fraction','13.625'],['Repeating binary fraction','0.1'],['Negative fraction','-0.375'],
+  ['Spacing at a power of two','1'],['Negative zero','-0'],
+  ['Smallest positive subnormal',()=>1n],['Smallest positive normal',()=>fmt.fracMask+1n],
+  ['Largest finite value',()=>fmt.inf-1n],['Positive infinity','Infinity'],['Not a number','NaN']
+];
+function menu(open) {
+  $('menu').hidden = !open;
+  $('examples').setAttribute('aria-expanded',open);
+  if (!open) return;
+  $('menu').replaceChildren();
+  for (const [label,example] of examples) {
+    const item = document.createElement('button');
+    const word = typeof example === 'function';
+    item.innerHTML = label+'<code>'+ (word ? short(FP.decode(example(),fmt).value,5) : minus(example))+'</code>';
+    item.onclick = ()=>{
+      menu(false);
+      frame = null;
+      near = example==='1' || (word && example()!==fmt.inf-1n);
+      select(word ? rawInput(example()) : decimalInput(example));
+      $('examples').focus();
+    };
+    $('menu').append(item);
+  }
+}
+$('examples').onclick = ()=>menu($('menu').hidden);
+document.addEventListener('click',event=>{
+  if (!event.target.closest('#examples,#menu')) menu(false);
+});
+document.addEventListener('focusin',event=>{
+  if (!event.target.closest('#examples,#menu')) menu(false);
+});
+document.addEventListener('keydown',event=>{
+  if (event.key==='Escape') {
+    hideTip();
+    if (!$('menu').hidden) {menu(false); $('examples').focus();}
+  }
+});
+$('guide').onclick = $('notationHelp').onclick = ()=>$('help').showModal();
+$('close').onclick = ()=>$('help').close();
+$('help').addEventListener('click',event=>{
+  if (event.target===$('help') && event.target.getBoundingClientRect().top>event.clientY) $('help').close();
+});
+
+// Split the stored word into readable rows without changing the bit order.
+function buildBits(columns) {
+  const w = fmt.width;
+  const rows = w===16 ? (columns<16 ? [6,10] : [16]) :
+    w===32 ? (columns>=32 ? [32] : columns>=23 ? [9,23] : columns>=16 ? [16,16] : [9,12,11]) :
+    columns>=32 ? [32,32] : columns>=26 ? [12,26,26] : columns>=23 ? [12,18,17,17] : [12,13,13,13,13];
+  let high = w-1, markup = '';
+  for (const count of rows) {
+    let left = count;
+    markup += `<div class="bitRow" style="--count:${count}">`;
+    while (left>0) {
+      const sign = high===w-1, exponent = !sign && high>=fmt.f;
+      const cls = sign?'sign':exponent?'exp':'frac';
+      const span = Math.min(left,sign?1:exponent?fmt.e:high+1);
+      const title = sign?'Sign':exponent?'Exponent':'Fraction';
+      const range = exponent?fmt.e+' bits':span===fmt.f?fmt.f+' bits':'bits '+high+'–'+(high-span+1);
+      markup += `<div class="group ${cls}" style="--span:${span}" role="group" aria-label="${title}">
+        <div class="bracket">${title}${sign?'':'<small>'+range+'</small>'}</div><div class="cells">`;
+      for (let i=0;i<span;i++,high--) {
+        markup += `<label class="bit" data-bit="${high}"><input type="checkbox" id="b${high}" aria-label="${title} bit ${high}"><span class="digit"></span><span>${high}</span></label>`;
+      }
+      markup += '</div></div>';
+      left -= span;
+    }
+    markup += '</div>';
+  }
+  $('bits').innerHTML = markup;
+}
+function renderBits() {
+  const width = $('bits').clientWidth;
+  const minRowWidth = fmt.width===16 ? 386 : 328;
+  const columns = width>=820 ? 32 : width>=700 ? 26 : width>=575 ? 23 : width>=minRowWidth ? 16 : 13;
+  const layout = fmt.width+'-'+columns;
+  if (layout!==fieldLayout) {
+    fieldLayout = layout;
+    buildBits(columns);
+    hideTip();
+  }
+  for (let i=0;i<fmt.width;i++) {
+    const input = $('b'+i);
+    input.checked = Boolean(bits & 1n<<BigInt(i));
+    input.nextElementSibling.textContent = input.checked ? '1':'0';
+  }
+  $('signValue').textContent = data.kind==='nan' ? 'NaN sign bit '+Number(data.negative) :
+    data.negative?'Negative (−1)':'Positive (+1)';
+  $('expValue').textContent = !finite() ? data.expField+' (all ones)' :
+    (data.expField || 1)+' − '+fmt.bias+' = '+minus(data.exponent);
+  const lead = data.expField?1:0;
+  const fraction = Number(data.frac)/2**fmt.f;
+  const sig = lead + fraction;
+  const simple = String(fraction).length<=9 && String(sig).length<=10;
+  $('sigValue').textContent = data.kind==='nan' ? 'Nonzero fraction' : data.kind==='infinity' ? 'Zero fraction' :
+    (simple ? lead+' + '+minus(fraction)+' = '+minus(sig) : lead+' + '+data.frac+' / 2'+superNumber(fmt.f));
+  $('sigValue').title = finite() ? (lead?'Implicit 1':'Implicit 0') + ' plus the stored fraction' : '';
+}
+function describeBit(i) {
+  if (i===fmt.width-1) return 'Sign bit · 0 for positive, 1 for negative';
+  if (i>=fmt.f) return 'Exponent bit '+i+' · Adds '+(2**(i-fmt.f))+' to the stored exponent when set. Bias = '+fmt.bias+'.';
+  if (!finite()) return 'Fraction bit '+i+' · With all exponent bits set, any nonzero fraction gives NaN.';
+  const p = i-fmt.f;
+  return 'Fraction bit '+i+' · Adds 2'+superNumber(p)+' to the significand. Its place value is 2'+superNumber(data.exponent+p)+'.';
+}
+function hideTip() {
+  $('tooltip').hidden = true;
+  document.querySelectorAll('.related').forEach(el=>el.classList.remove('related'));
+}
+function showTip(target,text) {
+  const tip = $('tooltip');
+  tip.textContent = text;
+  tip.hidden = false;
+  const r = target.getBoundingClientRect();
+  tip.style.left = Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.x+r.width/2-tip.offsetWidth/2))+'px';
+  tip.style.top = (r.y>tip.offsetHeight+12 ? r.y-tip.offsetHeight-9 : r.bottom+7)+'px';
+}
+function bitTip(target) {
+  hideTip();
+  const i = Number(target.dataset.bit);
+  showTip(target,describeBit(i));
+  if (finite() && i<fmt.f) $('p'+(data.exponent+i-fmt.f))?.classList.add('related');
+}
+$('bits').addEventListener('change',event=>{
+  const i = Number(event.target.parentElement.dataset.bit);
+  select(rawInput(bits ^ (1n<<BigInt(i))));
+  if (finite() && i<fmt.f) revealPlace(data.exponent+i-fmt.f);
+  bitTip(event.target.parentElement);
+});
+for (const type of ['pointerover','focusin']) {
+  $('bits').addEventListener(type,event=>{
+    const target = event.target.closest('.bit');
+    if (target) bitTip(target);
+  });
+}
+for (const el of [$('bits'),$('placeGrid')]) {
+  el.addEventListener('pointerout', hideTip);
+  el.addEventListener('focusout',hideTip);
+}
+window.addEventListener('scroll',hideTip,{passive:true});
+
+// Show the binary point after applying the exponent. Use integer shifts to
+// toggle a place, including when a new leading digit changes normalization.
+function powers() {
+  const positions = [];
+  if (data.kind==='normal') positions.push(data.exponent);
+  for (let j=1;j<=fmt.f;j++) {
+    if (data.frac & (1n<<BigInt(fmt.f-j))) positions.push(data.exponent-j);
+  }
+  return positions;
+}
+function weight(p) {
+  if (p>=-12 && p<=16) return p<0 ? '1/'+(2**-p) : String(2**p);
+  return short(2**p,4);
+}
+function togglePlace(p) {
+  const positions = powers();
+  const base = Math.min(p,...positions);
+  let units = 1n<<BigInt(p-base);
+  for (const position of positions) units ^= 1n<<BigInt(position-base);
+  select({type:'binary',negative:data.negative,sig:units.toString(2),exp:String(base)});
+}
+function binaryLabel(positions) {
+  const prefix = data.negative?'−':'';
+  const high = Math.max(0,...positions);
+  const low = Math.min(0,...positions);
+  if (high-low>62 || high>30 || low < -60) {
+    return prefix+data.significand+'<sub>2</sub> × 2<sup>'+minus(data.exponent)+'</sup>';
+  }
+  let label = prefix;
+  for (let p=high;p>=low;p--) {
+    if (p===-1) label+='.';
+    label+=positions.includes(p)?'1':'0';
+  }
+  return label+'<sub>2</sub>';
+}
+// A miniature digit and its enlarged place always have the same index.
+// The viewport sets the cell width. Changing a fraction bit never resizes it.
+const grid = $('placeGrid'), overview = $('overview');
+const places = {high:0, count:0, visible:0, first:0, stride:0};
+function sizePlaces(first=places.first) {
+  if (!finite() || !grid.clientWidth) return;
+  const gap = parseFloat(getComputedStyle(grid).columnGap);
+  const width = grid.clientWidth;
+  const visible = Math.max(1,Math.min(8,Math.floor((width+gap)/(110+gap))));
+  const stride = (width+gap)/visible;
+  Object.assign(places,{visible,stride});
+  grid.style.setProperty('--place-width',(stride-gap)+'px');
+  $('mini').classList.toggle('bars',overview.clientWidth/places.count<13);
+  moveLens(first);
+}
+function moveLens(first) {
+  const {count,visible,stride} = places;
+  const index = Math.max(0,Math.min(count-visible,Math.round(first)));
+  grid.scrollLeft = index*stride;
+  syncLens();
+}
+function revealPlace(power) {
+  const {high,count,first,visible} = places;
+  const i = high-power;
+  if (i<0 || i>=count || (i>=first && i<first+visible)) return;
+  moveLens(i-Math.floor(visible/2));
+}
+// The point is the boundary after the 2^0 cell. Count only unseen columns,
+// so a boundary flush with either edge still has a visible pin.
+function markRadix(left,right,offset) {
+  const rail = $('radixRail'), guide = $('radixGuide');
+  const distance = Math.max(0,-left-1,right);
+  const side = !distance ? 'inside' : left<0 ? 'left' : 'right';
+  guide.dataset.side = side;
+  $('radixPin').hidden = distance>0;
+  if (!distance) {
+    const gap = parseFloat(getComputedStyle(grid).columnGap);
+    const x = (places.high+1-offset)*places.stride-gap/2;
+    rail.style.setProperty('--point',Math.max(0,Math.min(grid.clientWidth,x))+'px');
+  }
+  const label = distance ? 'Radix point · '+distance+(distance===1?' place ':' places ')+side : 'Radix point';
+  if (guide.textContent!==label) guide.textContent = label;
+  return label;
+}
+function syncLens() {
+  const {high,count,visible,stride} = places;
+  if (!finite() || !stride) return;
+  const end = count-visible;
+  const offset = Math.max(0,Math.min(end,grid.scrollLeft/stride));
+  const first = places.first = Math.round(offset);
+  const left = high-first, right = left-visible+1;
+  const lens = $('lens');
+  lens.style.left = (100*offset/count)+'%';
+  lens.style.width = (100*visible/count)+'%';
+  overview.setAttribute('aria-valuemax',end);
+  overview.setAttribute('aria-valuenow',first);
+  const radix = markRadix(left,right,offset);
+  overview.setAttribute('aria-valuetext','Powers of two from '+left+' to '+right+'. '+radix);
+  $('earlier').disabled = first===0;
+  $('later').disabled = first===end;
+  for (let i=0;i<count;i++) {
+    $('mini').children[i].classList.toggle('selected',i>=first && i<first+visible);
+  }
+  for (let i=0;i<fmt.f;i++) {
+    const power = data.exponent+i-fmt.f;
+    $('b'+i).parentElement.classList.toggle('inView',power<=left && power>=right);
+  }
+  const frame = lens.getBoundingClientRect(), beam = $('connector').getBoundingClientRect();
+  const x1 = frame.left-beam.left+5, x2 = frame.right-beam.left-5;
+  $('zoomLines').setAttribute('d','M0 '+beam.height+' L'+x1+' 0 H'+x2+' L'+beam.width+' '+beam.height);
+}
+grid.addEventListener('scroll',syncLens,{passive:true});
+$('earlier').onclick = ()=>moveLens(places.first-1);
+$('later').onclick = ()=>moveLens(places.first+1);
+overview.addEventListener('keydown',event=>{
+  const {first,visible,count} = places;
+  const target = {ArrowLeft:first-1,ArrowRight:first+1,PageUp:first-visible,PageDown:first+visible,Home:0,End:count};
+  if (!Object.hasOwn(target,event.key)) return;
+  event.preventDefault();
+  moveLens(target[event.key]);
+});
+let lensDrag = null;
+function miniPosition(event) {
+  const rect = overview.getBoundingClientRect();
+  return places.count*(event.clientX-rect.left)/rect.width;
+}
+overview.addEventListener('pointerdown',event=>{
+  if (event.button!==0 || !event.isPrimary) return;
+  const pos = miniPosition(event);
+  const inside = pos>=places.first && pos<places.first+places.visible;
+  lensDrag = inside ? pos-places.first : places.visible/2;
+  overview.setPointerCapture(event.pointerId);
+  if (!inside) moveLens(pos-lensDrag);
+});
+overview.addEventListener('pointermove',event=>{
+  if (lensDrag!==null && event.isPrimary) moveLens(miniPosition(event)-lensDrag);
+});
+overview.addEventListener('lostpointercapture',()=>lensDrag=null);
+
+function renderPlaces() {
+  const note = $('placeNote');
+  const sum = $('sum');
+  $('magnifier').hidden = $('equation').hidden = sum.hidden = !finite();
+  if (!finite()) {
+    document.querySelectorAll('.inView').forEach(el=>el.classList.remove('inView'));
+    placeLayout = null;
+    note.textContent = data.kind==='nan' ?
+      'All exponent bits are 1 and the fraction is nonzero. NaN has no numerical position.' :
+      'All exponent bits are 1 and the fraction is zero. The sign selects positive or negative infinity.';
+    return;
+  }
+  const positions = powers();
+  // Keep trailing zero bits in the overview, including the least significant
+  // bit. Pad small everyday values up to the binary point for context.
+  const e = data.exponent;
+  const high = data.kind==='zero' ? 3 : e>=0 ? Math.max(3,e) : e>=-8 ? 0 : e;
+  const low = data.kind==='zero' ? -4 : e-fmt.f;
+  const sign = data.negative?'−':'';
+  const abbreviated = data.decimal.length>20;
+  const decimal = minus(abbreviated?data.value:data.decimal);
+  const relation = abbreviated?'≈':'=';
+  $('equation').innerHTML = '<span class="bin">'+binaryLabel(positions)+'</span> '+relation+' <span>'+decimal+'<sub>10</sub></span>';
+  const key = high+'/'+low;
+  const rebuild = key!==placeLayout;
+  if (rebuild) {
+    placeLayout = key;
+    Object.assign(places,{high,count:high-low+1});
+    let markup = '', mini = '';
+    for (let p=high;p>=low;p--) {
+      const radix = p===0 ? ' radix' : '';
+      mini += '<span class="'+radix+'"></span>';
+      markup += `<button class="place" id="p${p}" data-power="${p}">
+        <span class="power">2<sup>${minus(p)}</sup></span><strong></strong><small>${weight(p)}</small></button>`;
+    }
+    $('mini').innerHTML = mini;
+    grid.innerHTML = markup;
+  }
+  for (let p=high;p>=low;p--) {
+    const button = $('p'+p);
+    const on = positions.includes(p);
+    const digit = $('mini').children[high-p];
+    digit.textContent = on?'1':'0';
+    digit.classList.toggle('on',on);
+    button.classList.toggle('on',on);
+    button.setAttribute('aria-pressed',on);
+    button.setAttribute('aria-label','Toggle 2 to the power '+p);
+    button.querySelector('strong').textContent = on?'1':'0';
+  }
+  const start = data.kind==='subnormal' ? Math.max(0,high-positions[0]-1) : 0;
+  if (rebuild) sizePlaces(start);
+  else if (origin.type==='decimal') moveLens(start);
+  else syncLens();
+  const terms = positions.map(p=>p < -12 || p>16?'2'+superNumber(p):weight(p));
+  const expression = (terms.length>1 && sign?'−(' : sign)+(terms.join(' + ') || '0')+
+    (terms.length>1 && sign?')':'')+' '+relation+' <strong>'+decimal+'</strong>';
+  sum.innerHTML = terms.length>8 ? '<details><summary>Show the sum of '+terms.length+' active places</summary><div>'+expression+'</div></details>' : expression;
+  note.textContent = data.kind==='subnormal' ? 'A subnormal has an implicit 0. Its exponent stays at '+minus(fmt.emin)+' as the fraction changes.' :
+    data.kind==='zero' ? 'Zero has an all-zero exponent and fraction. The sign bit distinguishes +0 from −0.' :
+    'Drag the blue frame to inspect other digits. Toggle a box to add or remove its place value.';
+}
+$('placeGrid').addEventListener('click',event=>{
+  const button = event.target.closest('button');
+  if (button) {
+    const p = Number(button.dataset.power);
+    togglePlace(p);
+    if (finite()) revealPlace(p);
+    $('p'+p)?.focus({preventScroll:true});
+    hideTip();
+  }
+});
+for (const type of ['pointerover','focusin']) {
+  $('placeGrid').addEventListener(type,event=>{
+    const target = event.target.closest('button');
+    if (!target) return;
+    hideTip();
+    const p = Number(target.dataset.power);
+    if (data.kind==='normal' && p===data.exponent)
+      showTip(target,'The leading 1 is implicit. It takes no fraction bit.');
+    else if (p<data.exponent && p>=data.exponent-fmt.f) {
+      const i = fmt.f + p-data.exponent;
+      $('b'+i).parentElement.classList.add('related');
+      showTip(target,'2'+superNumber(p)+' corresponds to fraction bit '+i+'.');
+    } else showTip(target,'Toggle the 2'+superNumber(p)+' place and round to the current precision.');
+  });
+}
+
+// Draw in units of a power of two. This keeps screen coordinates finite at
+// both ends of binary64, including the interval from 0 to 2^-1074.
+function short(n,digits=10) {
+  if (Object.is(n,-0)) return '−0';
+  if (Number.isFinite(n) && (Math.abs(n)>=1e8 || (n && Math.abs(n)<1e-4))) {
+    const [mantissa,exponent] = n.toExponential(digits-1).split('e');
+    return minus(mantissa.replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'')+'e'+exponent);
+  }
+  const rounded = Number(n.toPrecision(digits));
+  return minus(Number.isFinite(rounded)?rounded:n);
+}
+function actualPower(ref) {
+  if (ref.kind==='normal') return ref.exponent;
+  if (ref.kind==='zero') return 0;
+  return ref.exponent-fmt.f+ref.frac.toString(2).length-1;
+}
+function lineScale(ref) {
+  const e = actualPower(ref);
+  const min = ref.exponent-fmt.f;
+  const auto = Math.max(min,e>=3?e-5:e>=-1?-2:e-2);
+  if (zoom===null) zoom = auto;
+  if (!near && zoom<min) zoom = min;
+  if (zoom>fmt.emax-1) zoom = fmt.emax-1;
+  return {min,auto};
+}
+// Retain the scale independently of the selected word. Position is a
+// fraction of the plot width so that a resize keeps the same focal point.
+function setFrame(position=.5) {
+  frame = (frozen || drag?.input) && finite() ? {ref:data,bits,word:bits,width:fmt.width,position,pan:0} : null;
+}
+function configureLine() {
+  const active = finite();
+  $('freeze').setAttribute('aria-pressed',frozen);
+  $('lockText').textContent = frozen?'Line frozen':'Freeze line';
+  $('lockIcon').setAttribute('href',frozen?'#i-lock':'#i-unlock');
+  $('freeze').title = frozen?'Unfreeze and follow the point':'Keep the scale still while moving the point';
+  $('panControls').hidden = !frozen;
+  $('lineHint').hidden = !active;
+  $('neighbors').setAttribute('aria-pressed',near);
+  const centerLabel = frozen?'Recenter on the point and reset zoom':'Reset zoom';
+  $('center').title = centerLabel;
+  $('center').setAttribute('aria-label',centerLabel);
+  for (const el of $('viewTools').querySelectorAll('button')) el.disabled = !active;
+  if (frozen) $('freeze').disabled = false;
+  if (frozen && !frame && active) setFrame();
+}
+// Work in pixels before halving a gap. A midpoint between binary64 values
+// cannot itself be represented as a JavaScript Number on the value axis.
+function roundingBand(g,midpoints,w,y) {
+  const {marker,pitch,power} = g;
+  const half = pitch*2**(data.exponent-fmt.f-power-1);
+  // At a power of two, spacing toward zero halves unless we have already
+  // reached the subnormal spacing. At the finite limit the outward spacing
+  // continues to the overflow threshold. The two signed zeros split at 0.
+  const atPower = data.frac===0n && data.exponent>fmt.emin;
+  const inward = data.kind==='zero' ? 0 : atPower ? half/2 : half;
+  const left = marker-(data.negative?half:inward);
+  const right = marker+(data.negative?inward:half);
+  const start = Math.max(12,left), end = Math.min(w-12,right);
+  const even = (bits&1n)===0n;
+  const ties = even?'Includes ties':'Excludes ties';
+  const hint = $('lineHint');
+  hint.textContent = !g.visible ? 'Recenter to see the range' :
+    right-left<12 ? 'See range in Adjacent floats' : 'Rounding range · '+ties;
+  hint.title = 'The blue band rounds to the stored value. At a midpoint, the float with last bit 0 wins.';
+  let layer = '';
+  if (end>start) {
+    layer+=`<rect class="rounding-range" x="${start}" y="${y-17}" width="${end-start}" height="34"/>`;
+  }
+  function boundary(x,active) {
+    const margin = active?12:24;
+    if (x<margin || x>w-margin) return;
+    const h = active?20:14;
+    layer+=`<line class="midpoint${active?'':' other'}" x1="${x}" x2="${x}" y1="${y-h}" y2="${y+h}"/>`;
+  }
+  if (right-left>=12) {
+    if (left!==marker) boundary(left,true);
+    if (right!==marker) boundary(right,true);
+  }
+  for (const x of midpoints) {
+    if (Math.abs(x-left)>.5 && Math.abs(x-right)>.5) boundary(x,false);
+  }
+  return layer;
+}
+function drawLine() {
+  const plot = $('plot');
+  const w = plot.clientWidth, h = plot.clientHeight;
+  if (!w) return;
+  configureLine();
+  const cx = w*(frame?.position ?? .5), y = h-55;
+  plot.classList.toggle('special',!finite());
+  if (!finite()) {
+    geometry = null;
+    const nan = data.kind==='nan';
+    plot.setAttribute('aria-label',names[data.kind]+' has no finite position.');
+    plot.innerHTML = (nan?'NaN has no position on the number line.':'Infinity lies beyond every finite value.')+
+      '<button class="link">'+(nan?'Go to zero':'Go to the finite limit')+'</button>';
+    plot.querySelector('button').onclick = ()=>select(rawInput(nan?0n:(data.negative?fmt.signMask:0n)+fmt.inf-1n));
+    return;
+  }
+  const ref = frame?.ref ?? data;
+  const {min} = lineScale(ref);
+  $('out').disabled = !near && zoom>=fmt.emax-1;
+  $('in').disabled = near;
+  const v = ref.value, current = data.value;
+  let marker = cx, errorWidth = 0;
+  const small = w<610;
+  const selected = rounding?.coefficient ? storedLabel :
+    near || fmt.width===64 ? minus(Object.is(current,-0)?'-0':current) : short(current,small?10:15);
+  const labelY = y-73;
+  const dots = [], gaps = [], midpoints = [];
+  let svg = `<path class="axis" d="M12 ${y}H${w-12}M18 ${y-4}l-6 4 6 4M${w-18} ${y-4}l6 4-6 4"/>`;
+  function text(x,baseline,s,cls='') {
+    return `<text class="${cls}" x="${x}" y="${baseline}">${s}</text>`;
+  }
+  function tick(x,major,label,word) {
+    if (x<24 || x>w-24 || (!frame && Math.abs(x-cx)<2)) return;
+    if (major && !near) svg+=`<path class="guide" d="M${x} ${y-56}v41"/>`;
+    const length = major?12:6;
+    svg+=`<path class="${major?'major':'minor'}" d="M${x} ${y-length}v${length*2}"/>`;
+    if (word!==undefined) {
+      dots.push({x,word});
+      svg+=`<circle cx="${x}" cy="${y}" r="4" class="dot"/>`;
+    }
+    if (label) {
+      const half = label.length*(small?3.7:4.35);
+      if (x>half+3 && x<w-half-3) {
+        svg+=text(x,y+37,label);
+      }
+    }
+  }
+  if (near) {
+    const centerWord = frame?.word ?? bits;
+    const centerValue = FP.decode(centerWord,fmt).value;
+    const neighbor = dir=>FP.decode(FP.step(frame?.bits ?? bits,dir,fmt),fmt).value;
+    const left = neighbor(-1), right = neighbor(1);
+    const gap = Math.max(Number.isFinite(left)?v-left:0,Number.isFinite(right)?right-v:0);
+    const longest = Math.max(minus(left).length,minus(right).length,minus(v).length);
+    const pitch = Math.min(w*.313, Math.max(110,longest*(small?7.9:9.1)+26));
+    const radius = Math.min(w*.39,Math.max(pitch, (Math.abs(left-v)!==Math.abs(right-v)) ? pitch*1.7 : 0));
+    marker = cx+(current-centerValue)/gap*radius;
+    if (rounding) errorWidth = errorInUnits(rounding,Math.log2(gap))*radius;
+    const centerText = short(centerValue,17);
+    const halfWidth = label=>label.length*(small?3.75:4.4)+4;
+    const showCenter = frame && Math.min(cx,w-cx)>halfWidth(centerText);
+    if (frame) {
+      $('panLeft').disabled = (FP.step(centerWord,-1,fmt)&~fmt.signMask)>=fmt.inf;
+      $('panRight').disabled = (FP.step(centerWord,1,fmt)&~fmt.signMask)>=fmt.inf;
+      tick(cx,true,showCenter?centerText:'',centerWord);
+    }
+    // Absolute labels belong to the fixed ticks. Signed gaps follow the
+    // point, including when it moves across a power of two.
+    let edge = -Infinity;
+    for (const dir of [-1,1]) {
+      let word = centerWord, previousX = cx;
+      if (showCenter) edge = dir*cx+halfWidth(centerText);
+      else edge = -Infinity;
+      for (let count=0;count<65;count++) {
+        word = FP.step(word,dir,fmt);
+        const value = FP.decode(word,fmt).value;
+        const x = cx+(value-centerValue)/gap*radius;
+        if (Number.isFinite(x)) midpoints.push((previousX+x)/2);
+        previousX = x;
+        if (!Number.isFinite(x) || x<16 || x>w-16) break;
+        const exactLabel = Object.is(value,-0)?'−0':minus(value);
+        const half = halfWidth(exactLabel);
+        const fits = Math.min(x,w-x)>half && dir*x-half>edge;
+        tick(x,true,fits?exactLabel:'',word);
+        if (fits) edge = dir*x+half;
+      }
+    }
+    if (marker>=12 && marker<=w-12) {
+      for (const dir of [-1,1]) {
+        const value = FP.decode(FP.step(bits,dir,fmt),fmt).value;
+        const x = cx+(value-centerValue)/gap*radius;
+        if (x<24 || x>w-24) continue;
+        const label = (dir>0?'Δ+':'Δ−')+short(Math.abs(value-current),4);
+        const half = label.length*(small?3.1:3.7)+4;
+        gaps.push({dir,x,label,half});
+      }
+    }
+    geometry = {near:true,cx,dots,pitch:radius,centerWord,units:centerValue/gap,power:Math.log2(gap)};
+  } else {
+    const unit = 2**zoom;
+    const base = v/unit;
+    const precision = Math.max(6, Math.ceil(Math.log10(Math.abs(base)+2))+2);
+    const labelFor = n=>short(n*unit,precision);
+    const longest = Math.max(labelFor(Math.floor(base)-3).length,labelFor(Math.ceil(base)+3).length);
+    const pitch = Math.max(small?66:88,Math.min(130,(w-48)/12),longest*(small?7.6:9.1)+20);
+    if (rounding) errorWidth = errorInUnits(rounding,zoom)*pitch;
+    const panStep = Math.min(1,w*.24/pitch);
+    const units = base+(frame?.pan ?? 0)*panStep;
+    const limit = 2**fmt.emax*(2-2**-fmt.f);
+    if (frame) {
+      marker = cx+(current/unit-units)*pitch;
+      $('panLeft').disabled = (units-panStep)*unit < -limit;
+      $('panRight').disabled = (units+panStep)*unit>limit;
+    }
+    const slices = 2**Math.min(3,zoom-min);
+    const r = Math.ceil(Math.max(cx,w-cx)/pitch)+1;
+    const start = Math.floor(units)-r;
+    for (let j=0;j<(2*r+2)*slices;j++) {
+      const n = start+j/slices;
+      const x = cx+(n-units)*pitch;
+      if (Math.abs(n*unit)>limit) continue;
+      const major = j%slices===0;
+      tick(x,major,major?labelFor(n):'');
+    }
+    geometry = {near:false,cx,pitch,slices,units,power:zoom};
+  }
+  geometry.marker = marker;
+  geometry.visible = marker>=12 && marker<=w-12;
+  const enteredX = marker-errorWidth;
+  geometry.enteredX = enteredX;
+  const showInput = Boolean(rounding?.coefficient) && enteredX>=12 && enteredX<=w-12;
+  const pair = showInput && geometry.visible;
+  const close = Math.abs(errorWidth)<20;
+  const enteredText = rounding ? minus(origin.text) : '';
+  const labelSize = s=>Math.max(55,s.length*(small?8.6:9.9)+23);
+  // Separate the two captions, never the scale positions. An orange ring
+  // stays visible around the blue dot even for a subpixel rounding error.
+  let inputCaption = enteredLabel, storedCaption = selected;
+  if (pair && labelSize(inputCaption)+labelSize(storedCaption)+20>w) {
+    if (labelSize(storedCaption)>labelSize(inputCaption)) storedCaption = 'Stored';
+    else inputCaption = 'Entered';
+    if (labelSize(inputCaption)+labelSize(storedCaption)+20>w) {
+      inputCaption = 'Entered';
+      storedCaption = 'Stored';
+    }
+  }
+  if (labelSize(storedCaption)>w-4) storedCaption = 'Stored';
+  const storeWidth = labelSize(storedCaption), inputWidth = labelSize(inputCaption);
+  const clampLabel = (x,width)=>Math.max(width/2+2,Math.min(w-width/2-2,x));
+  let storedMid = clampLabel(marker,storeWidth);
+  let inputMid = clampLabel(enteredX,inputWidth);
+  if (pair && Math.abs(storedMid-inputMid)<(storeWidth+inputWidth)/2+10) {
+    const left = rounding.coefficient>0n;
+    const length = storeWidth+inputWidth+10;
+    const split = (enteredX+marker)/2;
+    const start = Math.max(2,Math.min(w-length-2,split-5-(left?inputWidth:storeWidth)));
+    inputMid = left ? start+inputWidth/2 : start+length-inputWidth/2;
+    storedMid = left ? start+length-storeWidth/2 : start+storeWidth/2;
+  }
+  // Attach the leader near its point, keeping the arrow away from rounded corners.
+  const anchor = (mid,width,x)=>Math.max(mid-width/2+14,Math.min(mid+width/2-14,x));
+  const storedAnchor = anchor(storedMid,storeWidth,marker);
+  const enteredAnchor = anchor(inputMid,inputWidth,enteredX);
+  for (const {dir,x,label,half} of gaps) {
+    const bounds = pair ? [marker,storedAnchor,enteredX,enteredAnchor] : [marker,storedAnchor];
+    const edge = Math.max(...bounds.map(value=>dir*value))+half+3;
+    const labelX = dir*Math.max(dir*x,edge);
+    const clamped = Math.max(half,Math.min(w-half,labelX));
+    if (dir*clamped>=edge) svg+=text(clamped,y-22,label,'gap');
+  }
+  function caption(mid,width,target,label,input) {
+    const color = input?'var(--entered)':'var(--blue)';
+    const tip = input ? enteredAnchor : storedAnchor;
+    return `<path class="${input?'input-leader':'blue'}" d="M${tip} ${labelY+31} L${target} ${y-10} V${y}"/>
+      <rect x="${mid-width/2}" y="${labelY}" width="${width}" height="32" rx="8" fill="${color}"/>
+      <path d="M${tip-5} ${labelY+31}l5 5 5-5" fill="${color}"/>
+      ${text(mid,labelY+22,label,input?'entered-label':'selected')}`;
+  }
+  svg+=`<path class="hover" style="display:none" d="M0 ${y-10}v20"/>`;
+  if (pair) svg+='<g class="input-grab">'+caption(inputMid,inputWidth,enteredX,inputCaption,true)+'</g>';
+  if (geometry.visible) svg+=caption(storedMid,storeWidth,marker,storedCaption,false);
+  if (pair && !close) svg+=`<path class="error-span" d="M${enteredX} ${y} H${marker}"/>`;
+  if (showInput) {
+    svg+=`<g class="input-grab"><title>Drag the entered value</title>
+      <circle cx="${enteredX}" cy="${y}" r="${close?23:16}" style="fill:transparent;stroke:none"/>
+      <circle cx="${enteredX}" cy="${y}" r="${close?12:7}" class="entered-point"/>`;
+    if (Math.abs(errorWidth)<4) svg+=`<path class="grip" d="M${enteredX-18} ${y-4}l-4 4 4 4 M${enteredX+18} ${y-4}l4 4-4 4"/>`;
+    svg+='</g>';
+  }
+  if (geometry.visible) svg+=`<circle cx="${marker}" cy="${y}" r="9" class="pointer"/>`;
+  const band = roundingBand(geometry,midpoints,w,y);
+  plot.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${band}${svg}</svg>`;
+  if (!geometry.visible) {
+    const back = document.createElement('button');
+    const left = marker<12;
+    back.className = 'return '+(left?'left':'right');
+    back.innerHTML = (left?'← ':'')+'<span>'+selected+'</span>'+(left?'':' →');
+    back.title = 'Recenter on the selected value';
+    back.setAttribute('aria-label',back.title+' '+selected);
+    back.onclick = recenter;
+    plot.append(back);
+  }
+  const status = frame?'Fixed number line. Selected value ':'Number line centered on ';
+  const comparison = rounding ? ' Entered '+enteredText+'. Stored minus entered is '+signedError(rounding)+'.' : '';
+  const action = showInput ? ' Drag the orange ring to change the input.' : '';
+  plot.setAttribute('aria-label',status+selected+'. '+$('lineHint').textContent+'.'+comparison+action+' Left and right arrows move, plus and minus zoom.');
+}
+function adjustZoom(change) {
+  if (!finite()) return;
+  if (near && change>0) return;
+  if (frozen) setFrame(geometry.visible ? geometry.marker/plot.clientWidth : .5);
+  const {min} = lineScale(data);
+  if (near) {
+    near = false;
+    zoom = min+2;
+  } else if (zoom===min && change>0) near = true;
+  else zoom = Math.min(fmt.emax-1,Math.max(min,zoom-change));
+  drawLine();
+}
+$('in').onclick = ()=>adjustZoom(1);
+$('out').onclick = ()=>adjustZoom(-1);
+$('neighbors').onclick = ()=>{near=!near; setFrame(); drawLine();};
+function recenter() {
+  zoom = null;
+  if (!frozen) near = false;
+  setFrame();
+  drawLine();
+}
+$('center').onclick = recenter;
+$('freeze').onclick = ()=>{
+  frozen = !frozen;
+  if (!frozen && !geometry?.visible) zoom = null;
+  setFrame();
+  drawLine();
+};
+function pan(direction) {
+  if (!frame) return;
+  if (near) frame.word = FP.step(frame.word,direction,fmt);
+  else frame.pan += direction;
+  drawLine();
+}
+$('panLeft').onclick = ()=>pan(-1);
+$('panRight').onclick = ()=>pan(1);
+
+function selectTick(target,power) {
+  if (!Number.isFinite(target)) return;
+  let word = FP.fromBinary(target<0,Math.abs(target).toString(2),String(power),fmt).bits;
+  if ((word&~fmt.signMask)>=fmt.inf) word = (target<0?fmt.signMask:0n) | (fmt.inf-1n);
+  if (word!==bits) select(rawInput(word),true);
+}
+function navigate(g,offset) {
+  if (!g || !offset) return;
+  if (g.near) {
+    const dir = Math.sign(offset);
+    let word = g.start??bits;
+    for (let j=0;j<Math.abs(offset);j++) {
+      const next = FP.step(word,dir,fmt);
+      if ((next&~fmt.signMask)>=fmt.inf) break;
+      word = next;
+    }
+    if (word!==bits) select(rawInput(word),true);
+    return;
+  }
+  const n = (frozen ? data.value/2**g.power : g.units)*g.slices;
+  const target = ((offset>0 ? Math.floor(n):Math.ceil(n))+offset)/g.slices;
+  selectTick(target,g.power);
+}
+function plotPoint(g,x) {
+  if (g.near) return g.dots.reduce((best,d)=>Math.abs(d.x-x)<Math.abs(best.x-x)?d:best,{x:g.cx,word:g.centerWord});
+  const index = px=>(g.units+(px-g.cx)/g.pitch)*g.slices;
+  const n = Math.min(Math.floor(index(plot.clientWidth-16)),Math.max(Math.ceil(index(16)),Math.round(index(x))));
+  return {x:g.cx+(n/g.slices-g.units)*g.pitch,n};
+}
+function movePoint(g,x) {
+  const point = plotPoint(g,x);
+  if (!g.near) selectTick(point.n/g.slices,g.power);
+  else if (point.word!==bits) select(rawInput(point.word),true);
+}
+// One pitch on either scale represents 2^power. Resolve the pointer to
+// 1/10000 of that pitch, keeping the large integer part out of the addition.
+// Even in binary64 there must be decimal inputs between adjacent floats.
+function moveInput(g,x) {
+  const target = Math.max(14,Math.min(plot.clientWidth-14,x));
+  const whole = Math.trunc(g.units);
+  const offset = g.units-whole+(target-g.cx)/g.pitch;
+  const steps = BigInt(whole)*10000n+BigInt(Math.round(offset*10000));
+  if (steps===g.lastInput) return;
+  g.lastInput = steps;
+  // Clamp at the last finite value so the pointer cannot drag into infinity.
+  const last = ((2n*fmt.fracMask+1n)*10000n) << BigInt(fmt.emax-fmt.f-g.power);
+  if (steps>last || steps < -last) {
+    const word = (steps<0n?fmt.signMask:0n) | (fmt.inf-1n);
+    select(decimalInput(FP.decode(word,fmt).decimal),true);
+    return;
+  }
+  const factor = g.power<0 ? 5n**BigInt(-g.power) : 2n**BigInt(g.power);
+  const decimal = exactText({coefficient:steps*factor,power:BigInt(Math.min(g.power,0)-4)});
+  select(decimalInput(decimal),true);
+}
+const plot = $('plot');
+plot.addEventListener('wheel',event=>{
+  if (!geometry || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  if (drag) return;
+  if (Math.abs(event.deltaY)>Math.abs(event.deltaX)) adjustZoom(-Math.sign(event.deltaY));
+},{passive:false});
+plot.addEventListener('keydown',event=>{
+  if (!geometry || event.target!==plot || drag) return;
+  if (event.key==='ArrowRight' || event.key==='ArrowLeft') {
+    const dir = event.key==='ArrowRight'?1:-1;
+    if (event.shiftKey) step(dir);
+    else navigate(geometry,dir);
+  } else if (['+','=','-'].includes(event.key)) adjustZoom(event.key==='-'?-1:1);
+  else return;
+  event.preventDefault();
+});
+plot.addEventListener('pointerdown',event=>{
+  if (!geometry || event.target.closest('button') || event.button!==0 || !event.isPrimary) return;
+  plot.setPointerCapture(event.pointerId);
+  const input = !!event.target.closest('.input-grab');
+  // A fractional viewport width can scale SVG coordinates by a fraction
+  // of a pixel. Account for it so a visual midpoint really is a tie.
+  const scale = plot.querySelector('svg').getScreenCTM().a;
+  const dx = event.clientX-plot.getBoundingClientRect().left-geometry.marker;
+  drag = {...geometry,input,scale,start:bits,px:event.clientX,grab:Math.abs(dx)<14?dx:0,moved:false,last:0};
+});
+plot.addEventListener('pointermove',event=>{
+  if (!geometry || !event.isPrimary) return;
+  const x = event.clientX-plot.getBoundingClientRect().left;
+  if (!drag) {
+    const point = plotPoint(geometry,x);
+    const hover = plot.querySelector('.hover');
+    hover.style.display = event.target.closest('.input-grab') || Math.abs(point.x-geometry.marker)<5?'none':'';
+    hover.setAttribute('transform','translate('+point.x+' 0)');
+    return;
+  }
+  const delta = (drag.px-event.clientX)/drag.scale;
+  if (Math.abs(delta)<(drag.input?1:4) && !drag.moved) return;
+  if (drag.input) {
+    if (!drag.moved) {
+      if (!frozen) setFrame();
+      plot.classList.add('drag-input');
+      drag.moved = true;
+    }
+    moveInput(drag,drag.enteredX-delta);
+    return;
+  }
+  drag.moved = true;
+  if (frozen) {
+    movePoint(drag,x-drag.grab);
+    return;
+  }
+  const offset = Math.round(delta/drag.pitch*(drag.slices||1));
+  if (drag.last===offset) return;
+  drag.last = offset;
+  if (offset) navigate(drag,offset);
+  else select(rawInput(drag.start),true);
+});
+plot.addEventListener('pointerleave',()=>{
+  const hover = plot.querySelector('.hover');
+  if (hover) hover.style.display = 'none';
+});
+function endDrag(event) {
+  if (!drag || !event.isPrimary) return;
+  const g = drag;
+  drag = null;
+  if (g.input) {
+    plot.classList.remove('drag-input');
+    if (!frozen && g.moved) {
+      frame = null;
+      drawLine();
+    }
+    return;
+  }
+  if (g.moved || event.type!=='pointerup') return;
+  const x = event.clientX-plot.getBoundingClientRect().left;
+  if (Math.abs(x-g.marker)>=8) movePoint(g,x);
+}
+plot.addEventListener('pointerup',endDrag);
+plot.addEventListener('pointercancel',endDrag);
+plot.addEventListener('lostpointercapture',endDrag);
+select(decimalInput('13.625'));
+new ResizeObserver(()=>{
+  displayDecimal();
+  renderBits();
+  drawLine();
+  sizePlaces();
+}).observe($('bits'));
+</script>
+</body>
+</html>
+

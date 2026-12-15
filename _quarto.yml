@@ -12,6 +12,8 @@ project:
     - cp static_apps/transistor_fabrication_v2.html _site/
     - cp static_apps/bjt_characterization.html _site/
     - cp static_apps/diode_characterization.html _site/
+    - cp static_apps/floating-point-explorer.html _site/
+    - cp static_apps/EEEvolution.html _site/
     - cp static_apps/transistor_characterization.html _site/
     - cp -r static_apps/sky130_data _site/
     - cp static_apps/bode_simulator.html _site/
@@ -116,6 +118,10 @@ website:
           - href: computer-system-explorer.html
             text: Computer System Explorer
           - text: Digital Design Fundamentals
+          - href: floating-point-explorer.html
+            text: Floating Point Explorer
+          - href: EEEvolution.html
+            text: EEEvolution
           - href: kmapgameee
             text: kmap-gamEEE
           - href: FSM_simulatEEE.html
