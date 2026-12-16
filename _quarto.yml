@@ -112,20 +112,20 @@ website:
           - href: flipflops_registers_simulator.html
             text: Flip-Flops and Registers Simulator
           - href: adel_datapath_explorer.html
-            text: ADEL Datapath Explorer
+            text: ADEL Processor Datapath Explorer
           - href: adel-simulator.html
-            text: ADEL Simulator
+            text: ADEL Processor Simulator
           - href: computer-system-explorer.html
             text: Computer System Explorer
           - text: Digital Design Fundamentals
           - href: floating-point-explorer.html
             text: Floating Point Explorer
           - href: EEEvolution.html
-            text: EEEvolution
+            text: Digital Logic Simulator
           - href: kmapgameee
-            text: kmap-gamEEE
+            text: K-map Skill Trainer
           - href: FSM_simulatEEE.html
-            text: FSM_simulatEEE
+            text: Finite State Machine Simulator
           - href: ASM_simulatEEE.html
             text: ASM_simulatEEE
           - href: timing_simulatEEE.html
@@ -136,7 +136,7 @@ website:
           - href: ripes/
             text: RIPES
           - href: RV32I_encoding_simulator.html
-            text: RV32I Encoding Simulator
+            text: RISC-V RV32I Encoding Simulator
           - href: riscv-single-cycle.html
             text: RISC-V Single-Cycle Simulator
           - href: riscv-pipeline.html

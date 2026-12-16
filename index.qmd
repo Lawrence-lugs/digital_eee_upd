@@ -453,7 +453,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">ADEL Datapath Explorer</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">ADEL Processor Datapath Explorer</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Explore how the ADEL processor is built from multiplexers, logic gates, memories, and flip-flops, then practice tracing its datapath.</p>
           </div>
         </a>
@@ -465,7 +465,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">ADEL Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">ADEL Processor Simulator</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Explore the ADEL processor and step through program execution
           to see how instructions change registers and memory.</p>
           </div>
@@ -508,7 +508,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">EEEvolution</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Digital Logic Simulator</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Build digital circuits with logic gates and flip-flops, toggle inputs, and trace signal changes in timing diagrams.</p>
           </div>
         </a>
@@ -520,7 +520,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">kmap-gamEEE</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">K-map Skill Trainer</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Practice Karnaugh map simplification through interactive puzzles
           with immediate feedback.</p>
           </div>
@@ -533,7 +533,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">FSMsimulatEEE</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Finite State Machine Simulator</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Draw and simulate finite state machines directly in your browser.
           Fully client-side — no server required.</p>
           </div>
@@ -589,7 +589,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">RV32I Encoding Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">RISC-V RV32I Encoding Simulator</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Assemble and inspect RISC-V RV32I instructions, including their
           encoded fields, binary representation, and hexadecimal output.</p>
           </div>
