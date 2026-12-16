@@ -9,6 +9,11 @@ toc: true
 number-sections: false
 ---
 
+::: {.callout-note}
+I have been invited to speak at the **Higher Education Planning in Asia (HEPA) Forum 2027** in Busan, South Korea, from 31 March to 2 April 2027, where I will expand on the ideas presented in this editorial through my talk, *“Friction Matters: Aligning AI Governance and Digital Learning to Strengthen Student Reasoning.”*
+:::
+
+
 *A note on my perspective: My formal training is in engineering. I earned my PhD in Electrical Engineering and Computer Sciences at the University of California, Berkeley, and I write here as a university teacher who cares deeply about how students learn. I work to give students the resources they need to understand and appreciate the subjects I teach, while maintaining academic standards that I benchmark against comparable undergraduate courses at UC Berkeley and MIT. This editorial draws on my experience and my reading of research on learning.*
 
 *AI-use disclosure: I have used ChatGPT to help me proofread this editorial and refine the wording of my own ideas. All ideas contained in this article are a result of my discussions with colleagues and my own reflections.*
