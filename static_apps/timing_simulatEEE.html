@@ -496,6 +496,15 @@ input[type=range]::-moz-range-thumb {
 }
 .signal-names span { position: absolute; right: 10px; transform: translateY(-50%); }
 canvas { display: block; width: 100%; border-radius: 5px; }
+#waveform, #leg-jitter { touch-action: pan-y pinch-zoom; user-select: none; }
+#leg-jitter, #waveform.editable { cursor: ew-resize; }
+.param-value.editing { color: var(--accent-blue); border-color: currentColor; }
+#wave-tip {
+  position: fixed; z-index: 10; pointer-events: none;
+  padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border2);
+  color: var(--text); background: var(--card); box-shadow: 0 2px 8px #0002;
+  white-space: nowrap; font: 600 13px/1.4 'JetBrains Mono', monospace;
+}
 
 .legend { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; }
 #trace-details {
@@ -966,9 +975,10 @@ button:focus-visible, select:focus-visible, input[type=range]:focus-visible {
       </div>
     </div>
     <div class="waveform-body" tabindex="0" role="region" aria-label="Scrollable timing waveform">
-      <canvas id="waveform" role="img" aria-label="Timing waveform. Wheel to zoom, Shift and wheel to pan."></canvas>
+      <canvas id="waveform" role="img" aria-label="Timing waveform. Drag segments to adjust timing."></canvas>
       <div id="signal-names" class="signal-names" aria-hidden="true"></div>
     </div>
+    <div id="wave-tip" hidden aria-hidden="true"></div>
     <div class="time-scroll" id="time-scroll" role="scrollbar" aria-label="Pan waveform"
          aria-controls="waveform" aria-orientation="horizontal" aria-valuemin="0"
          aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden>
@@ -1063,18 +1073,16 @@ function hexRgb(hex) {
   return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
 }
 
+function ffKey(name, index) {
+  return ffParamMode === 'same' || index === 1 ? name : name + index;
+}
+
 function getDestParams(ffIndex) {
-  if (ffParamMode === 'same' || ffIndex === 1) {
-    return { tsu: params.tsu, thold: params.thold };
-  }
-  if (ffIndex === 2) return { tsu: params.tsu2, thold: params.thold2 };
-  return { tsu: params.tsu3, thold: params.thold3 };
+  return { tsu: params[ffKey('tsu', ffIndex)], thold: params[ffKey('thold', ffIndex)] };
 }
 
 function getLaunchTcq(sourceIndex) {
-  if (ffParamMode === 'same') return params.tcq;
-  if (sourceIndex === 2) return params.tcq2;
-  return params.tcq;
+  return params[ffKey('tcq', sourceIndex)];
 }
 
 // FF2 and FF3 share CLK2. Skew is always capture offset minus launch offset.
@@ -1306,8 +1314,7 @@ function updateVisibility() {
   document.getElementById('ff-param-control').hidden = self;
   document.getElementById('ff-param-toggle').checked = shared;
   document.getElementById('skew-controls').hidden = self;
-  document.getElementById('skew-pos-btn').setAttribute('aria-pressed', String(skewPositive));
-  document.getElementById('skew-neg-btn').setAttribute('aria-pressed', String(!skewPositive));
+  setSkewDirection(skewPositive);
 
   document.getElementById('ff1-window').classList.toggle('hide', !shared && !capturesAt(1));
   document.getElementById('ff1-badge').style.display = shared || self ? 'none' : 'inline-block';
@@ -1344,58 +1351,40 @@ function setFfParamMode(nextMode) {
   render();
 }
 
-[
-  ['sl-T', 'T', 'val-T'],
-  ['sl-tcq', 'tcq', 'val-tcq'],
-  ['sl-tcq2', 'tcq2', 'val-tcq2'],
-  ['sl-tsu', 'tsu', 'val-tsu'],
-  ['sl-thold', 'thold', 'val-thold'],
-  ['sl-tsu2', 'tsu2', 'val-tsu2'],
-  ['sl-thold2', 'thold2', 'val-thold2'],
-  ['sl-tsu3', 'tsu3', 'val-tsu3'],
-  ['sl-thold3', 'thold3', 'val-thold3'],
-  ['sl-tlmin', 'tlmin', 'val-tlmin'],
-  ['sl-tlmax', 'tlmax', 'val-tlmax'],
-  ['sl-tlmin2', 'tlmin2', 'val-tlmin2'],
-  ['sl-tlmax2', 'tlmax2', 'val-tlmax2'],
-  ['sl-skew', 'skew', 'val-skew'],
-  ['sl-jitter', 'jitter', 'val-jitter']
-].forEach(([id, key, valId]) => {
+// Both sliders and waveform edits use the range input's own bounds and step.
+function writeParam(key, value) {
+  const slider = document.getElementById('sl-' + key);
+  slider.value = value;
+  params[key] = Number(slider.value);
+  document.getElementById('val-' + key).textContent = formatParam(key, params[key]);
+}
+
+function changeParam(key, value, positive = skewPositive) {
+  const previous = params[key];
+  writeParam(key, value);
+  const flipped = key === 'skew' && params.skew > 0 && skewPositive !== positive;
+  if (flipped) setSkewDirection(positive);
+  if (!flipped && previous === params[key]) return;
+  // Moving a logic limit through its partner pushes that limit along too.
+  if (key.startsWith('tlmin') || key.startsWith('tlmax')) {
+    const suffix = key.slice(5);
+    const min = 'tlmin' + suffix, max = 'tlmax' + suffix;
+    if (params[min] > params[max]) writeParam(key === min ? max : min, params[key]);
+  }
+  render();
+}
+
+for (const key of Object.keys(params)) {
+  const id = 'sl-' + key, valId = 'val-' + key;
   const el = document.getElementById(id);
-  if (!el) return;
-  el.value = params[key];
-  document.getElementById(valId).textContent = formatParam(key, params[key]);
+  writeParam(key, params[key]);
   // Associate each existing visible parameter name with its slider.
   const label = el.closest('.param-row').querySelector('.param-name');
   label.id = `${id}-label`;
   el.setAttribute('aria-labelledby', label.id);
   el.setAttribute('aria-describedby', valId);
-  el.addEventListener('input', () => {
-    params[key] = parseFloat(el.value);
-    if (key === 'tlmin' && params.tlmin > params.tlmax) {
-      params.tlmax = params.tlmin;
-      document.getElementById('sl-tlmax').value = params.tlmax;
-      document.getElementById('val-tlmax').textContent = `${params.tlmax.toFixed(1)} ns`;
-    }
-    if (key === 'tlmax' && params.tlmax < params.tlmin) {
-      params.tlmin = params.tlmax;
-      document.getElementById('sl-tlmin').value = params.tlmin;
-      document.getElementById('val-tlmin').textContent = `${params.tlmin.toFixed(1)} ns`;
-    }
-    if (key === 'tlmin2' && params.tlmin2 > params.tlmax2) {
-      params.tlmax2 = params.tlmin2;
-      document.getElementById('sl-tlmax2').value = params.tlmax2;
-      document.getElementById('val-tlmax2').textContent = `${params.tlmax2.toFixed(1)} ns`;
-    }
-    if (key === 'tlmax2' && params.tlmax2 < params.tlmin2) {
-      params.tlmin2 = params.tlmax2;
-      document.getElementById('sl-tlmin2').value = params.tlmin2;
-      document.getElementById('val-tlmin2').textContent = `${params.tlmin2.toFixed(1)} ns`;
-    }
-    document.getElementById(valId).textContent = formatParam(key, params[key]);
-    render();
-  });
-});
+  el.addEventListener('input', () => changeParam(key, el.value));
+}
 
 document.getElementById('theme-toggle').addEventListener('change', function () {
   document.documentElement.setAttribute('data-theme', this.checked ? 'light' : 'dark');
@@ -1414,20 +1403,21 @@ document.getElementById('adv-toggle').addEventListener('change', function () {
   render();
 });
 
-document.getElementById('skew-pos-btn').addEventListener('click', () => {
-  skewPositive = true;
-  document.getElementById('skew-pos-btn').classList.add('active');
-  document.getElementById('skew-neg-btn').classList.remove('active');
-  updateVisibility();
-  render();
-});
-document.getElementById('skew-neg-btn').addEventListener('click', () => {
-  skewPositive = false;
-  document.getElementById('skew-neg-btn').classList.add('active');
-  document.getElementById('skew-pos-btn').classList.remove('active');
-  updateVisibility();
-  render();
-});
+function setSkewDirection(positive) {
+  skewPositive = positive;
+  for (const [id, selected] of [['skew-pos-btn', positive], ['skew-neg-btn', !positive]]) {
+    const button = document.getElementById(id);
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  }
+}
+
+for (const id of ['skew-pos-btn', 'skew-neg-btn']) {
+  document.getElementById(id).addEventListener('click', () => {
+    setSkewDirection(id === 'skew-pos-btn');
+    render();
+  });
+}
 
 document.getElementById('mode-select').addEventListener('change', function () {
   setTopologyMode(this.value);
@@ -1502,13 +1492,19 @@ function drawVerticalGuide(ctx2, x, y1, y2, color) {
 function buildRows(topology) {
   const clkColor = getThemeColor('--clk-color') || '#06b6d4';
   const twoClocks = advancedMode && topologyMode !== 'self';
-  const rows = [{ kind: 'clk', label: twoClocks ? 'CLK1' : 'CLK', color: clkColor, skewOffset: 0 }];
+  const rows = [{
+    kind: 'clk', label: twoClocks ? 'CLK1' : 'CLK', color: clkColor, skewOffset: 0,
+    clockKey: twoClocks ? 'skew' : 'T', direction: twoClocks ? -1 : 1
+  }];
   if (twoClocks) {
-    rows.push({ kind: 'clk', label: 'CLK2', color: getThemeColor('--hold-color'), skewOffset: getClockOffset(2) });
+    rows.push({
+      kind: 'clk', label: 'CLK2', color: getThemeColor('--hold-color'), skewOffset: getClockOffset(2),
+      clockKey: 'skew', direction: 1
+    });
   }
 
   const sources = new Set();
-  for (const path of topology.paths) {
+  for (const [index, path] of topology.paths.entries()) {
     // Start every path at its first modeled launch, including skew and jitter.
     const qTime = path.launchBase + path.sourceTcq;
     const transitions = periodicTimes(qTime, params.T * 2.6 + path.jitter);
@@ -1516,14 +1512,15 @@ function buildRows(topology) {
     if (!sources.has(path.sourceIndex)) {
       rows.push({
         kind: 'q', label: `Q${path.sourceIndex}`, color: path.sourceColor, tcq: path.sourceTcq,
-        path, transitions, windows: qWindows
+        path, transitions, windows: qWindows, tcqKey: ffKey('tcq', path.sourceIndex)
       });
       sources.add(path.sourceIndex);
     }
     const branch = topologyMode === 'parallel' ? (path.ffIndex === 2 ? 'A' : 'B') : '';
     rows.push({
       kind: 'window', label: `D${path.ffIndex}${branch}`, color: path.color, path,
-      qWindows,
+      qWindows, minKey: index ? 'tlmin2' : 'tlmin', maxKey: index ? 'tlmax2' : 'tlmax',
+      setupKey: ffKey('tsu', path.ffIndex), holdKey: ffKey('thold', path.ffIndex),
       windows: qWindows.map(([early, late]) => [early + path.tlmin, late + path.tlmax])
     });
   }
@@ -1659,8 +1656,115 @@ timeScroll.addEventListener('keydown', event => {
 });
 waveformBody.addEventListener('scroll', syncScrollbar);
 
+// Hit boxes use the same CSS pixels as the drawing, including after zoom or pan.
+const waveTargets = [];
+const waveTip = document.getElementById('wave-tip');
+const jitterLegend = document.getElementById('leg-jitter');
+let waveDrag = null, hoverKey = null;
+
+function addWaveTarget(key, left, right, top, bottom, priority = 1, direction = 1, edge = null) {
+  if (!key) return;
+  // Setup extends left from capture, all other delays extend right.
+  if (key.startsWith('tsu')) direction = -1;
+  waveTargets.push({ key, left, right, top, bottom, priority, direction, edge });
+}
+
+function waveHit(event) {
+  if (event.currentTarget === jitterLegend) return { key: 'jitter', direction: 1 };
+  const bounds = canvas.getBoundingClientRect();
+  const x = event.clientX - bounds.left, y = event.clientY - bounds.top;
+  if (x < plotLeft + waveformBody.scrollLeft || x > bounds.width - plotRight) return null;
+  let best = null, distance = Infinity;
+  for (const hit of waveTargets) {
+    if (x < hit.left || x > hit.right || y < hit.top || y > hit.bottom) continue;
+    const gap = hit.edge == null ? 0 : Math.abs(hit.edge - x);
+    if (!best || hit.priority > best.priority || (hit.priority === best.priority && gap < distance)) {
+      best = hit;
+      distance = gap;
+    }
+  }
+  return best;
+}
+
+function showWaveTip(event, hit) {
+  const key = hit?.key;
+  if (key !== hoverKey) {
+    if (hoverKey) document.getElementById('val-' + hoverKey).classList.remove('editing');
+    if (key) document.getElementById('val-' + key).classList.add('editing');
+    hoverKey = key;
+  }
+  canvas.classList.toggle('editable', !!key);
+  waveTip.hidden = !key;
+  if (!key) return;
+  const names = { T: 'Period', skew: 'CLK2 − CLK1', jitter: 'Jitter', tcq: 't_C-Q',
+    tlmin: 't_Lmin', tlmax: 't_Lmax', tsu: 't_setup', thold: 't_hold' };
+  const base = key.replace(/\d$/, '');
+  let prefix = '';
+  if (base.startsWith('tl') && document.getElementById('logic2-card').classList.contains('show')) {
+    prefix = key.endsWith('2') ? 'B · ' : 'A · ';
+  }
+  if (['tcq','tsu','thold'].includes(base) && ffParamMode !== 'same' && topologyMode !== 'self') {
+    prefix = 'FF' + (key.slice(base.length) || '1') + ' · ';
+  }
+  const sign = key === 'skew' && params.skew ? (skewPositive ? '+' : '−') : '';
+  waveTip.textContent = prefix + names[base] + '  ' + sign + formatParam(key, params[key]);
+  waveTip.style.left = Math.max(6, Math.min(event.clientX + 12, window.innerWidth - waveTip.offsetWidth - 6)) + 'px';
+  waveTip.style.top = (event.clientY < 45 ? event.clientY + 18 : event.clientY - 40) + 'px';
+}
+
+function startWaveDrag(event) {
+  if (waveDrag || event.button !== 0 || !event.isPrimary) return;
+  const hit = waveHit(event);
+  // Preserve horizontal swiping on unused canvas space on small screens.
+  const pan = !hit && event.pointerType === 'touch' && (zoom > 1 || waveformBody.scrollWidth > waveformBody.clientWidth);
+  if (!hit && !pan) return;
+  event.preventDefault();
+  const [first, last] = timeRange();
+  const width = canvas.getBoundingClientRect().width - plotLeft - plotRight;
+  const key = hit?.key;
+  // Lock the parameter and scale until release, even if the worst path changes.
+  waveDrag = { key, pointer: event.pointerId, x: event.clientX,
+    start: pan ? panGeometry().start : key === 'skew' ? getClockOffset(2) : params[key],
+    rate: pan ? -1 / panGeometry().full : (last - first) / width * hit.direction };
+  event.currentTarget.setPointerCapture(event.pointerId);
+  showWaveTip(event, hit);
+}
+
+function moveWaveDrag(event) {
+  if (!waveDrag) {
+    if (event.pointerType !== 'touch') showWaveTip(event, waveHit(event));
+    return;
+  }
+  const { key, pointer, start, x, rate } = waveDrag;
+  if (event.pointerId !== pointer) return;
+  const value = start + (event.clientX - x) * rate;
+  if (!key) { panTo(value); return; }
+  if (key === 'skew') changeParam(key, Math.abs(value), value > 0);
+  else changeParam(key, value);
+  showWaveTip(event, waveDrag);
+}
+
+function stopWaveDrag(event) {
+  if (waveDrag && event.pointerId != null && event.pointerId !== waveDrag.pointer) return;
+  waveDrag = null;
+  showWaveTip(event, null);
+}
+
+for (const surface of [canvas, jitterLegend]) {
+  surface.addEventListener('pointerdown', startWaveDrag);
+  surface.addEventListener('pointermove', moveWaveDrag);
+  surface.addEventListener('pointerleave', event => { if (!waveDrag) showWaveTip(event, null); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    surface.addEventListener(type, stopWaveDrag);
+  }
+}
+window.addEventListener('blur', stopWaveDrag);
+window.addEventListener('scroll', event => { if (!waveDrag) showWaveTip(event, null); }, true);
+
 canvas.addEventListener('wheel', event => {
   if (event.ctrlKey || event.metaKey || event.altKey || !event.cancelable) return;
+  if (waveDrag) { event.preventDefault(); return; }
+  showWaveTip(event, null);
   const bounds = canvas.getBoundingClientRect();
   const plotWidth = bounds.width - plotLeft - plotRight;
   const anchor = (event.clientX - bounds.left - plotLeft) / plotWidth;
@@ -1776,12 +1880,13 @@ function highlightTrace(rows, trace, { ox, endX, pxt, xc, annotate, bracket, bg 
     ctx.fill();
     ctx.stroke();
   }
-  function measure(color, a, b, y, label, below = false) {
+  function measure(color, a, b, y, label, below = false, key) {
     if (Math.abs(b - a) > TIMING_EPSILON) {
-      bracket(color, Math.min(a, b), Math.max(a, b), y, label, below);
+      bracket(color, Math.min(a, b), Math.max(a, b), y, label, below, false, key);
     } else if (inside(a)) {
       marker(a, y, color, 4);
-      annotate(label, color, pxt(a), y + (below ? 20 : -9));
+      addWaveTarget(key, pxt(a) - 7, pxt(a) + 7, y - 7, y + 7);
+      annotate(label, color, pxt(a), y + (below ? 20 : -9), false, key);
     }
   }
   // Break long guides at the centers of intervening buses to keep data readable.
@@ -1796,6 +1901,9 @@ function highlightTrace(rows, trace, { ox, endX, pxt, xc, annotate, bracket, bg 
   }
   function edge(row, t, color) {
     if (!inside(t)) return;
+    // A highlighted launch or capture edge still belongs to its clock,
+    // even when drawn directly over a dashed jitter boundary.
+    addWaveTarget(row.clockKey, pxt(t) - 7, pxt(t) + 7, row.y, bottom(row), 3, row.direction);
     ctx.fillStyle = color;
     ctx.fillRect(pxt(t) - 1.5, row.y, 3, row.h);
     marker(t, mid(row), color, 7);
@@ -1823,7 +1931,7 @@ function highlightTrace(rows, trace, { ox, endX, pxt, xc, annotate, bracket, bg 
     measure(getThemeColor('--hold-color'), nominal - skew, nominal, bottom(clocks.at(-1)) + 26,
       'Skew ' + (skew > 0 ? '+' : '') + ns(skew), true);
   }
-  if (path.jitter) annotate('Jitter ±' + ns(path.jitter), getThemeColor('--hold-color'), xc(launch), 20);
+  if (path.jitter) annotate('Jitter ±' + ns(path.jitter), getThemeColor('--hold-color'), xc(launch), 20, false, 'jitter');
 
   guide(launch, bottom(source), tcqY, source.color);
   guide(capture, bottom(dest), windowBottom, dest.color);
@@ -1840,13 +1948,21 @@ function highlightTrace(rows, trace, { ox, endX, pxt, xc, annotate, bracket, bg 
   marker(q, mid(qRow), qRow.color, 6);
   marker(arrival, mid(dRow), dRow.color, 6);
   marker(limit, windowTop, windowColor, 7);
-  measure(qRow.color, launch, q, tcqY, 't_C-Q ' + ns(path.sourceTcq));
-  measure(dRow.color, q, arrival, logicY, (setup ? 't_Lmax ' : 't_Lmin ') + ns(trace.logic), true);
+  const windowKey = setup ? dRow.setupKey : dRow.holdKey;
+  const logicKey = setup ? dRow.maxKey : dRow.minKey;
+  const [wordStart, wordEnd] = dataSpan(dRow, arrival, !setup);
+  addWaveTarget(logicKey, wordStart, wordEnd, mid(dRow) - dRow.h * .35, mid(dRow) + dRow.h * .35, 2);
+  addWaveTarget(windowKey, pxt(Math.min(limit, capture)), pxt(Math.max(limit, capture)), windowTop, windowBottom, 3);
+  addWaveTarget(windowKey, pxt(limit) - 8, pxt(limit) + 8, windowTop - 7, windowBottom, 3);
+  addWaveTarget(logicKey, pxt(arrival) - 9, pxt(arrival) + 9, mid(dRow) - 10, mid(dRow) + 10, 5);
+  measure(qRow.color, launch, q, tcqY, 't_C-Q ' + ns(path.sourceTcq), false, qRow.tcqKey);
+  measure(dRow.color, q, arrival, logicY, (setup ? 't_Lmax ' : 't_Lmin ') + ns(trace.logic), true, logicKey);
   measure(slackColor, arrival, limit, slackY, 'Slack ' + (slack > 0 ? '+' : '') + ns(slack));
-  measure(windowColor, limit, capture, windowY, 't_' + trace.kind + ' ' + ns(trace.windowSize));
+  measure(windowColor, limit, capture, windowY, 't_' + trace.kind + ' ' + ns(trace.windowSize), false, windowKey);
 }
 
 function drawWaveform({ rowDefs, height: H }, W) {
+  waveTargets.length = 0;
   const bg = getCanvasBg();
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
@@ -1868,7 +1984,7 @@ function drawWaveform({ rowDefs, height: H }, W) {
   const annotations = [];
   const laneEnds = new Map();
   const annotationFont = '600 15px "JetBrains Mono", monospace';
-  function annotate(label, color, center, baseline, clipped = false) {
+  function annotate(label, color, center, baseline, clipped = false, key) {
     ctx.font = annotationFont;
     const half = ctx.measureText(label).width / 2;
     const x = Math.max(ox + half, Math.min(center, endX - half));
@@ -1878,24 +1994,26 @@ function drawWaveform({ rowDefs, height: H }, W) {
       if (!previous.clipped || clipped) return;
       annotations.pop();
     }
-    annotations.push({ label, x, baseline, half, color, clipped });
+    annotations.push({ label, x, baseline, half, color, clipped, key });
   }
   function paintAnnotations() {
     ctx.font = annotationFont;
     ctx.textAlign = 'center';
-    for (const { label, color, x, baseline, half } of annotations) {
+    for (const { label, color, x, baseline, half, key } of annotations) {
+      addWaveTarget(key, x - half - 3, x + half + 3, baseline - 15, baseline + 5, 6);
       ctx.fillStyle = bg;
       ctx.fillRect(x - half - 2, baseline - 14, half * 2 + 4, 18);
       ctx.fillStyle = color;
       ctx.fillText(label, x, baseline);
     }
   }
-  function bracket(color, t1, t2, y, label, below = false, dashed = false) {
+  function bracket(color, t1, t2, y, label, below = false, dashed = false, key) {
     const x1 = xc(t1), x2 = xc(t2);
     if (x2 <= x1 + 0.01) return;
     // When a duration exceeds a period, avoid drawing several brackets on top of one another.
     if (x1 < (laneEnds.get(y) ?? -Infinity) - 0.01) return;
     laneEnds.set(y, x2);
+    addWaveTarget(key, x1 - 5, x2 + 5, y - 6, y + 6, 3);
     ctx.strokeStyle = color;
     ctx.lineWidth = 1.3;
     ctx.setLineDash(dashed ? [3, 2] : []);
@@ -1909,7 +2027,7 @@ function drawWaveform({ rowDefs, height: H }, W) {
     }
     ctx.stroke();
     ctx.setLineDash([]);
-    annotate(label, color, (x1 + x2) / 2, y + (below ? 20 : -9), t1 < tStart || t2 > tEnd);
+    annotate(label, color, (x1 + x2) / 2, y + (below ? 20 : -9), t1 < tStart || t2 > tEnd, key);
   }
 
   ctx.strokeStyle = gridColor;
@@ -1938,6 +2056,7 @@ function drawWaveform({ rowDefs, height: H }, W) {
     }
   }
   ctx.fillText('Time (ns)', (ox + endX) / 2, H - 7);
+  addWaveTarget('T', ox, endX, H - botH, H);
 
   rowDefs.forEach(row => {
     ctx.fillStyle = row.color;
@@ -1988,6 +2107,10 @@ function drawWaveform({ rowDefs, height: H }, W) {
       for (const t of periodicTimes(first, tEnd + params.jitter, halfPeriod)) {
         const left = pxt(t - params.jitter), right = pxt(t + params.jitter);
         ctx.rect(left, y - 3, Math.max(right - left, 1), h + 6);
+        // Keep the horizontal clock strokes and nominal edges available for skew.
+        const grip = Math.min(5, (right - left) / 4);
+        addWaveTarget('jitter', left - grip, left + grip, y + 6, y + h - 6, 2, -1, left);
+        addWaveTarget('jitter', right - grip, right + grip, y + 6, y + h - 6, 2, 1, right);
         boundaries.add(left);
         boundaries.add(right);
       }
@@ -1997,16 +2120,21 @@ function drawWaveform({ rowDefs, height: H }, W) {
         drawVerticalGuide(ctx, x, y - 3, y + h + 3, 'rgba(245,158,11,0.65)');
       }
     }
-    if (!activeTrace) annotate(`Jitter ±${params.jitter.toFixed(2)} ns`, holdColor, pxt(0), clkSpanTop - 10);
+    if (!activeTrace) annotate(`Jitter ±${params.jitter.toFixed(2)} ns`, holdColor, pxt(0), clkSpanTop - 10, false, 'jitter');
   }
   clkRowDefs.forEach(clkRow => {
     const clkPts = getClockPoints(clkRow.skewOffset, tStart, tEnd);
+    const { clockKey: key, direction } = clkRow;
+    addWaveTarget(key, ox, endX, clkRow.y - 5, clkRow.y + clkRow.h + 5, 1, direction);
     ctx.strokeStyle = clkRow.color;
     ctx.lineWidth = 2;
     ctx.beginPath();
     clkPts.forEach(([t, v], i) => {
       const x = pxt(t);
       const y = clkRow.y + (1 - v) * clkRow.h;
+      if (i && v !== clkPts[i - 1][1]) {
+        addWaveTarget(key, x - 4, x + 4, clkRow.y, clkRow.y + clkRow.h, 3, direction);
+      }
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     });
     ctx.stroke();
@@ -2025,6 +2153,25 @@ function drawWaveform({ rowDefs, height: H }, W) {
   rowDefs.filter(r => r.kind !== 'clk').forEach(row => {
     const midY = row.y + row.h / 2;
     const halfH = row.h * 0.35;
+
+    // Any Q word changes the launching FF. On D, use the nearer delay
+    // boundary. A crossing wins over a capture window crossing the same bus.
+    const top = midY - halfH - 3, bottom = midY + halfH + 3;
+    if (row.kind === 'q') {
+      addWaveTarget(row.tcqKey, ox, endX, top, bottom);
+    } else {
+      for (const [early, late] of row.windows) {
+        const min = pxt(early), max = pxt(late);
+        addWaveTarget(row.minKey, ox, min === max ? min : endX, top, bottom, 1, 1, min);
+        addWaveTarget(row.maxKey, min === max ? min : ox, endX, top, bottom, 1, 1, max);
+        addWaveTarget(row.minKey, min - 8, Math.min(min + 8, (min + max) / 2), top, bottom, 4, 1, min);
+        addWaveTarget(row.maxKey, Math.max(max - 8, (min + max) / 2), max + 8, top, bottom, 4, 1, max);
+        if (!activeTrace && max > min + 1) {
+          addWaveTarget(row.minKey, min - 4, min + 4, row.y - 12, row.y + row.h + 12, 2, 1, min);
+          addWaveTarget(row.maxKey, max - 4, max + 4, row.y - 12, row.y + row.h + 12, 2, 1, max);
+        }
+      }
+    }
 
     // Both Q and D can have overlapping transition intervals. Only the
     // gap between unions is stable, and its label follows the last launch.
@@ -2060,8 +2207,8 @@ function drawWaveform({ rowDefs, height: H }, W) {
       drawBus();
       const y = row.y + row.h + 24;
       for (const [early, late] of row.windows) {
-        bracket(row.color, early - row.tcq, early, y, row.path.jitter ? 't_C-Q @ −J' : 't_C-Q');
-        if (row.path.jitter) bracket(row.color, late - row.tcq, late, y + 30, 't_C-Q @ +J');
+        bracket(row.color, early - row.tcq, early, y, row.path.jitter ? 't_C-Q @ −J' : 't_C-Q', false, false, row.tcqKey);
+        if (row.path.jitter) bracket(row.color, late - row.tcq, late, y + 30, 't_C-Q @ +J', false, false, row.tcqKey);
       }
       return;
     }
@@ -2110,10 +2257,12 @@ function drawWaveform({ rowDefs, height: H }, W) {
       ctx.fill();
       for (const [start, end] of intervals) {
         const boundary = setup ? start : end;
+        const key = setup ? row.setupKey : row.holdKey;
+        addWaveTarget(key, pxt(start) - 4, pxt(end) + 4, windowTop, windowTop + windowHeight, 2, 1, pxt(boundary));
         if (boundary >= tStart && boundary <= tEnd) {
           drawVerticalGuide(ctx, pxt(boundary), windowTop, windowTop + windowHeight, line);
         }
-        bracket(color, start, end, y, label + (shift < 0 ? ' @ −J' : shift > 0 ? ' @ +J' : ''));
+        bracket(color, start, end, y, label + (shift < 0 ? ' @ −J' : shift > 0 ? ' @ +J' : ''), false, false, key);
       }
     }
     captureWindows(false, path.thold, path.holdCaptureShift, holdFill, holdLine, holdColor, windowTop - 40, 't_hold');
@@ -2126,8 +2275,8 @@ function drawWaveform({ rowDefs, height: H }, W) {
           drawVerticalGuide(ctx, pxt(q), windowTop - 4, logicY + 32, 'rgba(120,140,170,0.65)');
         }
       }
-      bracket(timeAxisColor, earlyQ, earliest, logicY, 't_Lmin', true, true);
-      bracket(row.color, lateQ, latest, logicY + 32, 't_Lmax', true);
+      bracket(timeAxisColor, earlyQ, earliest, logicY, 't_Lmin', true, true, row.minKey);
+      bracket(row.color, lateQ, latest, logicY + 32, 't_Lmax', true, false, row.maxKey);
     });
     drawBus();
 
@@ -2137,6 +2286,7 @@ function drawWaveform({ rowDefs, height: H }, W) {
         const t = window[endpoint];
         if (t < tStart || t > tEnd) return;
         const x = pxt(t);
+        addWaveTarget(endpoint ? row.maxKey : row.minKey, x - 7, x + 7, y - 7, y + 7, 4);
         ctx.strokeStyle = color;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -2255,7 +2405,9 @@ function updateTraceInfo(trace) {
   const math = document.getElementById('trace-math');
   document.getElementById('trace-details').hidden = !trace;
   clock.hidden = !trace || !advancedMode;
-  const help = 'Wheel to zoom, Shift and wheel to pan.';
+  const help = 'Drag waveform segments or timing labels to adjust their sliders. Drag the time axis for period.'
+    + (advancedMode && topologyMode !== 'self' ? ' Drag clocks for relative skew.' : '')
+    + ' Wheel to zoom, Shift and wheel to pan.';
   if (!trace) {
     canvas.setAttribute('aria-label', 'Timing waveform. ' + help);
     return;
