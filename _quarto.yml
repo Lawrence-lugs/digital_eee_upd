@@ -127,9 +127,9 @@ website:
           - href: FSM_simulatEEE.html
             text: Finite State Machine Simulator
           - href: ASM_simulatEEE.html
-            text: ASM_simulatEEE
+            text: Algorithmic State Machine Simulator
           - href: timing_simulatEEE.html
-            text: Timing Simulator
+            text: Timing Diagram Simulator
           - text: Computer Architecture
           - href: c-riscv-explorer.html
             text: C to RISC-V Explorer

@@ -559,7 +559,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Timing Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Timing Diagram Simulator</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Need to confirm what you know about sequential circuits and timing constraints? Visualize and simulate the definitions of sequential timing here.</p>
           </div>
         </a>
