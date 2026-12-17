@@ -14,7 +14,7 @@ Even then, I imagined a broader collection that students could return to as they
 
 The collection began to take shape when Lawrence created [Vercises](https://digital.eee.upd.edu.ph/exercises) to hold the crash course’s companion exercises. He also coined the name, short for "Verilog Exercises." We then expanded the idea into the [Verilog IDE](https://digital.eee.upd.edu.ph/verilog), where students could write and simulate any Verilog code. We decided to bring both tools and the crash course together on one website, choosing the domain name **digital.eee.upd.edu.ph** on September 16, 2025. Lawrence designed and implemented the hosting infrastructure in late 2025, giving the growing collection a shared home.
 
-Interactive simulators became the next step. I had grown frustrated with relying on slide animations and doodles to explain fundamental concepts that students could understand more easily by seeing them in action. I find it quite disappointing that there are no available online tools that visualized them quite as I wanted to teach them. In early 2026, Isaac’s work on [FSM_simulatEEE](https://digital.eee.upd.edu.ph/FSM_simulatEEE.html) and [ASM_simulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html) for the digital design fundamentals course showed me a way forward. Seeing how much he could do in a single, self-contained HTML file inspired me to build similarly engaging simulators for the other courses I teach and share them here.
+Interactive simulators became the next step. I had grown frustrated with relying on slide animations and doodles to explain fundamental concepts that students could understand more easily by seeing them in action. I find it quite disappointing that there are no available online tools that visualized them quite as I wanted to teach them. In early 2026, Isaac’s work on the [Finite State Machine Simulator](https://digital.eee.upd.edu.ph/FSM_simulatEEE.html) and [Algorithmic State Machine Simulator](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html) for the digital design fundamentals course showed me a way forward. Seeing how much he could do in a single, self-contained HTML file inspired me to build similarly engaging simulators for the other courses I teach and share them here.
 
 Looking ahead, I hope students will use these resources to design systems of their own, pursue new research questions, and bring what they learn into their classrooms and communities. It would mean a great deal to me to see today’s learners become the designers, researchers, and teachers who help the next generation get started.
 
@@ -72,7 +72,7 @@ Allen is our local expert in making FPGA exercises work in practice. He develope
 
 **Jose Francois Abedejos**
 
-Francois pioneered the [KMAP game](https://digital.eee.upd.edu.ph/kmapgameee), our very first simulator, which he prototyped and developed in early 2025. He continues to help with course management and website maintenance.
+Francois pioneered the [K-map Skill Trainer](https://digital.eee.upd.edu.ph/kmapgameee), our very first simulator, which he prototyped and developed in early 2025. He continues to help with course management and website maintenance.
 
 <!--
 ![Jose Francois Abedejos](images/team/jose-francois-abedejos.jpg){width=180px}
@@ -92,7 +92,7 @@ Aries designed the main laboratory exercises for the Hardware for AI graduate cl
 
 **Isaac Sy**
 
-Isaac developed [FSM_simulatEEE](https://digital.eee.upd.edu.ph/FSM_simulatEEE.html), [ASM_simulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and [timing_simulatEEE](https://digital.eee.upd.edu.ph/timing_simulatEEE.html). His designs inspired me to keep developing simulators that teach fundamental digital design concepts visually.
+Isaac developed the [Finite State Machine Simulator](https://digital.eee.upd.edu.ph/FSM_simulatEEE.html), [Algorithmic State Machine Simulator](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and [Timing Diagram Simulator](https://digital.eee.upd.edu.ph/timing_simulatEEE.html). His designs inspired me to keep developing simulators that teach fundamental digital design concepts visually.
 
 <!--
 ![Isaac Sy](images/team/isaac-sy.jpg){width=180px}
@@ -100,8 +100,14 @@ Isaac developed [FSM_simulatEEE](https://digital.eee.upd.edu.ph/FSM_simulatEEE.h
 
 **Shaira Mae Rodriguez**
 
-Shaira contributed to the KMAP game. Beyond this website, she led the development of fully automated checking in [UVLe](https://uvle.upd.edu.ph/my/) for digital design laboratory exercises using Logisim and Venus.
+Shaira contributed to the K-map Skill Trainer. Beyond this website, she led the development of fully automated checking in [UVLe](https://uvle.upd.edu.ph/my/) for digital design laboratory exercises using Logisim and Venus.
 
 <!--
 ![Shaira Mae Rodriguez](images/team/shaira-mae-rodriguez.jpg){width=180px}
 -->
+
+## Contribute to digital.eee
+
+Have an example that helped you understand a difficult concept, or an exercise your students enjoyed? We welcome new lessons, worked examples, and improvements to existing pages. Our guide shows you how to preview your changes and submit them for review.
+
+[Contribute a page](../contributing.qmd){.btn .btn-primary}

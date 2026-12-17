@@ -211,8 +211,6 @@ website:
         menu:
           - href: pages/editorial/friction-matters.qmd
             text: Friction Matters
-      - href: contributing.qmd
-        text: Contribute
       - href: pages/about.qmd
         text: About
 
