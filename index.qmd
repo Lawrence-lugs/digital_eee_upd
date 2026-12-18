@@ -63,7 +63,7 @@ include-in-header:
          style="background: #6B0D1A; color: white;">
         Verilog Crash Course
       </a>
-      <a href="kmapgameee"
+      <a href="kmapgameee/"
          class="inline-block font-semibold px-6 py-3 rounded-lg transition-colors border bg-white"
          style="border-color: #6B0D1A; color: #6B0D1A;">
         Try the KMap Game
@@ -513,7 +513,7 @@ include-in-header:
           </div>
         </a>
 
-        <a href="kmapgameee" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
+        <a href="kmapgameee/" class="simulator-card block bg-white rounded-xl border border-gray-200 overflow-hidden
                   hover:shadow-md hover:border-red-300 transition-all group">
           <div class="simulator-preview">
             <img src="static_apps/snapshots/kmapgameee.jpg" alt="" width="1280" height="720"

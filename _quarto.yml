@@ -122,7 +122,7 @@ website:
             text: Floating Point Explorer
           - href: EEEvolution.html
             text: Digital Logic Simulator
-          - href: kmapgameee
+          - href: kmapgameee/
             text: K-map Skill Trainer
           - href: FSM_simulatEEE.html
             text: Finite State Machine Simulator
