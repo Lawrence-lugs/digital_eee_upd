@@ -72,7 +72,7 @@ Allen is our local expert in making FPGA exercises work in practice. He develope
 
 **Jose Francois Abedejos**
 
-Francois pioneered the [K-map Skill Trainer](https://digital.eee.upd.edu.ph/kmapgameee), our very first simulator, which he prototyped and developed in early 2025. He continues to help with course management and website maintenance.
+Francois pioneered the [K-map Skill Trainer](https://digital.eee.upd.edu.ph/kmapgameee/), our very first simulator, which he prototyped and developed in early 2025. He continues to help with course management and website maintenance.
 
 <!--
 ![Jose Francois Abedejos](images/team/jose-francois-abedejos.jpg){width=180px}

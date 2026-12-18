@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SITE = Path(os.environ.get("QUARTO_PROJECT_OUTPUT_DIR", "_site"))
 # These public routes are served separately from Quarto on the same domain.
-EXTRA_ROUTES = ("kmapgameee", "exercises", "dailydie/")
+EXTRA_ROUTES = ("kmapgameee/", "exercises", "dailydie/")
 
 
 class RobotsMeta(HTMLParser):
