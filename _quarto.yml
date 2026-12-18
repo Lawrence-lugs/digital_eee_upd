@@ -102,15 +102,15 @@ website:
         menu:
           - text: Crash Course Digital Design
           - href: number_systems_simulator.html
-            text: Number Systems Simulator
+            text: Number Systems Skill Trainer
           - href: boolean_algebra_simulator.html
-            text: Boolean Algebra Simulator
+            text: Boolean Algebra Skill Trainer
           - href: binary_arithmetic_simulator.html
-            text: Binary Arithmetic Simulator
+            text: Binary Arithmetic Skill Trainer
           - href: mux_decoder_simulator.html
-            text: Multiplexers and Decoders Simulator
+            text: Multiplexers and Decoders Skill Trainer
           - href: flipflops_registers_simulator.html
-            text: Flip-Flops and Registers Simulator
+            text: Flip-Flops and Registers Skill Trainer
           - href: adel_datapath_explorer.html
             text: ADEL Processor Datapath Explorer
           - href: adel-simulator.html

@@ -393,7 +393,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Number Systems Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Number Systems Skill Trainer</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Practice conversions between binary, decimal, hexadecimal, and other bases with interactive exercises.</p>
           </div>
         </a>
@@ -405,7 +405,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Boolean Algebra Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Boolean Algebra Skill Trainer</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Simplify Boolean expressions and convert between expressions and truth tables with immediate feedback.</p>
           </div>
         </a>
@@ -417,7 +417,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Binary Arithmetic Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Binary Arithmetic Skill Trainer</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Practice fixed-width binary addition and two's-complement subtraction.</p>
           </div>
         </a>
@@ -429,7 +429,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Multiplexers and Decoders Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Multiplexers and Decoders Skill Trainer</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Trace multiplexers and decoders into truth tables, then build circuits from their truth tables.</p>
           </div>
         </a>
@@ -441,7 +441,7 @@ include-in-header:
                  loading="lazy" decoding="async">
           </div>
           <div class="p-6">
-            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Flip-Flops and Registers Simulator</h4>
+            <h4 class="font-bold text-gray-900 mb-2 group-hover:text-red-800 transition-colors">Flip-Flops and Registers Skill Trainer</h4>
             <p class="text-sm text-gray-500 leading-relaxed">Trace D flip-flop and register waveforms, evaluate logic at clock edges, and practice simultaneous state updates.</p>
           </div>
         </a>
