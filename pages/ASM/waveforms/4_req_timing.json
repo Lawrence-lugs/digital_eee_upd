@@ -1,0 +1,12 @@
+{
+  "signal": [
+    {"name": "clk", "wave": "p........", "period": 2},
+    {"name": "State", "wave": "3...4.........3.4.", "data": "IDLE RUN IDLE RUN"},
+    {"name": "start", "wave": "0..1.0.........1.0"},
+    {"name": "request", "wave": "0......1...0.1.0.."},
+    {"name": "stop", "wave": "0............1.0.."},
+    {"name": "count", "wave": "=.......=.=.....=.", "data": "0 1 2 0"},
+    {"name": "ready", "wave": "1...0.........1.0."},
+    {"name": "accepted", "wave": "0......1...0......"}
+  ]
+}

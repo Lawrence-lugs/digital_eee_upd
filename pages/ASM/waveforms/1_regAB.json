@@ -1,0 +1,9 @@
+{
+  "config": {"skin": "narrow", "hscale": 2},
+  "signal": [
+    {"name": "clk", "wave": "p.", "period": 2},
+    {"name": "State", "wave": "3...", "data": "UPDATE"},
+    {"name": "B", "wave": "=.=.", "data": "4 3"},
+    {"name": "A", "wave": "=.=.", "data": "3 12"}
+  ]
+}

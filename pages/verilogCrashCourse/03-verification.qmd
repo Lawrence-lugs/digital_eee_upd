@@ -3,7 +3,7 @@ title: "Module 101: Testbench Basics and Verification"
 format:
   html:
     css: vcc-v2.css
-    include-in-header: ../ASM/asm-frames.html
+    include-in-header: ../ASM/files/embeds/asm-frames.html
 ---
 
 So far, we’ve been writing synthesizable Verilog — the kind that represents hardware. But before we ever put a design on an FPGA or chip, we **must test it in simulation**. That’s where **testbenches** come in.

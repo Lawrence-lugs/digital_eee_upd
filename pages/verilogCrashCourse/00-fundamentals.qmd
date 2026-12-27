@@ -3,7 +3,7 @@ title: "Module 000: Basic Structure and Syntax"
 format:
   html:
     css: vcc-v2.css
-    include-in-header: ../ASM/asm-frames.html
+    include-in-header: ../ASM/files/embeds/asm-frames.html
 ---
 
 In this first module, we’ll set the foundation for writing Verilog code. Just like every program in a traditional language begins with a certain structure (e.g., `main()` in C), every Verilog design starts

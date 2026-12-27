@@ -98,6 +98,7 @@
 
   designs.hamming = {
     title: 'hamming_weight',
+    bitOutputs: ['busy', 'done'],
     inputs: {data_in: 45, start: 1, rst: 0},
     widths: {data_in: 16, start: 1, rst: 1},
     height: 538,
@@ -218,6 +219,7 @@
 
   designs.stats = {
     title: 'stats8_structured',
+    bitOutputs: ['busy', 'done'],
     inputs: {sample_in: 5, sample_valid: 1, start: 1, rst: 0},
     widths: {sample_in: 8, sample_valid: 1, start: 1, rst: 1},
     height: 538,

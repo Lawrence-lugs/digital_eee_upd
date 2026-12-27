@@ -110,7 +110,7 @@ if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     template = Path(build_embed.find_template(None)).read_text(encoding="utf-8")
     for slug, title, design in (*chapter_three(), *chapter_four()):
-        page = build_embed.build(design, template, title + " · ASM SimulatEEE")
+        page = build_embed.build(design, template, title + " · Algorithmic State Machine Simulator")
         dest = OUT / (slug + ".html")
         dest.write_text(page, encoding="utf-8", newline="\n")
         print(dest.name)

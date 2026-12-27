@@ -3,7 +3,7 @@ title: "Module 011: Writing Sequential Logic"
 format:
   html:
     css: vcc-v2.css
-    include-in-header: ../ASM/asm-frames.html
+    include-in-header: ../ASM/files/embeds/asm-frames.html
 ---
 
 The previous module already covered how we can implement *complex* combinational logic. Now, move from **combinational logic** (no memory, outputs depend only on inputs) into **sequential logic** (where outputs depend on both current inputs and stored past values). This is where we introduce **flip-flops**, **registers**, and the all-important **clock**. We will use a similar-looking construct from the previous module: the **`always @(posedge clk)` block**.

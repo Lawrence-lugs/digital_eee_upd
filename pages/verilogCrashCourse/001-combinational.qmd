@@ -3,7 +3,7 @@ title: "Module 001: Writing Combinational Logic"
 format:
   html:
     css: vcc-v2.css
-    include-in-header: ../ASM/asm-frames.html
+    include-in-header: ../ASM/files/embeds/asm-frames.html
 ---
 
 In programming, you often write a sequence of instructions that run in order. In hardware, however, **combinational logic evaluates everything at the same time**. Verilog models this with the `assign` keyword and logical/arithmetic operators.

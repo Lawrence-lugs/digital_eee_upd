@@ -95,6 +95,7 @@
 
   designs.testbench = {
     title:'Multiplier testbench', height:495,
+    bitOutputs:['done'],
     inputs:{reset:0,start:1,a:3,b:5}, widths:{reset:1,start:1,a:4,b:4},
     initial, next, values:q=>q, draw,
     hint:'Pulse start for one rising edge. Hold a and b steady until done goes high.'

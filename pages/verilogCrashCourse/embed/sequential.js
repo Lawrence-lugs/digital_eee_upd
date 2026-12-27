@@ -37,6 +37,7 @@
       inputs:enabled?{d:1,enable:1}:{d:1},
       widths:enabled?{d:1,enable:1}:{d:1}, height:enabled?324:264,
       initial:() => ({q:'X'}),
+      bitOutputs:['q'],
       next:(q,i) => ({q:data(q,i)}),
       values:q => ({q:q.q}),
       hint:enabled?'Capture d once. Lower enable and change d. The mux now sends Q back to D.':

@@ -4,7 +4,7 @@ format:
   html:
     toc: true
     toc-depth: 3
-    include-in-header: asm-frames.html
+    include-in-header: files/embeds/asm-frames.html
 ---
 An ASM with explicit timing tells us which values need storage and which logic supplies their next values. Several circuits can implement the same behavior. A synthesis tool can share resources, simplify logic, choose state encodings, and combine multiplexers.
 
@@ -23,6 +23,8 @@ An ASM with explicit timing tells us which values need storage and which logic s
 The next three examples show the same mapping process from different directions. The factorial machine emphasizes register timing and the danger of a one-cycle error. The request counter adds live combinational outputs. The repeated-addition multiplier then combines registered and combinational assignments across state and conditional boxes, making the role of variable declarations explicit.
 
 Each example includes two independent simulators. Set the same inputs in the ASM and the circuit, then select **Step** in each to compare their values one rising edge at a time. Use the blue controls to change the circuit inputs. Toggle **CLK** to drive the clock manually. Only the transition from 0 to 1 loads the flip-flops. Both simulators show settled values after some logic propagation delay without modeling its duration.
+
+The **Live trace** below each circuit records clock transitions and input changes. The dashed lines mark rising edges. Change an input between edges and compare the response of the combinational outputs with the next register update. Select **Back** to undo the last rising edge.
 
 In the first three circuits, the current state and decision signals form the address of a read-only memory (ROM). The selected row supplies the control signals and the next state. Select **ROM table** to inspect that row. Select a datapath register to trace one bit through its gates and D flip-flop. Matching labels mark connected wires. On a small screen, scroll across the drawing or select **Fit**.
 
@@ -50,10 +52,10 @@ Try a positive `N` from 1 through 5 for an exact result. Larger factorials overf
 ::: {#fig-asm-factorial .asm-demo}
 
 ```{=html}
-<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Algorithmic State Machine Simulator</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart large" data-src="files/embeds/factorial.html" title="Factorial in ASM SimulatEEE"></iframe>
+<iframe class="asm-frame chart large" data-src="files/embeds/factorial.html" title="Factorial in the Algorithmic State Machine Simulator"></iframe>
 </div>
 ```
 
@@ -61,9 +63,9 @@ With `N = 5`, step until `B = 1`. Predict the next state and the product before 
 
 :::
 
-::: {.callout-tip title="Edit a copy in ASM SimulatEEE"}
+::: {.callout-tip title="Edit a copy in the Algorithmic State Machine Simulator"}
 
-[Download the factorial ASM JSON](files/factorial.json){download="factorial.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset and step through the machine to watch the product and countdown registers update at each clock edge.
+[Download the factorial ASM JSON](files/factorial.json){download="factorial.json"}, open the [Algorithmic State Machine Simulator](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset and step through the machine to watch the product and countdown registers update at each clock edge.
 
 :::
 
@@ -84,7 +86,7 @@ For `N = 5`, the machine can be read cycle by cycle:
 
 The machine stops when the *visible* value of `B` is 1. The loop still performs the multiply-by-1 and decrement-to-0 operations on the exit edge, but multiplying by 1 preserves the correct factorial result.
 
-![Timing diagram for the factorial ASM.](images/4_fact_timing.png){#fig-asm-factorial-timing  width=100%}
+![Timing diagram for the factorial ASM.](images/4_fact_timing.svg){#fig-asm-factorial-timing  width=100%}
 
 ::: {.callout-warning title="Why B = 0 is one cycle too late"}
 
@@ -122,7 +124,7 @@ The controller selects the mux inputs and the next state. The table shows the re
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=factorial" title="Factorial circuit"></iframe>
+<iframe class="asm-frame hardware waveform" data-src="files/embeds/circuit.html?example=factorial" title="Factorial circuit"></iframe>
 </div>
 ```
 
@@ -154,10 +156,10 @@ Reset establishes `state = IDLE` and `count = 0`. Starting a run is a separate o
 ::: {#fig-asm-request .asm-demo}
 
 ```{=html}
-<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Algorithmic State Machine Simulator</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart large" data-src="files/embeds/request.html" title="Request counter in ASM SimulatEEE"></iframe>
+<iframe class="asm-frame chart large" data-src="files/embeds/request.html" title="Request counter in the Algorithmic State Machine Simulator"></iframe>
 </div>
 ```
 
@@ -165,9 +167,9 @@ Set `start = 1` and step into `RUN`. Set `start = 0`, change `request` to 1, and
 
 :::
 
-::: {.callout-tip title="Edit a copy in ASM SimulatEEE"}
+::: {.callout-tip title="Edit a copy in the Algorithmic State Machine Simulator"}
 
-[Download the request-counter ASM JSON](files/request.json){download="request.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset the machine, then try changing `request` between clock steps to compare the live `accepted` output with the registered count.
+[Download the request-counter ASM JSON](files/request.json){download="request.json"}, open the [Algorithmic State Machine Simulator](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset the machine, then try changing `request` between clock steps to compare the live `accepted` output with the registered count.
 
 :::
 
@@ -187,7 +189,7 @@ Starting from the reset condition, the machine can be read cycle by cycle. Each 
 
 The machine counts **clock edges with an active request**. Holding `request` high across two eligible edges increments `count` twice. When `stop` and `request` are both high, the stop branch takes priority. The machine holds `count` and drives `accepted` low.
 
-![Timing diagram for the request counter ASM.](images/4_req_timing.png){#fig-asm-request-timing  width=100%}
+![Timing diagram for the request counter ASM.](images/4_req_timing.svg){#fig-asm-request-timing  width=100%}
 
 ::: {.callout-warning title="When does an accepted request increment the count?"}
 
@@ -227,7 +229,7 @@ Reading across a row shows what happens together: the outputs describe the curre
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=request" title="Request counter circuit"></iframe>
+<iframe class="asm-frame hardware waveform eight-rows" data-src="files/embeds/circuit.html?example=request" title="Request counter circuit"></iframe>
 </div>
 ```
 
@@ -261,14 +263,14 @@ Reset establishes `state = INIT`, `a = 0`, and `b = 0`. Algorithmic initializati
 ::: {#fig-asm-multiplier .asm-demo}
 
 ```{=html}
-<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Algorithmic State Machine Simulator</span>
   <label>Product width <select class="asm-source">
     <option value="files/embeds/multiplier.html">16 bits</option>
     <option value="files/embeds/multiplier-eight.html">8 bits</option>
   </select></label>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart large" data-src="files/embeds/multiplier.html" title="Repeated-addition multiplier in ASM SimulatEEE"></iframe>
+<iframe class="asm-frame chart large" data-src="files/embeds/multiplier.html" title="Repeated-addition multiplier in the Algorithmic State Machine Simulator"></iframe>
 </div>
 ```
 
@@ -276,9 +278,9 @@ Keep `x = 4` and `n = 3` for the trace below. The 16-bit setting follows the dec
 
 :::
 
-::: {.callout-tip title="Edit a copy in ASM SimulatEEE"}
+::: {.callout-tip title="Edit a copy in the Algorithmic State Machine Simulator"}
 
-[Download the multiplier ASM JSON](files/multiplier.json){download="multiplier.json"}, open [ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset and step through the additions, keeping `x` stable, and watch when `done` asserts and when `result` returns to its default.
+[Download the multiplier ASM JSON](files/multiplier.json){download="multiplier.json"}, open the [Algorithmic State Machine Simulator](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html), and choose **Load JSON** to load the downloaded file. Reset and step through the additions, keeping `x` stable, and watch when `done` asserts and when `result` returns to its default.
 
 :::
 
@@ -297,7 +299,7 @@ For `n = 3` and `x = 4`, the machine can be read cycle by cycle. Output values s
 
 The decision reads the stored value of `b`. When `b = 1`, the true branch selects the final addition and decrement. The edge that captures the sum also sets `b` to 0. During the final `LOOP` interval, `result` shows the product and `done` becomes 1 after some logic propagation delay. For `n = 0`, the machine enters `LOOP` with `a = b = 0` and takes the completion branch immediately.
 
-![Timing diagram for the multiplier ASM.](images/4_mult_timing.png){#fig-asm-multiplier-timing  width=100%}
+![Timing diagram for the multiplier ASM.](images/4_mult_timing.svg){#fig-asm-multiplier-timing  width=100%}
 
 ::: {.callout-warning title="When to capture the completed product"}
 
@@ -337,7 +339,7 @@ The last row captures the timing distinction particularly clearly: `result = a` 
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=multiplier" title="Repeated-addition multiplier circuit"></iframe>
+<iframe class="asm-frame hardware waveform eight-rows" data-src="files/embeds/circuit.html?example=multiplier" title="Repeated-addition multiplier circuit"></iframe>
 </div>
 ```
 
@@ -392,10 +394,10 @@ The same conditional box assigns `accepted` and `count`. When `request` rises, `
 ::: {#fig-asm-verilog-export .asm-demo}
 
 ```{=html}
-<div class="sim-heading"><strong>Interactive simulation</strong> <span>ASM SimulatEEE</span>
+<div class="sim-heading"><strong>Interactive simulation</strong> <span>Algorithmic State Machine Simulator</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame chart" data-src="files/embeds/verilog.html" title="Single-state request counter in ASM SimulatEEE"></iframe>
+<iframe class="asm-frame chart" data-src="files/embeds/verilog.html" title="Single-state request counter in the Algorithmic State Machine Simulator"></iframe>
 </div>
 ```
 
@@ -438,7 +440,7 @@ The circuit connects `request` directly to `accepted`. When `reset` is high, the
 <div class="sim-heading"><strong>Interactive simulation</strong> <span>Hardware circuit</span>
 </div>
 <div class="sim-window">
-<iframe class="asm-frame hardware" data-src="files/embeds/circuit.html?example=verilog" title="Single-state request counter circuit"></iframe>
+<iframe class="asm-frame hardware waveform" data-src="files/embeds/circuit.html?example=verilog" title="Single-state request counter circuit"></iframe>
 </div>
 ```
 
@@ -452,11 +454,11 @@ This example uses blocking assignments (`=`) for combinational logic and nonbloc
 
 The Verilog code describes when the circuit updates each signal. Physical timing analysis checks propagation delays and verifies the setup and hold requirements of the flip-flops.
 
-### Try the export in ASM SimulatEEE
+### Try the export in the Algorithmic State Machine Simulator
 
-[ASM SimulatEEE](asm-simulateee.qmd) includes an **Export Verilog** command. Build and step the counter, then export it. Compare the generated code with the example above. Look for the logic that drives `accepted` and the clocked block that updates `count`. Equivalent implementations can organize these operations differently.
+The [Algorithmic State Machine Simulator](asm-simulateee.qmd) includes an **Export Verilog** command. Build and step the counter, then export it. Compare the generated code with the example above. Look for the logic that drives `accepted` and the clocked block that updates `count`. Equivalent implementations can organize these operations differently.
 
-[Open ASM SimulatEEE and try Export Verilog](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html){.btn .btn-primary target="_blank"}
+[Open the Algorithmic State Machine Simulator and try Export Verilog](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html){.btn .btn-primary target="_blank"}
 
 *For students who want to go further into HDL coding, the [Verilog Crash Course](https://digital.eee.upd.edu.ph/pages/verilogCrashCourse/) on this same site develops the connection from algorithms to hardware descriptions, covering combinational logic, sequential logic, and testbenches. It is complemented by the free, browser-based [Verilog IDE](https://digital.eee.upd.edu.ph/verilog), where you can write and simulate Verilog in a workflow similar to [EDA Playground](https://edaplayground.com/). The [Verilog-based labs](https://digital.eee.upd.edu.ph/exercises) offer further practice in HDL coding and hardware implementation.*
 

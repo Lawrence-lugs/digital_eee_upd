@@ -62,6 +62,11 @@ header,.controls,.strip,.chooser,footer{flex-shrink:0}
 #drawing .value{font:bold 16px var(--mono);fill:var(--blue)}
 #drawing .pintext{font:600 13px var(--mono)}
 #drawing .compact{font:600 12px var(--mono)}
+#drawing .trace{stroke:#175c93;stroke-width:2;fill:none}
+#drawing [data-trace] .pintext{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#drawing .tick{stroke:#dbe3ee;stroke-dasharray:3 3}
+#drawing .rising{stroke:#b0650b;stroke-width:1.6;stroke-dasharray:4 3}
+#inputs input:disabled{color:var(--grey);background:#edf2f7;border-color:#bac8d6;cursor:default}
 #drawing .wire{stroke:#536980;stroke-width:2;fill:none;stroke-linejoin:round}
 #drawing .bus{stroke:#274a73;stroke-width:2.5}
 #drawing .hi{stroke:#00806c;stroke-width:2.6}
@@ -180,24 +185,83 @@ const designs = {
     title:'Repeated-addition multiplier', states:['INIT','LOOP'], inputs:{x:4,n:3}, banks:['a','b'],
     addr:['b > 0','S'], fields:['done','show','sel','next'],
     words:[3,24,3,13]
+  },
+  parallel: {
+    title:'A and B in one state', timing:'ab', states:['UPDATE'], inputs:{A:3,B:4}, banks:['A','B']
+  },
+  successive: {
+    title:'A and B in successive states', timing:'ab', states:['DEC','MULT','DONE'],
+    inputs:{A:3,B:4}, banks:['A','B'], addr:['S'], fields:['mul','dec','next'],
+    // mul, dec, next[1:0]. Unused state 11 returns to DEC.
+    words:[5,10,2,0]
+  },
+  'registered-cd': {
+    title:'C and D registered', timing:'cd', inputs:{enable:0}, banks:['C','D']
+  },
+  'combinational-c': {
+    title:'C combinational, D registered', timing:'cd', inputs:{enable:0}, banks:['D']
+  },
+  'combinational-d': {
+    title:'C registered, D combinational', timing:'cd', inputs:{enable:0}, banks:['C']
+  },
+  'combinational-cd': {
+    title:'C and D combinational', timing:'cd', inputs:{enable:0}, banks:[]
   }
 };
 const example = new URLSearchParams(location.search).get('example');
 const design = Object.hasOwn(designs,example) ? designs[example] : designs.factorial;
 const fact = design === designs.factorial, req = design === designs.request, mult = design === designs.multiplier;
 const single = design === designs.verilog;
+const ab = design.timing==='ab', cd = design.timing==='cd';
+const successive = design === designs.successive;
+const storesC = design.banks.includes('C'), storesD = design.banks.includes('D');
+const hasHoldMux = successive || (cd && design.banks.length>0);
+const switches = req || single || cd;
+const wordBits = successive ? 4 : 5;
 const actions=['Hold',req||single?'Clear':'Initialize',fact?'Multiply / decrement':mult?'Add / decrement':'Increment','Unused'];
-const stateBits = fact ? 2 : 1, addressBits = single ? 0 : Math.log2(design.words.length);
+const stateBits = fact || successive ? 2 : 1;
+const addressBits = design.words ? Math.log2(design.words.length) : 0;
 const inputs = {...design.inputs};
+// Trace rows follow the order in each chapter's printed timing diagrams.
+const traceKeys=ab ? ['CLK','State','B','A'] :
+  cd ? ['CLK','enable','C','D'] :
+  fact ? ['CLK','State','N','A','B','done'] :
+  mult ? ['CLK','State','x','n','a','b','result','done'] :
+  req ? ['CLK','State','start','request','stop','count','ready','accepted'] :
+  ['CLK','State','request','reset','count','accepted'];
+const buses=new Set(['State','N','A','B','x','n','a','b','result','count']);
+const traceTop=design.timing ? 394 : 532;
+const circuitHeight=traceTop+50+29*traceKeys.length;
 let width = 16, clk = 0, q, history = [], mode = 'circuit', zoom = 1;
+let trace = [];
 const mask = bits => (1 << bits) - 1;
-const bankWidth = name => name === 'a' ? width : 8;
+const bankWidth = name => cd ? 1 : name === 'a' ? width : 8;
 function decode(word) {
+  if (successive) return {next:word & 3, mul:bit(word,3), dec:bit(word,2)};
   const ctrl = {next:word & mask(stateBits), sel:(word >> stateBits) & 3};
   design.fields.slice(0,-2).forEach((key,i) => ctrl[key] = bit(word,4-i));
   return ctrl;
 }
+// Chapter 1. All next values use the same visible register outputs.
+function timingSignals() {
+  if (ab) {
+    const word=design.words?.[q.S];
+    const c=successive ? decode(word) : {next:0, mul:1, dec:1};
+    const product=q.A*q.B, difference=q.B-1;
+    const next={S:c.next, A:c.mul ? product & 255 : q.A, B:c.dec ? difference & 255 : q.B};
+    return {address:q.S,word,c,product,difference,next,out:{A:q.A,B:q.B}};
+  }
+  const enable=inputs.enable;
+  const C=storesC ? q.C : enable;
+  const writeD=enable & C;
+  const D=storesD ? q.D : writeD;
+  const next={};
+  if (storesC) next.C=enable ? 1 : q.C;
+  if (storesD) next.D=writeD ? 1 : q.D;
+  return {next,out:{C,D},writeD};
+}
 function settle() {
+  if (design.timing) return timingSignals();
   const status = fact ? +(q.B === 1) : mult ? +(q.b > 0) : 0;
   const address = req ? inputs.request<<3 | inputs.stop<<2 | inputs.start<<1 | q.S
                       : status<<stateBits | q.S;
@@ -231,23 +295,32 @@ function settle() {
   }
   return {address,word,c,status,rows,next,out};
 }
+// Record input changes and both clock levels, including the pulse generated by Step.
+function sample() {
+  const {out}=settle();
+  const signals={CLK:clk,State:design.states?.[q.S],...inputs,...q,...out};
+  trace.push(Object.fromEntries(traceKeys.map(key=>[key,signals[key]])));
+}
 function rise() {
   const {next} = settle();
-  history.push({q,inputs:{...inputs}});
+  history.push({q,inputs:{...inputs},samples:trace.length});
   q = next; // Every flip-flop samples the same pre-edge snapshot.
 }
 function reset() {
-  q = {S:0};
-  for (const name of design.banks) q[name] = 0;
+  if (cd) inputs.enable=0;
+  q = cd ? {} : {S:0};
+  for (const name of design.banks) q[name] = ab ? inputs[name] : 0;
   clk = 0;
   history = [];
+  trace = [];
+  sample();
   syncInputs();
   render();
 }
 function syncInputs() {
   for (const [key,v] of Object.entries(inputs)) {
     const el = $('in-'+key);
-    if (req || single) {
+    if (switches) {
       el.setAttribute('aria-pressed',String(!!v));
       el.querySelector('span').textContent = v;
     } else el.value = v;
@@ -255,12 +328,12 @@ function syncInputs() {
   $('step').disabled = $('clock').disabled = false;
 }
 for (const name of Object.keys(inputs)) {
-  const el = document.createElement(req || single ? 'button' : 'input');
+  const el = document.createElement(switches ? 'button' : 'input');
   el.id = 'in-'+name;
   el.setAttribute('aria-label',name);
-  if (req || single) {
+  if (switches) {
     el.innerHTML = name+' <span></span>';
-    el.onclick = () => { inputs[name] ^= 1; syncInputs(); render(); };
+    el.onclick = () => { inputs[name] ^= 1; sample(); syncInputs(); render(); };
     $('inputs').append(el);
   } else {
     el.type = 'number'; el.min = 0; el.max = 255; el.required = true;
@@ -268,7 +341,15 @@ for (const name of Object.keys(inputs)) {
     label.append(name,el); $('inputs').append(label);
     el.oninput = () => {
       $('step').disabled = $('clock').disabled = !!document.querySelector('input:invalid');
-      if (el.validity.valid) { inputs[name] = el.valueAsNumber; render(); }
+      if (el.validity.valid && inputs[name]!==el.valueAsNumber) {
+        inputs[name] = el.valueAsNumber;
+        if (ab) {
+          q[name]=inputs[name];
+          trace=[];
+        }
+        sample();
+      }
+      if (el.validity.valid) render();
       if ($('step').disabled) $('probe').textContent = 'Enter a whole number from 0 to 255 before clocking.';
     };
   }
@@ -280,14 +361,39 @@ if (mult) {
   choice.onchange = () => { width = Number(choice.value); bitChoices(); reset(); };
   $('inputs').append(choice);
 }
-$('clock').onclick = () => { clk ^= 1; if (clk) rise(); render(); };
-$('step').onclick = () => { clk = 0; rise(); render(); };
+function toggleClock() {
+  clk ^= 1;
+  if (clk) rise();
+  sample();
+}
+$('clock').onclick = () => { toggleClock(); render(); };
+$('step').onclick = () => {
+  if (clk) toggleClock();
+  toggleClock();
+  toggleClock();
+  render();
+};
 $('back').onclick = () => {
   const previous = history.pop();
   if (!previous) return;
+  trace.length=previous.samples;
   clk = 0; q = previous.q; Object.assign(inputs,previous.inputs); syncInputs(); render();
 };
 $('reset').onclick = reset;
+if (design.timing) {
+  $('drawing').style.width='max(100%, 600px)';
+  document.querySelector('[data-view="rom"]').hidden = !successive;
+  document.querySelector('nav').hidden = !hasHoldMux;
+  $('reset').title = ab ? 'Restore the starting values and unlock the fields.' : 'Clear the trace, registers and enable input.';
+  if (ab) {
+    document.querySelector('.input-label').lastChild.textContent='Initial values';
+    $('inputs').setAttribute('aria-label','Initial register values');
+  }
+  if (cd && !design.banks.length) {
+    document.querySelector('header small').textContent='CLK is a reference signal only';
+    $('clock').title='Show a clock transition for comparison. This circuit has no flip-flops.';
+  }
+}
 if (single) {
   $('reset').textContent = '↺ Restart';
   $('reset').title = 'Restart the demonstration at edge 0. Use the reset input to test synchronous reset.';
@@ -332,15 +438,15 @@ function band(y,label,subtitle) {
   text(25,y+16,label,'section');
   text(210,y+16,subtitle,'sub');
 }
-function resultMux(x,y,s,sel,explanation) {
-  wire(`M${x+24} ${y+29}v14`,s);
+function mux2(x,y,s,sel,explanation) {
+  if (sel) wire(`M${x+24} ${y+29}v14`,s);
   probe(explanation);
   shape(`M${x} ${y-36}l52 15v42l-52 15Z`,'mux');
   text(x+10,y-20,'0',s?'inactive':'selected');
   text(x+10,y+21,'1',s?'selected':'inactive');
   text(x+27,y,'2∶1','name');
   end();
-  pin(x-20,y+54,88,sel,s);
+  if (sel) pin(x-20,y+54,88,sel,s);
 }
 function register(x,y,name,bits,d,action) {
   const title = name === 'S' ? 'State' : name;
@@ -401,9 +507,9 @@ function controller(m) {
   });
   text(181,175,fact?'00 INIT · 01 LOOP · 10 DONE':'0 '+design.states[0]+' · 1 '+design.states[1],'sm');
 }
-function feedback(x,y,toX,toY,viaY,selected,value,bus=true) {
+function feedback(x,y,toX,toY,viaY,selected,value,bus=true,port='00') {
   const color=selected?'#00806c':'#076d9d';
-  probe('Hold path. The stored Q value '+value+' returns to input 00 of the multiplexer.');
+  probe('Hold path. The stored Q value '+value+' returns to input '+port+' of the multiplexer.');
   shape(`M${x} ${y}V${viaY}H${toX-20}V${toY}H${toX}`,
     'wire '+(bus?'feedback':value?'hi':'')+(bus&&selected?' active-path':''));
   art+=`<circle cx="${x}" cy="${y}" r="4" fill="${bus?color:value?'#00806c':'#536980'}"/>`;
@@ -484,7 +590,163 @@ function singleState(m) {
   text(480,458,reset?'Reset selects 0, even if request is high.':request?'Increment selects count + 1.':'The feedback path returns the current count to D.','name');
   text(480,488,'Q = '+q.count+'     →     D = '+m.next.count,'value');
 }
+// The two-state datapath chooses between Q and one operation per register.
+function timingController(m) {
+  if (!successive) {
+    band(8,'UPDATE','Both arithmetic units read the stored values of A and B.');
+    text(240,75,`${q.A} × ${q.B} = ${m.product}`,'value');
+    text(720,75,`${q.B} − 1 = ${m.difference}`,'value');
+    return;
+  }
+  const {next,mul,dec}=m.c;
+  pin(18,60,90,'next',bin(next,2),'Next state: '+design.states[next],2);
+  wire('M108 60H140',next,true);
+  register(140,60,'S',2,next);
+  wire('M268 60H390',q.S,true);
+  text(329,44,'S = '+bin(q.S,2),'pintext');
+  probe('Select the ROM to see which register updates in each state.','rom');
+  box(390,14,170,92,'storage');
+  text(475,35,'Control ROM','name');
+  text(475,61,bin(m.word,4),'value');
+  text(475,87,'4 words × 4 bits','sm');
+  end();
+  for (const [key,y,v,description] of [
+    ['mul',30,mul,mul?'A × B':'Hold A'],
+    ['dec',60,dec,dec?'B − 1':'Hold B'],
+    ['next',90,next,design.states[next]]
+  ]) {
+    const wide=key==='next';
+    wire(`M560 ${y}H664`,v,wide);
+    pin(664,y,110,key,wide?bin(v,2):v,key+' selects '+description,wide?2:1);
+    text(860,y,description,'name');
+  }
+}
+function timingBank(m,name,y,data,select,label) {
+  // Input 0 holds Q. Input 1 takes the new data. A direct connection
+  // suffices when both operations always run in UPDATE.
+  const bits=bankWidth(name), d=m.next[name];
+  if (label) {
+    feedback(744,y,390,y-21,y-51,!select,q[name],!cd,'0');
+    mux2(390,y,select,label==='write'?null:label,select?'Input 1 supplies '+data+'.':'Input 0 returns Q to D.');
+  }
+  wire(`M442 ${y}H548`,d,!cd);
+  text(492,y-15,'data = '+d,'pintext');
+  register(548,y,name,bits,d,hasHoldMux?'bank:'+name:'');
+  wire(`M676 ${y}H794`,q[name],!cd);
+  pin(794,y,104,name,q[name],name+' is the stored Q output.',bits);
+  text(845,y+29,select?'capture '+d:'hold','sm');
+}
+function timingArithmetic(m) {
+  timingController(m);
+  for (const [name,y,control,source,operand,symbol,value] of [
+    ['A',184,'mul','A','B','×',m.product],
+    ['B',316,'dec','B','−1','+',m.difference]
+  ]) {
+    const opY=y+(successive?21:0);
+    pin(29,opY-16,106,source,q[source],'Current value of '+source,8);
+    if (operand==='B') pin(29,opY+16,106,'B',q.B,'The multiplier reads the stored B.',8);
+    else pin(29,opY+16,106,'−1',undefined,'Adding −1 decrements B.');
+    wire(`M135 ${opY-16}H183 M135 ${opY+16}H183`,0,true);
+    arithmeticBlock(183,opY,symbol,`The low eight bits of ${value} give ${value&255}.`);
+    wire(`M243 ${opY}H${successive?390:442}`,0,true);
+    text(311,opY-15,value&255,'value');
+    timingBank(m,name,y,value&255,m.c[control],successive?control:null);
+  }
+}
+function timingDecision(m) {
+  const {C,D}=m.out, en=inputs.enable;
+  band(8,'SIGNAL PATH', 'Green wires carry 1. Follow C to the AND gate to see when the condition becomes true.');
+  if (storesC) {
+    pin(260,141,90,'1',undefined,'When enabled, C captures the constant 1.');
+    wire('M350 141H390',1);
+    timingBank(m,'C',120,1,en,'enable');
+    text(128,108,'C is registered','name');
+    text(128,134,'Enable selects 1 or hold.','sm');
+  } else {
+    pin(28,104,108,'enable',en);
+    pin(28,136,108,'1',undefined,'C takes 1 when enabled and defaults to 0.');
+    wire('M136 104H185',en);
+    wire('M136 136H185',1);
+    gate(185,120,'AND',C);
+    wire('M265 120H794',C);
+    pin(794,120,104,'C',C);
+    text(514,87,'C is combinational','name');
+    text(514,151,'C follows enable after some logic propagation delay.','sm');
+  }
+  // The condition sees the current C, even if the C flip-flop has D = 1.
+  wire('M765 120V211H49V271H185',C);
+  art+=`<circle cx="765" cy="120" r="4" fill="${C?'#00806c':'#536980'}"/>`;
+  text(111,248,'C = '+C,'pintext');
+  pin(28,303,108,'enable',en);
+  wire('M136 303H185',en);
+  gate(185,287,'AND',m.writeD);
+  if (storesD) {
+    pin(288,308,76,'1',undefined,'A true condition selects the constant 1.');
+    wire('M364 308H390',1);
+    wire('M265 287H276V341H414V316',m.writeD);
+    text(342,360,'write = '+m.writeD,'pintext');
+    timingBank(m,'D',287,1,m.writeD,'write');
+    text(132,368,'write = enable AND C','name');
+  } else {
+    wire('M265 287H794',D);
+    pin(794,287,104,'D',D);
+    text(514,254,'D is combinational','name');
+    text(514,318,'D follows enable AND C after some logic propagation delay.','sm');
+  }
+}
+// Inputs move at the event marker. Small offsets show capture and propagation
+// in order, without assigning physical durations to the delays.
+function traceDelay(key,prev,s) {
+  if (key==='CLK' || (!ab && Object.hasOwn(inputs,key))) return 0;
+  if (key==='D' && !storesD && prev?.C!==s.C) return 22;
+  if (['done','ready','accepted','result'].includes(key) && prev?.CLK!==s.CLK) return 18;
+  return 9;
+}
+function timingTrace() {
+  const view=trace.slice(design.timing?-10:-18);
+  const start=106, dx=820/view.length, top=traceTop+34, bottom=circuitHeight-12;
+  band(traceTop,'LIVE TRACE','Dashed amber lines mark rising edges. The shaded interval shows the latest values.');
+  box(start,top-1,820,bottom-top+2,'chip');
+  box(start+(view.length-1)*dx,top,dx,bottom-top,'band',0);
+  for (let i=1;i<view.length;i++) {
+    const x=start+i*dx;
+    const rise=!view[i-1].CLK && view[i].CLK;
+    shape(`M${x} ${top}V${bottom}`,rise?'rising':'tick');
+  }
+  traceKeys.forEach((key,row)=>{
+    const y=top+16+row*29, bus=buses.has(key);
+    art+=`<g data-trace="${key}">`;
+    text(56,y,key,'pintext');
+    const line=v=>v ? y-8 : y+8;
+    let d='', segment=start;
+    function busSegment(right,value) {
+      const left=segment===start ? start : segment+4;
+      const endX=right===926 ? right : right-4;
+      shape(`M${left} ${y-10}H${endX} M${left} ${y+10}H${endX}`,'trace');
+      text((left+endX)/2,y,value,'pintext');
+      segment=right;
+    }
+    view.forEach((s,i)=>{
+      const prev=view[i-1], v=s[key];
+      if (!i) {
+        if (!bus) d=`M${start} ${line(v)}`;
+        return;
+      }
+      if (prev[key]===v) return;
+      const x=start+i*dx+traceDelay(key,prev,s);
+      if (bus) {
+        busSegment(x,prev[key]);
+        shape(`M${x-4} ${y-10}l8 20m0 -20l-8 20`,'trace');
+      } else d+=`H${x}V${line(v)}`;
+    });
+    if (bus) busSegment(926,view.at(-1)[key]);
+    else shape(d+'H926','trace');
+    end();
+  });
+}
 function schematic(m) {
+  if (ab) return timingArithmetic(m);
+  if (cd) return timingDecision(m);
   if (single) return singleState(m);
   controller(m);
   band(188,'DATAPATH','Arithmetic  /  input selection  /  rising-edge D flip-flops  /  stored outputs');
@@ -502,7 +764,7 @@ function schematic(m) {
     if (mult) {
       wire('M775 294H809 M795 252H809',0,true);
       pin(745,252,50,'0',undefined,'Constant zero, the default result.');
-      resultMux(809,273,m.c.show,'show','Pass a while show = 1. Drive zero otherwise.');
+      mux2(809,273,m.c.show,'show','Pass a while show = 1. Drive zero otherwise.');
       wire('M861 273H910V293',0,true);
       pin(866,305,88,'result',m.out.result,'Combinational result = '+m.out.result,width);
     } else {
@@ -541,9 +803,37 @@ function gate(x,y,type,value) {
   end();
 }
 
+// Each Chapter 1 hold mux has two paths, Q and the proposed data bit.
+function holdLogic(m,name,i) {
+  const held=bit(q[name],i), capture=bit(m.next[name],i);
+  const [control,select,data]=ab
+    ? (name==='A' ? ['mul',m.c.mul,m.product] : ['dec',m.c.dec,m.difference])
+    : (name==='C' ? ['enable',inputs.enable,1] : ['write',m.writeD,1]);
+  const candidate=bit(data,i);
+  band(8,'2:1 MUX',control+' = '+select+(select?' selects the new data.':' returns the stored output Q to the input.'));
+  pin(33,254,128,control,select);
+  wire('M161 254H230 M193 254V371H355',select);
+  art+=`<circle cx="193" cy="254" r="4" fill="${select?'#00806c':'#536980'}"/>`;
+  inverter(230,254);
+  wire('M273 254H305V180H355',!select);
+  feedback(850,286,355,148,88,!select,held,false,'0');
+  text(303,126,'Q = '+held,'pintext');
+  gate(355,164,'AND',held & (1-select));
+  wire('M435 164H470V273H519',held & (1-select));
+  pin(33,403,128,'data',candidate,'Bit '+i+' of '+(data&255)+' is '+candidate+'.');
+  wire('M161 403H355',candidate);
+  gate(355,387,'AND',candidate & select);
+  wire('M435 387H470V299H519',candidate & select);
+  gate(510,286,'OR',capture);
+  wire('M590 286H703',capture);
+  text(655,271,'data = '+capture,'pintext');
+  bitRegister(name+'['+i+']',held,capture,'0');
+  band(470,'RISING EDGE','The flip-flop captures '+capture+' on the next rising edge.');
+}
 // Expand the three connected inputs of one 4:1 mux into parallel product terms.
 function logic(m) {
   const name=$('bank').value, i=Number($('bit').value);
+  if (hasHoldMux) return holdLogic(m,name,i);
   const r=m.rows.find(row=>row.name===name);
   const sel=m.c.sel, held=bit(q[name],i), capture=bit(m.next[name],i);
   const data=name+'['+i+']';
@@ -579,6 +869,13 @@ function logic(m) {
   gate(485,286,'OR',capture);
   wire('M565 286H703',capture);
   text(628,270,'D = '+capture,'pintext');
+  bitRegister(data,held,capture,'00');
+  text(705,174,'Input '+bin(sel,2)+'  ·  word '+r.ports[sel],'name');
+  text(705,202,'Bit '+i+' → '+capture,'pintext');
+  text(770,394,'Next rising edge → '+capture,'name');
+  band(464,'INPUT 11','The controller never selects this input, so the circuit leaves it open.');
+}
+function bitRegister(data,held,capture,port) {
   probe('On the rising edge, '+data+' captures D = '+capture+'.');
   box(703,230,135,122,'storage');
   text(770,250,data,'name');
@@ -590,11 +887,7 @@ function logic(m) {
   pin(572,324,80,'CLK',clk);
   wire('M652 324H703',clk);
   wire('M838 286H863',held);
-  pin(863,286,74,'Q',held,'This Q feeds the hold path on input 00.');
-  text(705,174,'Input '+bin(sel,2)+'  ·  word '+r.ports[sel],'name');
-  text(705,202,'Bit '+i+' → '+capture,'pintext');
-  text(770,394,'Next rising edge → '+capture,'name');
-  band(464,'INPUT 11','The controller never selects this input, so the circuit leaves it open.');
+  pin(863,286,74,'Q',held,'This Q feeds the hold path on input '+port+'.');
 }
 function romTable(m) {
   const header=['Address',...design.addr,'Word',...design.fields];
@@ -604,7 +897,7 @@ function romTable(m) {
     const c=decode(word);
     const fields=design.fields.map(k=>k==='next'?design.states[c.next]:k==='sel'?bin(c.sel,2)+' '+actions[c.sel]:c[k]);
     return '<tr'+(m.address===address?' class="current" aria-current="true"':'')+'>'+
-      [bin(address,addressBits),...values,bin(word,5),...fields].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+      [bin(address,addressBits),...values,bin(word,wordBits),...fields].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
   });
   $('romPanel').innerHTML=`<table><caption>Address and control word in binary, most significant bit first. The highlighted row drives the circuit now. ${design.states.map((s,i)=>s+' = '+bin(i,stateBits)).join(' · ')}.</caption><thead><tr>${header.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${lines.join('')}</tbody></table>`;
 }
@@ -614,8 +907,11 @@ function render() {
   $('clock').setAttribute('aria-pressed',String(!!clk));
   $('clock').querySelector('span').textContent=clk;
   $('edge').textContent='Edge '+history.length;
-  $('state').textContent=single?'WAIT':design.states[q.S]+' → '+design.states[m.c.next];
-  $('values').innerHTML=[...design.banks,...Object.keys(m.out)].map(k=>
+  $('state').textContent=cd ? (inputs.enable?'Enabled':'Disabled') :
+    design.states.length===1 ? design.states[0] : design.states[q.S]+' → '+design.states[m.c.next];
+  if (ab) for (const name of design.banks) $('in-'+name).disabled=history.length>0;
+  const signals=design.timing ? Object.keys(m.out) : [...design.banks,...Object.keys(m.out)];
+  $('values').innerHTML=signals.map(k=>
     '<span>'+k+' <strong data-signal="'+k+'">'+(q[k]??m.out[k])+'</strong></span>').join('');
   $('slice').hidden=mode!=='gates';
   $('drawing').style.display=mode==='rom'?'none':'block';
@@ -629,8 +925,26 @@ function render() {
   }
   else {
     art='';
-    if (mode==='gates') logic(m); else schematic(m);
+    $('drawing').setAttribute('viewBox',`0 0 960 ${mode==='gates'?526:circuitHeight}`);
+    if (mode==='gates') logic(m);
+    else {
+      schematic(m);
+      timingTrace();
+    }
     $('drawing').innerHTML=art;
+  }
+  if (design.timing) {
+    if (mode==='gates') $('probe').textContent='Green wires carry 1. The upper AND gate holds Q and the lower AND gate passes new data.';
+    else if (cd) $('probe').textContent = !inputs.enable ? 'Turn on enable to apply the assignments. Green wires carry 1.' :
+      !design.banks.length ? 'Both signals follow enable. CLK provides a time reference only.' :
+      'Next rising edge: '+design.banks.map(k=>k+' captures '+m.next[k]).join(' and ')+'. Select a register to inspect its gates.';
+    else {
+      const wrap=(m.c.mul && m.product>255) || (m.c.dec && m.difference<0);
+      $('probe').textContent = mode==='rom' ? 'The selected row controls the two muxes. A 1 selects arithmetic and a 0 selects Q.' :
+        (wrap?'Eight-bit arithmetic wraps. ':'')+'Next rising edge: A = '+m.next.A+', B = '+m.next.B+'. '+
+        (history.length?'Reset to edit the starting values.':'Edit A and B to try other starting values.');
+    }
+    return;
   }
   const over=m.rows.find(r=>r.raw!==r.arithmetic && m.c.sel===ARITH);
   $('probe').textContent=over ? 'Selected '+over.bits+'-bit arithmetic wraps '+over.raw+' to '+over.arithmetic+'.' :
@@ -660,15 +974,16 @@ function inspect(e) {
 }
 for (const event of ['click','focusin','pointerover']) $('drawing').addEventListener(event,inspect);
 $('drawing').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect(e);}};
+const minWidth=design.timing ? 600 : 730;
 function scale(value) {
   zoom=Math.min(2,Math.max(.5,value));
   const svg=$('drawing');
-  svg.style.width='max('+zoom*100+'%, '+730*zoom+'px)';
+  svg.style.width='max('+zoom*100+'%, '+minWidth*zoom+'px)';
   $('minus').disabled=zoom<=.5;
   $('plus').disabled=zoom>=2;
 }
 $('fit').onclick=()=>{
-  zoom=Math.min(1,$('viewport').clientWidth/730);
+  zoom=Math.min(1,$('viewport').clientWidth/minWidth);
   $('drawing').style.width='100%';
   $('minus').disabled=zoom<=.5;
   $('plus').disabled=false;

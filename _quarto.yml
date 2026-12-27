@@ -305,7 +305,7 @@ website:
 
         ---
 
-        **ASM SimulatEEE**
+        **Algorithmic State Machine Simulator**
 
         Draw, step, synthesize, and export an ASM using these semantics.
 

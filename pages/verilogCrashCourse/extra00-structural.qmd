@@ -3,7 +3,7 @@ title: "Extra Module 00: Structural Verilog Coding"
 format:
   html:
     css: vcc-v2.css
-    include-in-header: ../ASM/asm-frames.html
+    include-in-header: ../ASM/files/embeds/asm-frames.html
 ---
 
 Up to now, you’ve been prototyping quickly with a **single `always @(posedge clk)`** that reads like your algorithm. That’s great for small/medium blocks. As designs grow, teams often shift to a **structural style** that mirrors real digital methodology: **each register has a single point of ownership** (its own clocked block), with tiny combinational helpers to express “next” intent. This improves readability, timing clarity, and scalability, without abandoning your algorithmic flow.

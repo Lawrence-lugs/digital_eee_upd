@@ -27,7 +27,7 @@ The goal became simple: **make the semantics explicit, unambiguous, and syntax-i
 
 **Concept, specification, and main author**
 
-The main author of this document and the one who conceptualized an ASM-based simulator (ASM SimulatEEE) for instructional purposes. Initiated the effort to bring ASMs into the introductory digital-design course and later pushed for a timing-complete interpretation when the notation had to become executable in a simulator. Faculty-in-charge of EEE 143, Switching Theory and Digital Logic Design, and EEE 153, Computer Organization and Embedded Systems, at the University of the Philippines Diliman.
+The main author of this document and the one who conceptualized the Algorithmic State Machine Simulator for instructional purposes. Initiated the effort to bring ASMs into the introductory digital-design course and later pushed for a timing-complete interpretation when the notation had to become executable in a simulator. Faculty-in-charge of EEE 143, Switching Theory and Digital Logic Design, and EEE 153, Computer Organization and Embedded Systems, at the University of the Philippines Diliman.
 
 ## Lawrence Roman Quizon
 
@@ -41,6 +41,6 @@ Lawrence developed the instructional mapping from ASM flowcharts into explicit d
 
 ![](images/isaac.jpeg){width=80%}
 
-**Lead developer, ASM SimulatEEE**
+**Lead developer, Algorithmic State Machine Simulator**
 
-Isaac served as the main developer of ASM SimulatEEE. Implementing the simulator forced the timing rules to become precise enough for software to execute them deterministically, turning previously implicit teaching assumptions into explicit semantics that could be tested and refined.
+Isaac served as the main developer of the Algorithmic State Machine Simulator. Implementing the simulator forced the timing rules to become precise enough for software to execute them deterministically, turning previously implicit teaching assumptions into explicit semantics that could be tested and refined.

@@ -63,11 +63,82 @@ function logicGate(kind,x,y,w,h,hint) {
   end();
 }
 
+// Sample clock transitions and edits in the order they occur. Equal intervals
+// represent events, so stepping slowly does not change the displayed waveform.
+function liveTrace(model) {
+  const pins = Object.keys(model.inputs).filter(k => !model.seeds?.includes(k));
+  const selected = model.traceInputs || (i => Object.fromEntries(pins.map(k => [k,i[k]])));
+  const inputs = Object.keys(selected(model.inputs));
+  const outputs = Object.keys(model.values(model.initial(model.inputs),model.inputs));
+  const names = [...(model.next ? ['CLK'] : []), ...inputs, ...outputs];
+  const bits = new Set(['CLK', ...inputs.filter(k => model.widths[k] === 1), ...(model.bitOutputs || [])]);
+  const samples = [];
+  const height = model.height + 50 + 29*names.length;
+  function sample(q,i,clk) {
+    const next = {CLK:clk, ...selected(i), ...model.values(q,i)};
+    if (samples.length && names.every(k => next[k] === samples.at(-1)[k])) return;
+    samples.push(next);
+    if (!model.next && samples.length > 18) samples.shift();
+  }
+
+  function draw() {
+    const left = 134, right = 936, top = model.height+34, bottom = height-12;
+    const view = samples.slice(-18);
+    // Make room for multi-character states and groups of four register bytes.
+    const longest = Math.max(...view.flatMap(s => names.map(k => String(s[k]).length)));
+    const columns = Math.max(1,Math.floor((right-left)/(24+longest*9)));
+    if (view.length > columns) view.splice(0,view.length-columns);
+    const dx = (right-left)/view.length;
+    band(model.height,'LIVE TRACE',model.next
+      ? 'Each interval shows a clock or input change. Amber marks rising edges. Shading marks the latest values.'
+      : 'Each change of a or sel adds an interval. The shaded interval shows the latest values.');
+    box(left,top-1,right-left,bottom-top+2,'chip');
+    box(right-dx,top,dx,bottom-top,'band',0);
+    for (let i=1;i<view.length;i++) {
+      const rise = !view[i-1].CLK && view[i].CLK;
+      shape(`M${left+i*dx} ${top}V${bottom}`,rise?'rising':'tick');
+    }
+    names.forEach((key,row) => {
+      const y = top+16+row*29;
+      const bit = bits.has(key);
+      const level = v => v ? y-8 : y+8;
+      const delay = outputs.includes(key) ? 9 : 0;
+      art += `<g data-trace="${escapeSVG(key)}">`;
+      text(67,y,key,'pintext');
+      let start = left;
+      for (let i=1;i<=view.length;i++) {
+        const value = view[i-1][key], next = view[i]?.[key];
+        if (value === next) continue;
+        const last = i === view.length;
+        const x = last ? right : left+i*dx+delay;
+        if (bit && value !== 'X') {
+          shape(`M${start} ${level(value)}H${x}` + (last ? '' : `V${level(next)}`),'trace');
+        } else {
+          const a = start === left ? left : start+4;
+          const b = last ? right : x-4;
+          shape(`M${a} ${y-10}H${b} M${a} ${y+10}H${b}`,'trace');
+          text((a+b)/2,y,value,'pintext');
+          if (!last) {
+            // A flip-flop can begin at X and resolve to a single bit.
+            shape(bit ? `M${b} ${y-10}L${x} ${level(next)}L${b} ${y+10}`
+                      : `M${b} ${y-10}l8 20m0 -20l-8 20`,'trace');
+          }
+        }
+        start = x;
+      }
+      end();
+    });
+  }
+  return {height, sample, draw, samples};
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const $ = id => document.getElementById(id);
   const example = new URLSearchParams(location.search).get('example');
   const model = designs[example] || designs.logic;
   const clocked = !!model.next;
+  const trace = clocked || model.settle ? liveTrace(model) : null;
+  const drawingHeight = trace?.height ?? model.height;
   const inputs = {...model.inputs};
   const seeds = model.seeds || [];
   const tableKey = model.tableKey ?? Object.keys(model.choices || {})[0];
@@ -89,21 +160,21 @@ document.addEventListener('DOMContentLoaded', () => {
   } else {
     const main = document.querySelector('main');
     main.classList.add('embedded');
-    if (frame?.classList.contains('compact')) {
-      main.classList.add('compact');
+    if (frame?.classList.contains('compact')) main.classList.add('compact');
+    if (frame && (trace || main.classList.contains('compact'))) {
       // Size the drawing independently of table rows and zoom. The controls
       // can wrap at any width, especially on the eight-lane register bank.
       const bars = [document.querySelector('header'), document.querySelector('.controls'),
                     document.querySelector('.strip'), document.querySelector('footer')];
       const resize = new ResizeObserver(() => {
         const height = bars.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0);
-        const drawing = Math.max(630, main.clientWidth) * model.height / 960;
+        const drawing = Math.max(630, main.clientWidth) * drawingHeight / 960;
         frame.style.height = Math.ceil(height + drawing + 24) + 'px';
       });
       bars.forEach(el => resize.observe(el));
     }
   }
-  $('drawing').setAttribute('viewBox', '0 0 960 ' + model.height);
+  $('drawing').setAttribute('viewBox', '0 0 960 ' + drawingHeight);
   $('explain').textContent = clocked ? 'One step advances one rising edge' : 'Inputs update the circuit immediately';
   $('table').textContent = clocked ? 'Clock history' : 'Function table';
   $('table').parentElement.hidden = !hasTable;
@@ -140,7 +211,9 @@ document.addEventListener('DOMContentLoaded', () => {
         el.required = true;
         el.title = seeds.includes(name) ? 'Starting value at edge 0. Restart to change it.' : `${width} bits · 0 to ${el.max}`;
         el.oninput = () => {
-          if (el.validity.valid) inputs[name] = el.valueAsNumber;
+          if (!el.validity.valid) return render();
+          inputs[name] = el.valueAsNumber;
+          if (seeds.includes(name)) trace.samples.length = 0;
           applyInputs();
         };
       }
@@ -150,6 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyInputs() {
     if (seeds.length && !edges.length) q = model.initial(inputs);
     if (model.settle) q = model.settle(q,inputs);
+    trace?.sample(q,inputs,clk);
     render();
   }
   function syncToggle(el,value) {
@@ -162,25 +236,36 @@ document.addEventListener('DOMContentLoaded', () => {
       else el.value = inputs[name];
     }
   }
-  function rise() {
-    const next = model.next(q,inputs);
-    edges.push({q, inputs:{...inputs}, values:model.values(next,inputs)});
-    q = next;
+  function toggleClock() {
+    clk ^= 1;
+    if (clk) {
+      const next = model.next(q,inputs);
+      edges.push({q, inputs:{...inputs}, values:model.values(next,inputs), samples:trace.samples.length});
+      q = next;
+    }
+    trace.sample(q,inputs,clk);
   }
   function restart() {
     clk = 0;
     edges.length = 0;
+    if (trace) trace.samples.length = 0;
     Object.assign(inputs,model.inputs);
     q = model.initial?.(inputs) ?? {};
     syncInputs();
     applyInputs();
   }
   $('reset').onclick = restart;
-  $('clock').onclick = () => { clk ^= 1; if (clk) rise(); render(); };
-  $('step').onclick = () => { clk = 0; rise(); render(); };
+  $('clock').onclick = () => { toggleClock(); render(); };
+  $('step').onclick = () => {
+    if (clk) toggleClock();
+    toggleClock();
+    toggleClock();
+    render();
+  };
   $('back').onclick = () => {
     const previous = edges.pop();
     if (!previous) return;
+    trace.samples.length = previous.samples;
     q = previous.q;
     clk = 0;
     Object.assign(inputs,previous.inputs);
@@ -267,6 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if ($('trace').hidden) {
       art = '';
       model.draw(q,inputs,clk);
+      trace?.draw();
       $('schematic').innerHTML = art;
     } else renderTable();
     $('probe').textContent = bad ? `Enter a whole number from 0 to ${bad.max} for ${bad.id.slice(6)}. Showing the last valid value.` :

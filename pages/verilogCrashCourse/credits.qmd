@@ -19,13 +19,13 @@ format:
 
 ### Course Vision and Content Development
 
-![](images/adelson-chua.jpg)
+![](images/adelson-chua.jpg){width=80%}
 
 ## Fredrick Angelo Galapon
 
 ### Visual Design
 
-![](images/fredrick-galapon.jpg)
+![](images/fredrick-galapon.jpg){width=80%}
 
 ## Lawrence Roman Quizon
 

@@ -1,5 +1,5 @@
 ---
-title: "ASM SimulatEEE"
+title: "Algorithmic State Machine Simulator"
 subtitle: "Execute the semantics, then inspect the hardware"
 description: "Draw, step, run, synthesize, and export Algorithmic State Machines using the timing semantics developed in this article."
 format:
@@ -7,9 +7,9 @@ format:
     toc: false
 ---
 
-We built **ASM SimulatEEE** so students can test each timing rule by changing inputs and stepping through a chart. The editor uses the familiar state, decision, and conditional-output blocks. A design can then be reset, stepped one clock at a time, or run continuously. The variables panel and execution log expose what the machine is doing as the clock advances.
+We built the **Algorithmic State Machine Simulator** so students can test each timing rule by changing inputs and stepping through a chart. The editor uses the familiar state, decision, and conditional-output blocks. A design can then be reset, stepped one clock at a time, or run continuously. The variables panel and execution log expose what the machine is doing as the clock advances.
 
-[Open ASM SimulatEEE](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html){.btn .btn-primary .btn-lg target="_blank"}
+[Open the Algorithmic State Machine Simulator](https://digital.eee.upd.edu.ph/ASM_simulatEEE.html){.btn .btn-primary .btn-lg target="_blank"}
 
 The simulator is particularly useful for timing questions. A registered assignment becomes visible when a clock step commits the register update. A combinational assignment follows the active path during the current cycle. Changing a decision input can redirect the path before the next edge. This allows the student to ask, “What is visible now?” and “What is merely waiting to be captured?” while watching the same chart execute.
 
@@ -17,6 +17,6 @@ The **SYNTHESIZE** view then carries the exercise one step further by separating
 
 **Available simulator tools:** State / Decision / Conditional Blocks, Reset, Step, Run, Variables, Execution Log, Synthesize, Datapath, Controller, Save / Load.
 
-![ASM SimulatEEE turns the proposed semantics into executable behavior, allowing the same chart to be stepped cycle by cycle before inspecting its datapath and controller interpretation.](images/ASM_sim1.png){width=100%}
+![The Algorithmic State Machine Simulator turns the proposed semantics into executable behavior, allowing the same chart to be stepped cycle by cycle before inspecting its datapath and controller interpretation.](images/ASM_sim1.png){width=100%}
 
 For the concise rules implemented by the simulator, see the [Formal Specifications for ASM interpretation](formal-specification.qmd).

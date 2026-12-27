@@ -39,6 +39,6 @@ These five rules follow [Chapter 3](03-semantics.qmd) in the same order. **Boxes
 
 ::: {.callout-tip title="See the specification in action"}
 
-The [ASM SimulatEEE showcase](asm-simulateee.qmd) connects these rules to simulation and hardware mapping.
+The [Algorithmic State Machine Simulator showcase](asm-simulateee.qmd) connects these rules to simulation and hardware mapping.
 
 :::

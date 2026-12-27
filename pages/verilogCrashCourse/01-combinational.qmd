@@ -3,7 +3,7 @@ title: "Module 010: Advanced Combinational Logic"
 format:
   html:
     css: vcc-v2.css
-    include-in-header: ../ASM/asm-frames.html
+    include-in-header: ../ASM/files/embeds/asm-frames.html
 ---
 
 So far, we’ve used `assign` to build combinational logic. That works great for simple expressions, but as soon as you want more complicated *conditional statements* (`if`, `else`, `case`), you’ll need another construct: the **`always @(*)` block**.

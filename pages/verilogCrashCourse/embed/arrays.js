@@ -10,6 +10,7 @@
 
   designs.counters = {
     title: 'top · flex_counter',
+    bitOutputs: ['t16', 't4'],
     inputs: {en:1, rst:0}, widths: {en:1, rst:1},
     height: 414,
     hint: 'Step three times to see both terminal counts. Raise rst and step to start both at zero.',
@@ -174,6 +175,11 @@
   const slices = [0,1,2,3,4,5,6,7];
   designs.bank = {
     title: 'reg_bank',
+    traceInputs(i) {
+      const bytes = slices.map(k => i[`din[${k}]`]);
+      return {load_all:i.load_all, reset:i.reset,
+              'din[0:3]':bytes.slice(0,4).join(' '), 'din[4:7]':bytes.slice(4).join(' ')};
+    },
     inputs: {load_all:1, reset:0, ...ports('din',[2,4,8,16,32,64,128,255])},
     widths: {load_all:1, reset:1, ...bytes('din',8)},
     height: 430,

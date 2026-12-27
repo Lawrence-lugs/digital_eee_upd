@@ -25,6 +25,104 @@ const lessons = {
          ['stepSim','DONE',{A:9,B:3}],['stepBack','SWAP',{A:3,B:9}]]
 };
 
+// Chapter 1 uses the six printed timing diagrams as the reference.
+async function checkTiming(page,url) {
+  const click=id=>page.locator('#'+id).click();
+  const show=async name=>{
+    await page.goto(url+'circuit.html?example='+name);
+    assert.equal(await page.locator('#drawing .rising').count(),0);
+  };
+  const values=async (first,second,edges)=>{
+    const snapshot=await page.evaluate(()=>({
+      signals:Array.from(document.querySelectorAll('[data-signal]'),el=>Number(el.textContent)),
+      edge:document.getElementById('edge').textContent,
+      last:trace.at(-1)
+    }));
+    assert.deepEqual(snapshot.signals,[first,second]);
+    assert.equal(snapshot.edge,'Edge '+edges);
+    const keys='A' in snapshot.last ? ['A','B'] : ['C','D'];
+    assert.deepEqual(keys.map(key=>snapshot.last[key]),[first,second]);
+  };
+  for (const name of ['parallel','successive']) {
+    const split=name==='successive';
+    await show(name);
+    await values(3,4,0);
+    assert.equal(await page.locator('#drawing .mux').count(),split?2:0);
+    await click('clock');
+    await values(split?3:12,3,1);
+    await click('clock'); // Falling edge
+    await values(split?3:12,3,1);
+    if (split) {
+      await page.locator('[data-action="bank:A"]').click();
+      await page.selectOption('#bit','3');
+      assert.match(await page.locator('#drawing').textContent(),/captures 1 on the next rising edge/);
+      await page.locator('[data-view="rom"]').click();
+      assert.deepEqual(await page.locator('tr.current td').allTextContents(),['01','MULT','1010','1','0','DONE']);
+      await page.locator('[data-view="circuit"]').click();
+      await click('step');
+      await values(9,3,2);
+      await click('step');
+      await values(9,3,3); // DONE holds both banks.
+      await click('back');
+      await click('back');
+    }
+    await click('back');
+    await values(3,4,0);
+    assert.equal(await page.locator('#drawing .rising').count(),0);
+    await page.fill('#in-A','256');
+    assert(await page.locator('#step').isDisabled());
+    await page.fill('#in-A','7');
+    await page.fill('#in-B','5');
+    await click('step');
+    if (split) await click('step');
+    await values(split?28:35,4,split?2:1);
+    await click('reset');
+    await values(7,5,0);
+    await page.fill('#in-A','255');
+    await page.fill('#in-B','0');
+    await click('step');
+    if (split) await click('step');
+    await values(split?1:0,255,split?2:1);
+  }
+  for (const [name,regC,regD] of [
+    ['registered-cd',true,true],['combinational-c',false,true],
+    ['combinational-d',true,false],['combinational-cd',false,false]
+  ]) {
+    await show(name);
+    const banks=Number(regC)+Number(regD);
+    assert.equal(await page.locator('#drawing .storage').count(),banks);
+    assert.equal(await page.locator('#drawing .mux').count(),banks);
+    await values(0,0,0);
+    await click('in-enable');
+    await values(+!regC,+(banks===0),0);
+    if (banks) {
+      await page.locator('[data-view="gates"]').click();
+      assert.equal(await page.locator('#bit option').count(),1);
+      await page.locator('[data-view="circuit"]').click();
+    }
+    await click('in-enable'); // A pulse between edges leaves registers unchanged.
+    await values(0,0,0);
+    await click('in-enable');
+    await click('clock');
+    await values(1,+(banks<2),1);
+    await click('clock');
+    await values(1,+(banks<2),1);
+    await click('step');
+    await values(1,1,2);
+    await click('in-enable');
+    await values(+regC,+regD,2);
+    await click('step');
+    await values(+regC,+regD,3);
+    await click('back');
+    await values(+regC,+regD,2);
+    await click('back');
+    await values(1,+(banks<2),1);
+    await click('reset');
+    await values(0,0,0);
+  }
+  console.log('All six Chapter 1 timing scenarios passed.');
+}
+
 async function checkLessons(page,url) {
   for (const [name,steps] of Object.entries(lessons)) {
     await page.goto(url+name+'.html');
@@ -47,7 +145,59 @@ async function checkLessons(page,url) {
   }
 }
 
-// Run the original ASM SimulatEEE compiler and the ROM hardware in distinct
+// Inspect the same event sequence the reader sees, including changes between edges.
+async function checkHardwareTrace(page,url) {
+  const click=id=>page.locator('#'+id).click();
+  const samples=()=>page.evaluate(()=>trace);
+  async function start(name,keys) {
+    await page.goto(url+'circuit.html?example='+name);
+    assert.deepEqual(await page.locator('[data-trace]').evaluateAll(rows=>rows.map(row=>row.dataset.trace)),keys);
+    assert.deepEqual(Object.keys((await samples())[0]),keys);
+  }
+  await start('factorial',['CLK','State','N','A','B','done']);
+  await click('step');
+  await page.fill('#in-N','6');
+  assert.deepEqual((await samples()).at(-1),{CLK:0,State:'LOOP',N:6,A:1,B:5,done:0});
+  for(let i=0;i<5;i++) await click('step');
+  assert.deepEqual((await samples()).at(-1),{CLK:0,State:'DONE',N:6,A:120,B:0,done:1});
+  assert.equal(await page.locator('.rising').count(),6);
+  const completed=await samples();
+  await page.locator('[data-view="rom"]').click();
+  await click('step');
+  await page.locator('[data-view="circuit"]').click();
+  assert.equal((await samples()).at(-1).State,'INIT');
+  await click('back');
+  assert.deepEqual(await samples(),completed);
+  await click('reset');
+  assert.deepEqual(await samples(),[{CLK:0,State:'INIT',N:6,A:0,B:0,done:0}]);
+
+  await start('request',['CLK','State','start','request','stop','count','ready','accepted']);
+  for (const id of ['in-start','step','in-start','in-request','in-stop','clock','clock']) await click(id);
+  assert.deepEqual((await samples()).slice(-4).map(s=>[s.CLK,s.State,s.accepted,s.count,s.ready]),
+    [[0,'RUN',1,0,0],[0,'RUN',0,0,0],[1,'IDLE',0,0,1],[0,'IDLE',0,0,1]]);
+
+  await start('multiplier',['CLK','State','x','n','a','b','result','done']);
+  await page.fill('#in-x','100');
+  for (const bits of ['16','8']) {
+    await page.selectOption('#inputs select',bits);
+    for(let i=0;i<4;i++) await click('step');
+    const product=bits==='16'?300:44;
+    assert.deepEqual((await samples()).at(-1),{CLK:0,State:'LOOP',x:100,n:3,a:product,b:0,result:product,done:1});
+    await click('step');
+    assert.deepEqual((await samples()).at(-1),{CLK:0,State:'INIT',x:100,n:3,a:product,b:0,result:0,done:0});
+  }
+  await start('verilog',['CLK','State','request','reset','count','accepted']);
+  for (const id of ['in-request','step','in-reset','clock','in-request','clock']) await click(id);
+  assert.deepEqual((await samples()).map(s=>[s.CLK,s.request,s.reset,s.count,s.accepted]),[
+    [0,0,0,0,0],[0,1,0,0,1],[1,1,0,1,1],[0,1,0,1,1],
+    [0,1,1,1,1],[1,1,1,0,1],[1,0,1,0,0],[0,0,1,0,0]
+  ]);
+  await click('reset'); // Restart is separate from the synchronous reset input.
+  assert.equal((await samples()).length,1);
+  console.log('All four Chapter 4 hardware traces passed.');
+}
+
+// Run the original Algorithmic State Machine Simulator compiler and the ROM hardware in distinct
 // browsing contexts. Compare pre-edge outputs, pending state and every bank.
 async function compare(page,url,name,bits) {
   await page.goto(url+name+(bits===8?'-eight':'')+'.html');
@@ -213,6 +363,8 @@ async function run() {
     page.setDefaultTimeout(5000);
     page.on('pageerror',e=>errors.push(String(e)));
     page.on('dialog',d=>{ errors.push(d.message()); d.dismiss(); });
+    await checkTiming(page,url);
+    await checkHardwareTrace(page,url);
     await checkLessons(page,url);
     await compare(page,url,'factorial');
     await compare(page,url,'request');

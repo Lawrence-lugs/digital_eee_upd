@@ -157,6 +157,7 @@
 
   designs.latch = {
     title: 'Inferred D latch',
+    bitOutputs: ['en', 'y'],
     inputs: {a: 1, sel: 0}, widths: {a: 1, sel: 1}, tableKey: false, height: 270,
     hint: 'Set sel to 1 and toggle a. Lower sel to let y follow a again.',
     initial() { return {y: 1}; },
